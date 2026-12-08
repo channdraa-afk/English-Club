@@ -850,6 +850,16 @@
        - `laporan-kehadiran/Laporan_Kehadiran_Angkatan_20_Semester_Gasal_2026.docx` (59 pengurus A20)
     4. *Zero Leak Git Protection*: Memperbarui `.gitignore` agar folder `laporan/` dan berkas `*.docx` berstatus private lokal.
 
+- [x] Token Izin Setengah Mandiri Adik Kelas & Panel Token Read-Only Semua Mentor:
+  - **Problem**:
+    1. Adik kelas yang izin pulang lebih awal / ikut setengah sesi sebelumnya harus dipencetkan secara manual oleh mentor karena belum ada mekanisme token mandiri khusus izin setengah.
+    2. Mentor reguler A20 belum memiliki panel untuk melihat token presensi adik kelas tanpa hak Super Admin.
+  - **Solution / State**:
+    1. *Skema & RPC Server-Side (`supabase/half_session_permit.sql`)*: Menambahkan kolom `meetings.half_token` dan `attendances.attendance_type` (`present` | `half_permit` | `permit`), serta memperbarui RPC `submit_student_attendance` agar otomatis membedakan token hadir penuh vs token izin setengah di sisi server PostgreSQL tanpa membocorkan token ke request publik siswa.
+    2. *Kontrol 3 Token Super Admin (`MeetingControl.tsx`)*: Menambah input **Token Izin Setengah** beserta pengacak dan validasi anti-bentrok terhadap token hadir penuh serta token pengurus.
+    3. *Panel Token Read-Only Seluruh Mentor (`MentorDashboard.tsx`)*: Membuka kartu **Token Adik Kelas Hari Ini (`🔒 Read-Only`)** agar seluruh mentor login dapat melihat & menyalin `Token Hadir Penuh` dan `Token Izin Setengah` tanpa bisa mengubahnya.
+    4. *Bukti Modal & Rekap Opsi B (`MemberAttendance.tsx`, `WordOfTheDayModal.tsx`, `LiveMonitorA21.tsx`, `ReportRecap.tsx`)*: Token izin setengah menampilkan badge `🕒 Setengah Sesi` di modal sukses dan `H½` / `Hadir (Setengah)` di monitor serta rapor, dengan bobot tetap dihitung hadir penuh (Opsi B). Fitur bantu absen manual di `LiveMonitorA21` tetap dipertahankan sebagai jalur cadangan.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
