@@ -20,6 +20,7 @@ import {
 import { Member, Meeting, Attendance } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
+import { resolveAttendanceType, computeWordAttendanceMarks } from '../../lib/attendance';
 
 interface RuangItem {
   id: string;
@@ -194,7 +195,10 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
     if (!targetMeeting) return;
 
     const a21Attended = attendances.filter(
-      (a) => a.meeting_id === mId && activeA21Members.some((m) => m.id === a.member_id)
+      (a) =>
+        a.meeting_id === mId &&
+        activeA21Members.some((m) => m.id === a.member_id) &&
+        resolveAttendanceType(a) !== 'permit'
     );
 
     const total = activeA21Members.length || 99;
@@ -334,44 +338,33 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
         linebreaks: true,
       });
 
-      // Prepare 103 students attendance list
-      const attendedM1Set = new Set(
-        attendances.filter((a) => a.meeting_id === meeting1Id).map((a) => a.member_id)
-      );
-      const attendedM2Set = new Set(
-        attendances.filter((a) => a.meeting_id === meeting2Id).map((a) => a.member_id)
-      );
+      // Prepare students attendance list (Opsi B: half_permit = present, permit = Izin, missing = Alpha)
+      const attendedM1Map = new Map<string, Attendance>();
+      attendances
+        .filter((a) => a.meeting_id === meeting1Id)
+        .forEach((a) => attendedM1Map.set(a.member_id, a));
+
+      const attendedM2Map = new Map<string, Attendance>();
+      attendances
+        .filter((a) => a.meeting_id === meeting2Id)
+        .forEach((a) => attendedM2Map.set(a.member_id, a));
 
       const siswaList = activeA21Members.map((m, idx) => {
-        let p1 = '✓';
-        let p2 = '✓';
-        let s = '';
-        let i = '';
-        let a = '';
-
-        if (attendanceMode === 'auto' && (meeting1Id || meeting2Id)) {
-          const hasM1 = meeting1Id ? attendedM1Set.has(m.id) : true;
-          const hasM2 = meeting2Id ? attendedM2Set.has(m.id) : true;
-
-          p1 = hasM1 ? '✓' : '';
-          p2 = hasM2 ? '✓' : '';
-
-          if (!hasM1 && !hasM2) {
-            a = '✓';
-          } else if (!hasM1 || !hasM2) {
-            a = '✓';
-          }
-        }
+        const marks =
+          attendanceMode === 'auto' && (meeting1Id || meeting2Id)
+            ? computeWordAttendanceMarks(
+                attendedM1Map.get(m.id),
+                attendedM2Map.get(m.id),
+                Boolean(meeting1Id),
+                Boolean(meeting2Id)
+              )
+            : { p1: '✓', p2: '✓', s: '', i: '', a: '' };
 
         return {
           no: String(idx + 1),
           nama: m.name,
           kelas: m.class_name,
-          p1,
-          p2,
-          s,
-          i,
-          a,
+          ...marks,
         };
       });
 
