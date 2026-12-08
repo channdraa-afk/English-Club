@@ -57,7 +57,6 @@ export type TabId =
   | 'data_vault'
   | 'live_monitor'
   | 'talent_scout'
-  | 'helper_a21'
   | 'recap'
   | 'agenda_a21'
   | 'mentor_attendance'
@@ -77,7 +76,6 @@ export const TAB_CONFIG: Record<TabId, { category: 'general' | 'a21' | 'a20'; su
   quiz: { category: 'a21', superOnly: false },
   live_monitor: { category: 'a21', superOnly: false },
   talent_scout: { category: 'a21', superOnly: false },
-  helper_a21: { category: 'a21', superOnly: false },
   recap: { category: 'a21', superOnly: false },
   agenda_a21: { category: 'a21', superOnly: false },
 
@@ -159,8 +157,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
     );
     if (saved) {
       if ((saved as any) === 'agenda') return 'agenda_a21';
-      if ((saved as any) === 'helper_a21') return 'live_monitor';
-      if (isSuperAdmin || allowedRegular.includes(saved)) {
+      if (saved in TAB_CONFIG && (isSuperAdmin || allowedRegular.includes(saved))) {
         return saved;
       }
     }
@@ -610,7 +607,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             setActiveTab('live_monitor');
           }}
           className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-all active:translate-y-1 cursor-pointer ${
-            activeTab === 'live_monitor' || activeTab === 'helper_a21'
+            activeTab === 'live_monitor'
               ? 'bg-emerald-50 border-emerald-500 shadow-[0_2px_0_0_#10b981]'
               : 'bg-white border-emerald-100 hover:border-emerald-300 shadow-[0_4px_0_0_#d1fae5] hover:bg-emerald-50/40'
           }`}
@@ -794,7 +791,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
 
       {/* Active Tab Views */}
       {/* Live Monitor & Bantu Absen A21 (Unified Cockpit - Accessible by ALL Mentors & SuperAdmin) */}
-      {(activeTab === 'live_monitor' || activeTab === 'helper_a21') && (
+      {activeTab === 'live_monitor' && (
         <LiveMonitorA21
           members={members}
           activeMeeting={activeMeeting}
