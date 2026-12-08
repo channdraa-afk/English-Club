@@ -882,6 +882,17 @@
     3. *Perhitungan Rapor Word Presisi (`AdminDocGenerator.tsx`, `computeWordAttendanceMarks`)*: Menggunakan `resolveAttendanceType()` agar `present`/`half_permit` terhitung Hadir (Opsi B), `permit` mengisi kolom `I`, dan ketidakhadiran mengisi kolom `A`.
     4. *Konsolidasi Kelas & Pendaftaran (`src/lib/registration.ts`, `RegistrationApprovals.tsx`, `MemberRosterManager.tsx`, `RegistrationModal.tsx`, `LandingPage.tsx`)*: Menyatukan daftar kelas asli SMKN 1 Purbalingga dan jalur submit + cooldown 60 detik berbasis `safeStorage`.
 
+- [x] Gelombang 3: Server-Side Quiz Anti-Cheat, Cleanup Kode Mati, & Automated Unit Tests:
+  - **Problem**:
+    1. Kunci jawaban `correct_option` kuis dikirim penuh ke browser siswa di `ArenaPlayer.tsx`, dan skor disubmit mentah dari client ke `quiz_submissions`.
+    2. `App.tsx` menjalankan 2 channel Realtime `app_settings` duplikat, menembak update `quiz_sessions` dari browser non-staf, dan menelan error `app_settings` pada `TalentStar`.
+    3. Sisa dialog `alert()`/`confirm()` masih ada di `QuizManager.tsx`, `DataVault.tsx`, dan `SandboxBanner.tsx`.
+    4. Komponen mati `HelperAttendanceA21.tsx` + route `'helper_a21'` masih menumpuk, ekspor CSV bulanan `MentorDisciplineRadar.tsx` belum memakai `sanitizeCSV`, dan repo belum memiliki test suite otomatis.
+  - **Solution / State**:
+    1. *Server-Side Quiz Engine (`supabase/fortress_v6_gelombang3_quiz.sql`, `ArenaPlayer.tsx`, `database.ts`)*: Mengunci `SELECT` tabel `quizzes` dan `INSERT` langsung `quiz_submissions` khusus staf (`is_authenticated_admin()`), serta menghadirkan RPC `get_public_quiz` (tanpa `correct_option`), `check_quiz_answer`, dan `submit_quiz_attempt` untuk perhitungan skor mutlak di PostgreSQL.
+    2. *Realtime & Resilience (`App.tsx`, `QuizManager.tsx`, `DataVault.tsx`, `SandboxBanner.tsx`)*: Menggabungkan channel Realtime `app_settings`, membatasi auto-close `quiz_sessions` khusus staf, menambah rollback + error throw pada `TalentStar`, dan mengganti seluruh `alert()`/`confirm()` menjadi banner/konfirmasi taktil.
+    3. *Cleanup, CSV Security, & Test Suite (`src/lib/csv.ts`, `tests/core.test.mjs`, `package.json`, `MentorDashboard.tsx`, `ReportRecap.tsx`, `MentorDisciplineRadar.tsx`)*: Menghapus `HelperAttendanceA21.tsx` dan route `'helper_a21'`, memusatkan `sanitizeCSV` (menutup celah formula injection ekspor bulanan A20), serta menambah `npm test` (`node --test`).
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
