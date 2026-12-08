@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Sparkles, MessageSquareHeart, User, HeartHandshake, ShieldAlert, AlertTriangle, Calendar, Filter } from 'lucide-react';
 import { Attendance, Member, Meeting } from '../../types/database';
 import { sound } from '../../lib/audio';
+import { resolveAttendanceType } from '../../lib/attendance';
 
 interface AgendaVaultProps {
   attendances: Attendance[];
@@ -63,7 +64,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
   const filteredGroupAttendances = useMemo(() => {
     return attendances.filter((a) => {
       const m = memberMap.get(a.member_id);
-      const isSystemStatusMarker = a.critique === 'IZIN_SURAT_FISIK';
+      const isSystemStatusMarker = resolveAttendanceType(a) === 'permit';
       if (isSystemStatusMarker) return false;
 
       // Group match

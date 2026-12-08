@@ -15,12 +15,14 @@ import {
   Check,
   Layers,
   Lock,
-  Users
+  Users,
+  Clock
 } from 'lucide-react';
 import { Member, Meeting, Attendance, TalentStar } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
+import { resolveAttendanceType } from '../../lib/attendance';
 
 interface ReportRecapProps {
   members: Member[];
@@ -124,6 +126,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
           return {
             member: m,
             isPresent: false,
+            isHalfPermit: false,
             isPermit: false,
             isAbsent: false,
             isHoliday: true,
@@ -131,12 +134,15 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
           };
         }
         const attendanceRecord = currentMeetingAttendances.find((a) => a.member_id === m.id);
-        const isPermit = Boolean(attendanceRecord && attendanceRecord.critique === 'IZIN_SURAT_FISIK');
-        const isPresent = Boolean(attendanceRecord && !isPermit);
+        const attType = attendanceRecord ? resolveAttendanceType(attendanceRecord) : null;
+        const isPermit = attType === 'permit';
+        const isHalfPermit = attType === 'half_permit';
+        const isPresent = attType === 'present' || isHalfPermit;
         const isAbsent = !attendanceRecord;
         return {
           member: m,
           isPresent,
+          isHalfPermit,
           isPermit,
           isAbsent,
           isHoliday: false,
@@ -147,6 +153,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
   }, [a21Students, selectedClass, searchName, currentMeetingAttendances, isCurrentMeetingHoliday]);
 
   const singlePresentCount = singleReportRows.filter((r) => r.isPresent).length;
+  const singleHalfCount = singleReportRows.filter((r) => r.isHalfPermit).length;
   const singlePermitCount = singleReportRows.filter((r) => r.isPermit).length;
   const singleAbsentCount = singleReportRows.filter((r) => r.isAbsent).length;
   const singleEffectiveCount = singlePresentCount + singlePermitCount;
@@ -210,10 +217,10 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
     });
   };
 
-  // Handler: Atur status presensi (Hadir / Izin Surat Fisik / Alpa) - 0ms Optimistic UI + Atomic Delete-Then-Insert
+  // Handler: Atur status presensi (Hadir / Setengah / Izin Surat Fisik / Alpa) - 0ms Optimistic UI + Atomic Delete-Then-Insert
   const handleSetStatus = async (
     member: Member, 
-    targetStatus: 'present' | 'permit' | 'absent'
+    targetStatus: 'present' | 'half_permit' | 'permit' | 'absent'
   ) => {
     if (!selectedMeetingId) return;
     sound.playPop();
@@ -231,9 +238,22 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
         id: 'opt_' + Date.now() + '_' + Math.random(),
         meeting_id: selectedMeetingId,
         member_id: member.id,
+        attendance_type: 'permit',
         feedback_rating: 'okay',
         critique: 'IZIN_SURAT_FISIK',
         next_agenda_suggestion: 'Izin Resmi (Menyerahkan Surat Fisik)',
+        is_anonymous: false,
+        submitted_at: new Date().toISOString(),
+      });
+    } else if (targetStatus === 'half_permit') {
+      nextAttendances.push({
+        id: 'opt_' + Date.now() + '_' + Math.random(),
+        meeting_id: selectedMeetingId,
+        member_id: member.id,
+        attendance_type: 'half_permit',
+        feedback_rating: 'okay',
+        critique: undefined,
+        next_agenda_suggestion: undefined,
         is_anonymous: false,
         submitted_at: new Date().toISOString(),
       });
@@ -242,6 +262,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
         id: 'opt_' + Date.now() + '_' + Math.random(),
         meeting_id: selectedMeetingId,
         member_id: member.id,
+        attendance_type: 'present',
         feedback_rating: 'super_fun',
         critique: undefined,
         next_agenda_suggestion: 'Ditandai hadir manual oleh Pengurus',
@@ -269,9 +290,21 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
         const { error: insError } = await supabase.from('attendances').insert({
           meeting_id: selectedMeetingId,
           member_id: member.id,
+          attendance_type: 'permit',
           feedback_rating: 'okay',
           critique: 'IZIN_SURAT_FISIK',
           next_agenda_suggestion: 'Izin Resmi (Menyerahkan Surat Fisik)',
+          is_anonymous: false,
+        });
+        if (insError) throw insError;
+      } else if (targetStatus === 'half_permit') {
+        const { error: insError } = await supabase.from('attendances').insert({
+          meeting_id: selectedMeetingId,
+          member_id: member.id,
+          attendance_type: 'half_permit',
+          feedback_rating: 'okay',
+          critique: null,
+          next_agenda_suggestion: null,
           is_anonymous: false,
         });
         if (insError) throw insError;
@@ -279,6 +312,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
         const { error: insError } = await supabase.from('attendances').insert({
           meeting_id: selectedMeetingId,
           member_id: member.id,
+          attendance_type: 'present',
           feedback_rating: 'super_fun',
           critique: null,
           next_agenda_suggestion: 'Ditandai hadir manual oleh Pengurus',
@@ -400,9 +434,14 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
           }
           const att = attendanceLookup.get(`${slot.meeting.id}_${m.id}`);
           if (att) {
-            if (att.critique === 'IZIN_SURAT_FISIK') {
+            const attType = resolveAttendanceType(att);
+            if (attType === 'permit') {
               permitCount++;
               return { slot, status: 'permit' as const };
+            }
+            if (attType === 'half_permit') {
+              presentCount++;
+              return { slot, status: 'half_permit' as const };
             }
             presentCount++;
             return { slot, status: 'present' as const };
@@ -449,14 +488,19 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
       })
       .map((m) => {
         let presentCount = 0;
+        let halfCount = 0;
         let permitCount = 0;
         let absentCount = 0;
 
         allHeldMeetings.forEach((meeting) => {
           const att = attendanceLookup.get(`${meeting.id}_${m.id}`);
           if (att) {
-            if (att.critique === 'IZIN_SURAT_FISIK') {
+            const attType = resolveAttendanceType(att);
+            if (attType === 'permit') {
               permitCount++;
+            } else if (attType === 'half_permit') {
+              presentCount++;
+              halfCount++;
             } else {
               presentCount++;
             }
@@ -478,6 +522,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
           member: m,
           totalMeetings,
           presentCount,
+          halfCount,
           permitCount,
           absentCount,
           percent,
@@ -516,6 +561,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
       const datesData = r.slotStatuses.map((s) => {
         if (s.status === 'holiday') return '"LIBUR"';
         if (s.status === 'present') return '"H"';
+        if (s.status === 'half_permit') return '"H (Setengah)"';
         if (s.status === 'permit') return '"I"';
         if (s.status === 'absent') return '"A"';
         return '"-"';
@@ -722,7 +768,12 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
             </div>
             <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 shadow-sm">
               <p className="text-[10px] font-black uppercase text-emerald-800">Hadir (H)</p>
-              <h3 className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{singlePresentCount}</h3>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <h3 className="text-xl sm:text-2xl font-black text-emerald-700">{singlePresentCount}</h3>
+                {singleHalfCount > 0 && (
+                  <span className="text-[10px] font-black text-sky-700">({singleHalfCount} setengah)</span>
+                )}
+              </div>
             </div>
             <div className="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 shadow-sm">
               <p className="text-[10px] font-black uppercase text-amber-800">Izin (I)</p>
@@ -867,7 +918,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                     <tr
                       key={r.member.id}
                       className={`hover:bg-slate-50 transition-colors ${
-                        r.isPresent ? 'bg-emerald-50/30' : r.isPermit ? 'bg-amber-50/30' : ''
+                        r.isHalfPermit ? 'bg-sky-50/30' : r.isPresent ? 'bg-emerald-50/30' : r.isPermit ? 'bg-amber-50/30' : ''
                       }`}
                     >
                       <td className="py-2.5 px-3 text-center text-slate-400 font-mono">{idx + 1}</td>
@@ -896,6 +947,11 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                             <span>🏖️</span>
                             Libur
                           </span>
+                        ) : r.isHalfPermit ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black border border-sky-300">
+                            <Clock className="w-3 h-3" />
+                            Hadir (Setengah)
+                          </span>
                         ) : r.isPresent ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-300">
                             <UserCheck className="w-3 h-3" />
@@ -918,9 +974,48 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                           {r.isHoliday ? (
                             <span className="text-[11px] font-bold text-slate-400 italic">Sesi Diliburkan</span>
                           ) : (
-                            <div className="flex items-center justify-center gap-1.5">
-                              {r.isPresent ? (
+                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                              {r.isHalfPermit ? (
                                 <>
+                                  <button
+                                    type="button"
+                                    disabled={manualLoadingId === r.member.id}
+                                    onClick={() => handleSetStatus(r.member, 'present')}
+                                    className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition-all active:translate-y-0.5 cursor-pointer disabled:opacity-60"
+                                    title="Ubah status ke Hadir Penuh"
+                                  >
+                                    ⚡ Jadi Penuh
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={manualLoadingId === r.member.id}
+                                    onClick={() => handleSetStatus(r.member, 'permit')}
+                                    className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-all active:translate-y-0.5 cursor-pointer disabled:opacity-60"
+                                    title="Ubah status ke Izin Surat Fisik"
+                                  >
+                                    📄 Jadi Izin
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={manualLoadingId === r.member.id}
+                                    onClick={() => handleSetStatus(r.member, 'absent')}
+                                    className="px-2 py-1 rounded-xl text-[11px] font-black bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition-all active:translate-y-0.5 cursor-pointer disabled:opacity-60"
+                                    title="Batalkan presensi (jadikan alpa)"
+                                  >
+                                    Batal
+                                  </button>
+                                </>
+                              ) : r.isPresent ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={manualLoadingId === r.member.id}
+                                    onClick={() => handleSetStatus(r.member, 'half_permit')}
+                                    className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 transition-all active:translate-y-0.5 cursor-pointer disabled:opacity-60"
+                                    title="Ubah status ke Hadir (Setengah Sesi)"
+                                  >
+                                    🕒 Setengah
+                                  </button>
                                   <button
                                     type="button"
                                     disabled={manualLoadingId === r.member.id}
@@ -970,6 +1065,14 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                                     className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-800 shadow-[0_2px_0_0_#15803d] active:translate-y-0.5 transition-all cursor-pointer disabled:opacity-60"
                                   >
                                     + Hadir
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={manualLoadingId === r.member.id}
+                                    onClick={() => handleSetStatus(r.member, 'half_permit')}
+                                    className="px-2.5 py-1 rounded-xl text-[11px] font-black bg-sky-600 hover:bg-sky-700 text-white border border-sky-800 shadow-[0_2px_0_0_#0369a1] active:translate-y-0.5 transition-all cursor-pointer disabled:opacity-60"
+                                  >
+                                    🕒 Setengah
                                   </button>
                                   <button
                                     type="button"
@@ -1115,6 +1218,8 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                               ? 'bg-amber-50 text-amber-700 font-bold text-[10px]'
                               : st.status === 'present'
                               ? 'text-emerald-700 font-black bg-emerald-50/20'
+                              : st.status === 'half_permit'
+                              ? 'text-sky-700 font-black bg-sky-50/40'
                               : st.status === 'permit'
                               ? 'text-amber-700 font-black bg-amber-50/40'
                               : st.status === 'absent'
@@ -1126,6 +1231,8 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                             'LIBUR'
                           ) : st.status === 'present' ? (
                             'H'
+                          ) : st.status === 'half_permit' ? (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black text-[11px]" title="Hadir Setengah Sesi">H½</span>
                           ) : st.status === 'permit' ? (
                             <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black text-[11px]">I</span>
                           ) : st.status === 'absent' ? (
@@ -1157,7 +1264,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
               {/* Legend & Summary Footer for Print & Screen */}
               <div className="mt-4 pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
                 <div>
-                  <strong>Keterangan:</strong> <span className="text-emerald-700 font-black">H</span> = Hadir • <span className="text-amber-700 font-black">I</span> = Izin Resmi (Surat Fisik) • <span className="text-rose-700 font-black">A</span> = Alpa / Tanpa Keterangan • <strong>LIBUR</strong> = Hari Libur Resmi
+                  <strong>Keterangan:</strong> <span className="text-emerald-700 font-black">H</span> = Hadir • <span className="text-sky-700 font-black">H½</span> = Hadir Setengah Sesi • <span className="text-amber-700 font-black">I</span> = Izin Resmi (Surat Fisik) • <span className="text-rose-700 font-black">A</span> = Alpa / Tanpa Keterangan • <strong>LIBUR</strong> = Hari Libur Resmi
                 </div>
                 <div>
                   Total Angkatan 21: <strong>{a21Students.length} siswa aktif</strong>
@@ -1264,7 +1371,12 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                       <td className="border border-slate-300 py-2 px-3 text-slate-900 font-extrabold">{r.member.name}</td>
                       <td className="border border-slate-300 py-2 px-3 text-center text-slate-600 text-[11px]">{r.member.class_name}</td>
                       <td className="border border-slate-300 py-2 px-3 text-center font-mono text-slate-700">{r.totalMeetings} Pertemuan</td>
-                      <td className="border border-slate-300 py-2 px-2 text-center font-mono font-black text-emerald-700 bg-emerald-50/40">{r.presentCount}</td>
+                      <td className="border border-slate-300 py-2 px-2 text-center font-mono font-black text-emerald-700 bg-emerald-50/40">
+                        {r.presentCount}
+                        {r.halfCount > 0 && (
+                          <span className="block text-[9px] text-sky-700 font-bold">({r.halfCount} setengah)</span>
+                        )}
+                      </td>
                       <td className="border border-slate-300 py-2 px-2 text-center font-mono font-black text-amber-700 bg-amber-50/40">{r.permitCount}</td>
                       <td className="border border-slate-300 py-2 px-2 text-center font-mono font-black text-rose-700 bg-rose-50/40">{r.absentCount}</td>
                       <td className={`border border-slate-300 py-2 px-3 text-center font-mono font-black ${

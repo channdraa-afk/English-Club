@@ -18,6 +18,7 @@ import { Member, Meeting, Attendance, TalentStar } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
+import { resolveAttendanceType } from '../../lib/attendance';
 
 interface LiveMonitorA21Props {
   members: Member[];
@@ -100,8 +101,8 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     return map;
   }, [currentAttendances]);
 
-  // Handle Quick Assist (Hadir & Izin Surat Fisik) - 0ms Optimistic UI
-  const handleQuickAssist = async (student: Member, status: 'present' | 'permit') => {
+  // Handle Quick Assist (Hadir Penuh, Setengah Sesi, & Izin Surat Fisik) - 0ms Optimistic UI
+  const handleQuickAssist = async (student: Member, status: 'present' | 'half_permit' | 'permit') => {
     if (!targetMeeting) {
       sound.playError();
       setWaNotice('Belum ada sesi pertemuan yang dipilih!');
@@ -122,6 +123,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
       meeting_id: targetMeeting.id,
       member_id: student.id,
       submitted_at: new Date().toISOString(),
+      attendance_type: status,
       feedback_rating: 'okay',
       critique: status === 'permit' ? 'IZIN_SURAT_FISIK' : undefined,
       next_agenda_suggestion: status === 'permit' ? 'Izin Resmi (Menyerahkan Surat Fisik)' : undefined,
@@ -132,6 +134,8 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     setWaNotice(
       status === 'permit'
         ? `✓ ${student.name} (${student.class_name}) dicatat Izin (Surat Fisik)!`
+        : status === 'half_permit'
+        ? `✓ ${student.name} (${student.class_name}) dicatat Hadir (Setengah Sesi)!`
         : `✓ ${student.name} (${student.class_name}) berhasil dicatat Hadir!`
     );
     setTimeout(() => setWaNotice(null), 3500);
@@ -149,6 +153,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
         meeting_id: targetMeeting.id,
         member_id: student.id,
         submitted_at: new Date().toISOString(),
+        attendance_type: status,
         feedback_rating: 'okay',
         critique: status === 'permit' ? 'IZIN_SURAT_FISIK' : null,
         next_agenda_suggestion: status === 'permit' ? 'Izin Resmi (Menyerahkan Surat Fisik)' : null,
@@ -208,16 +213,31 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     return map;
   }, [talentStars]);
 
-  // Lists: Hadir, Izin (Surat Fisik), and Belum Hadir / Alpa
+  // Lists: Hadir (Penuh + Setengah per Opsi B), Izin (Surat Fisik), and Belum Hadir / Alpa
   const presentStudents = useMemo(() => {
     return a21Students
-      .filter((m) => attendedMap.has(m.id) && attendedMap.get(m.id)?.critique !== 'IZIN_SURAT_FISIK')
+      .filter((m) => {
+        const att = attendedMap.get(m.id);
+        if (!att) return false;
+        const type = resolveAttendanceType(att);
+        return type === 'present' || type === 'half_permit';
+      })
       .sort((a, b) => a.class_name.localeCompare(b.class_name) || a.name.localeCompare(b.name));
+  }, [a21Students, attendedMap]);
+
+  const halfPermitCount = useMemo(() => {
+    return a21Students.filter((m) => {
+      const att = attendedMap.get(m.id);
+      return att ? resolveAttendanceType(att) === 'half_permit' : false;
+    }).length;
   }, [a21Students, attendedMap]);
 
   const permitStudents = useMemo(() => {
     return a21Students
-      .filter((m) => attendedMap.has(m.id) && attendedMap.get(m.id)?.critique === 'IZIN_SURAT_FISIK')
+      .filter((m) => {
+        const att = attendedMap.get(m.id);
+        return att ? resolveAttendanceType(att) === 'permit' : false;
+      })
       .sort((a, b) => a.class_name.localeCompare(b.class_name) || a.name.localeCompare(b.name));
   }, [a21Students, attendedMap]);
 
@@ -427,7 +447,12 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-blue-100">
-              <span>🟢 Hadir: {presentCount}</span>
+              <span>
+                🟢 Hadir: {presentCount}
+                {halfPermitCount > 0 && (
+                  <span className="text-sky-300 font-black ml-1">({halfPermitCount} setengah)</span>
+                )}
+              </span>
               <span>🟡 Izin (Surat): {permitCount}</span>
               <span>🔴 Belum Hadir: {absentCount}</span>
             </div>
@@ -802,14 +827,18 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
           displayList.map((student) => {
             const hasRecord = attendedMap.has(student.id);
             const attendance = attendedMap.get(student.id);
-            const isPermit = hasRecord && attendance?.critique === 'IZIN_SURAT_FISIK';
-            const isPresent = hasRecord && !isPermit;
+            const attType = attendance ? resolveAttendanceType(attendance) : null;
+            const isPermit = attType === 'permit';
+            const isHalfPermit = attType === 'half_permit';
+            const isPresent = attType === 'present' || isHalfPermit;
 
             return (
               <div
                 key={student.id}
                 className={`p-3.5 rounded-2xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  isPresent
+                  isHalfPermit
+                    ? 'bg-sky-50/60 border-sky-200 shadow-[0_2px_0_0_#bae6fd]'
+                    : isPresent
                     ? 'bg-emerald-50/50 border-emerald-200 shadow-[0_2px_0_0_#a7f3d0]'
                     : isPermit
                     ? 'bg-amber-50/50 border-amber-200 shadow-[0_2px_0_0_#fde68a]'
@@ -817,7 +846,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 }`}
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h4 className="font-extrabold text-xs text-slate-900">{student.name}</h4>
                     <span className="px-2 py-0.2 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-black">
                       {student.class_name}
@@ -833,7 +862,13 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                       </span>
                     )}
 
-                    {isPresent && (
+                    {isHalfPermit && (
+                      <span className="px-2 py-0.2 rounded-md bg-sky-100 text-sky-800 border border-sky-300 text-[10px] font-black">
+                        🕒 Hadir (Setengah)
+                      </span>
+                    )}
+
+                    {attType === 'present' && (
                       <span className="px-2 py-0.2 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black">
                         ✓ Hadir
                       </span>
@@ -847,7 +882,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                   </div>
 
                   {hasRecord && attendance && (
-                    <p className={`text-[10px] font-bold flex items-center gap-1 ${isPermit ? 'text-amber-700' : 'text-emerald-700'}`}>
+                    <p className={`text-[10px] font-bold flex items-center gap-1 ${isPermit ? 'text-amber-700' : isHalfPermit ? 'text-sky-700' : 'text-emerald-700'}`}>
                       <Clock className="w-3 h-3" />
                       <span>Tercatat: {new Date(attendance.submitted_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</span>
                       {attendance.feedback_rating && !isPermit && (
@@ -860,18 +895,61 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 </div>
 
                 {/* Status & Quick 1-Click Action Buttons */}
-                <div className="shrink-0 flex items-center gap-1.5 self-end sm:self-center">
+                <div className="shrink-0 flex items-center gap-1.5 self-end sm:self-center flex-wrap">
                   {targetMeeting?.is_holiday ? (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black shadow-sm">
                       <span>🏖️</span>
                       <span>Libur Resmi</span>
                     </span>
-                  ) : isPresent ? (
+                  ) : isHalfPermit ? (
+                    <>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800 border border-sky-300 text-xs font-black">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Setengah</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickAssist(student, 'present')}
+                        disabled={actionLoadingId === student.id}
+                        title="Ubah status jadi Hadir Penuh"
+                        className="px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
+                      >
+                        ⚡ Jadi Penuh
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickAssist(student, 'permit')}
+                        disabled={actionLoadingId === student.id}
+                        title="Ubah status jadi Izin (Surat Fisik)"
+                        className="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
+                      >
+                        📄 Jadi Izin
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCancelAssist(student)}
+                        disabled={actionLoadingId === student.id}
+                        title="Batalkan presensi (kembalikan ke belum hadir)"
+                        className="p-1 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 border border-slate-200 text-xs transition-all cursor-pointer active:translate-y-[1px]"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : attType === 'present' ? (
                     <>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black">
                         <UserCheck className="w-3.5 h-3.5" />
                         <span>Hadir</span>
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickAssist(student, 'half_permit')}
+                        disabled={actionLoadingId === student.id}
+                        title="Ubah status jadi Hadir (Setengah Sesi)"
+                        className="px-2 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
+                      >
+                        🕒 Setengah
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleQuickAssist(student, 'permit')}
@@ -917,7 +995,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                       </button>
                     </>
                   ) : (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <TactileButton
                         variant="emerald"
                         size="sm"
@@ -927,6 +1005,17 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                       >
                         <Zap className="w-3 h-3" />
                         <span>Hadir</span>
+                      </TactileButton>
+
+                      <TactileButton
+                        variant="blue"
+                        size="sm"
+                        onClick={() => handleQuickAssist(student, 'half_permit')}
+                        disabled={actionLoadingId === student.id}
+                        className="py-1 px-2.5 text-[11px] font-black"
+                      >
+                        <Clock className="w-3 h-3" />
+                        <span>Setengah</span>
                       </TactileButton>
 
                       <TactileButton
