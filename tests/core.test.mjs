@@ -1,0 +1,170 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+
+async function loadTsModule(relPath) {
+  const result = buildSync({
+    entryPoints: [path.join(rootDir, relPath)],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'node',
+  });
+  const encoded = Buffer.from(result.outputFiles[0].text, 'utf8').toString('base64');
+  return import(`data:text/javascript;base64,${encoded}`);
+}
+
+const schedule = await loadTsModule('src/lib/schedule.ts');
+const attendance = await loadTsModule('src/lib/attendance.ts');
+const registration = await loadTsModule('src/lib/registration.ts');
+const csv = await loadTsModule('src/lib/csv.ts');
+
+describe('schedule.ts', () => {
+  it('resolves target Wednesday before and after 18:00 WIB', () => {
+    // 2026-11-18 is Wednesday. 16:00 WIB = 09:00Z, 19:00 WIB = 12:00Z
+    const wedBeforeCutoff = schedule.getTargetWednesdayDate(new Date('2026-11-18T09:00:00Z'));
+    assert.equal(wedBeforeCutoff.dateStr, '2026-11-18');
+    assert.equal(wedBeforeCutoff.isToday, true);
+    assert.equal(wedBeforeCutoff.daysUntilWednesday, 0);
+
+    const wedAfterCutoff = schedule.getTargetWednesdayDate(new Date('2026-11-18T12:00:00Z'));
+    assert.equal(wedAfterCutoff.dateStr, '2026-11-25');
+    assert.equal(wedAfterCutoff.isToday, false);
+    assert.equal(wedAfterCutoff.daysUntilWednesday, 7);
+
+    // Monday 2026-11-16 10:00 WIB = 03:00Z -> Wednesday +2 days
+    const mon = schedule.getTargetWednesdayDate(new Date('2026-11-16T03:00:00Z'));
+    assert.equal(mon.dateStr, '2026-11-18');
+    assert.equal(mon.daysUntilWednesday, 2);
+  });
+
+  it('respects holiday lock even with manual bypass enabled', () => {
+    const holidayStatus = schedule.getScheduleStatus(
+      { id: 'm1', title: 'Libur', meeting_date: '2026-11-18', token: 'X', is_active: true, is_holiday: true, holiday_reason: 'PJJ' },
+      true
+    );
+    assert.equal(holidayStatus.isActive, false);
+    assert.equal(holidayStatus.isHoliday, true);
+
+    const bypassStatus = schedule.getScheduleStatus(
+      { id: 'm2', title: 'Aktif', meeting_date: '2026-11-18', token: 'X', is_active: true, is_holiday: false },
+      true
+    );
+    assert.equal(bypassStatus.isActive, true);
+    assert.equal(bypassStatus.isManualBypass, true);
+  });
+});
+
+describe('attendance.ts', () => {
+  it('resolves canonical attendance types and Word P1/P2/I/A marks under Opsi B', () => {
+    assert.equal(attendance.resolveAttendanceType({ attendance_type: 'half_permit' }), 'half_permit');
+    assert.equal(attendance.resolveAttendanceType({ critique: 'IZIN_SURAT_FISIK' }), 'permit');
+
+    assert.deepEqual(
+      attendance.computeWordAttendanceMarks({ attendance_type: 'half_permit' }, { attendance_type: 'present' }, true, true),
+      { p1: '✓', p2: '✓', s: '', i: '', a: '' }
+    );
+    assert.deepEqual(
+      attendance.computeWordAttendanceMarks({ attendance_type: 'permit' }, undefined, true, true),
+      { p1: '', p2: '', s: '', i: '✓', a: '✓' }
+    );
+  });
+
+  it('updates status in place without erasing student feedback', async () => {
+    const existing = {
+      id: 'a1',
+      meeting_id: 'm1',
+      member_id: 'u1',
+      submitted_at: '2026-11-18T09:00:00Z',
+      attendance_type: 'present',
+      feedback_rating: 'super_fun',
+      critique: 'Game seru banget!',
+      next_agenda_suggestion: 'Storytelling',
+      is_anonymous: true,
+    };
+
+    let updatedWith = null;
+    let deleteCalled = false;
+    await attendance.saveAttendanceStatus(
+      {
+        from: () => ({
+          update: (vals) => {
+            updatedWith = vals;
+            return { eq: () => ({ eq: () => ({ select: async () => ({ data: [{ id: 'a1' }], error: null }) }) }) };
+          },
+          delete: () => {
+            deleteCalled = true;
+            return { eq: () => ({ eq: async () => ({ error: null }) }) };
+          },
+        }),
+      },
+      { meetingId: 'm1', memberId: 'u1', status: 'half_permit', existing }
+    );
+
+    assert.equal(deleteCalled, false);
+    assert.equal(updatedWith.attendance_type, 'half_permit');
+    assert.equal(updatedWith.critique, 'Game seru banget!');
+    assert.equal(updatedWith.next_agenda_suggestion, 'Storytelling');
+  });
+});
+
+describe('registration.ts', () => {
+  it('includes real SMEGA classes and enforces validation + cooldown', async () => {
+    assert.ok(registration.SMEGA_CLASSES.includes('X TJKT 1'));
+    assert.ok(registration.SMEGA_CLASSES.includes('X KDS'));
+    assert.ok(!registration.SMEGA_CLASSES.includes('X Kuliner 1'));
+
+    const missing = await registration.submitMemberRegistration({ from: () => ({}) }, {
+      fullName: ' ',
+      className: 'X PPLG 1',
+      whatsapp: '0812',
+      reason: 'Join',
+    });
+    assert.equal(missing.ok, false);
+
+    // Mock localStorage on globalThis.window to test cooldown end-to-end
+    const store = new Map();
+    const prevWindow = globalThis.window;
+    globalThis.window = {
+      localStorage: {
+        getItem: (k) => store.get(k) ?? null,
+        setItem: (k, v) => store.set(k, String(v)),
+        removeItem: (k) => store.delete(k),
+      },
+    };
+    try {
+      let insertedClass = '';
+      const first = await registration.submitMemberRegistration(
+        { from: () => ({ insert: async (r) => ((insertedClass = r.class_name), { error: null }) }) },
+        { fullName: 'Ani', className: ' x tjkt 2 ', whatsapp: '081234', reason: 'Belajar speaking' }
+      );
+      assert.deepEqual(first, { ok: true });
+      assert.equal(insertedClass, 'X TJKT 2');
+
+      const blocked = await registration.submitMemberRegistration(
+        { from: () => ({ insert: async () => ({ error: null }) }) },
+        { fullName: 'Ani', className: 'X TJKT 2', whatsapp: '081234', reason: 'Coba lagi' }
+      );
+      assert.equal(blocked.ok, false);
+      assert.match(blocked.error, /detik/i);
+    } finally {
+      globalThis.window = prevWindow;
+    }
+  });
+});
+
+describe('csv.ts', () => {
+  it('escapes quotes and neutralizes spreadsheet formula payloads', () => {
+    assert.equal(csv.sanitizeCSV('=CMD()'), `"'=CMD()"`);
+    assert.equal(csv.sanitizeCSV('+1+1'), `"'+1+1"`);
+    assert.equal(csv.sanitizeCSV('-2+3'), `"'-2+3"`);
+    assert.equal(csv.sanitizeCSV('@SUM(A1)'), `"'@SUM(A1)"`);
+    assert.equal(csv.sanitizeCSV('Budi "Cool"'), `"Budi ""Cool"""`);
+    assert.equal(csv.sanitizeCSV(null), '""');
+  });
+});
