@@ -185,10 +185,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   const [copiedTokenNotice, setCopiedTokenNotice] = useState<string | null>(null);
 
   const isHananBugHunter = useMemo(() => {
-    return (
-      safeStorage.get('ec_is_bughunter') === 'true' ||
-      safeStorage.get('ec_saved_mentor_id') === '4cb5bc39-23ac-4402-a389-a777842cd36f'
-    );
+    return safeStorage.get('ec_is_bughunter') === 'true';
   }, []);
 
   // Hanan Bug Hunter Change PIN State (Session-bound post-login)

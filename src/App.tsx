@@ -53,9 +53,7 @@ export const App: React.FC = () => {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(true);
   const [mentorPin, setMentorPin] = useState('');
-  const [mentorToken, setMentorToken] = useState<string>(() => {
-    return safeStorage.get('ec_active_mentor_token') || '';
-  });
+  const [mentorToken, setMentorToken] = useState<string>('');
   const [activeQuizSession, setActiveQuizSession] = useState<QuizSession | null>(null);
   const [sandboxState, setSandboxState] = useState<SandboxState | null>(null);
 
@@ -224,12 +222,6 @@ export const App: React.FC = () => {
             setIsRegistrationOpen(Boolean(row.value));
           } else if (row.key === 'mentor_pin') {
             setMentorPin(typeof row.value === 'string' ? row.value : String(row.value));
-          } else if (row.key === 'active_mentor_token' || row.key === 'mentor_token') {
-            const val = typeof row.value === 'string' ? row.value : String(row.value);
-            if (val) {
-              setMentorToken(val);
-              safeStorage.set('ec_active_mentor_token', val);
-            }
           } else if (row.key === 'holiday_config') {
             const hConfig = row.value as any;
             if (hConfig && hConfig.meeting_date) {
@@ -314,14 +306,33 @@ export const App: React.FC = () => {
 
           const row = payload.new;
           if (row && row.id) {
+            const hasStaffAccess = Boolean(
+              safeStorage.get(SUPERADMIN_SESSION_KEY, 'session') ||
+              safeStorage.get(SUPERADMIN_SESSION_KEY) ||
+              safeStorage.get('ec_mentor_session_v2')
+            );
+            let sanitizedRow = row;
+            if (!hasStaffAccess) {
+              sanitizedRow = { ...row };
+              delete sanitizedRow.token;
+              delete sanitizedRow.half_token;
+              delete sanitizedRow.mentor_token;
+            }
             setMeetings((prev) => {
-              const exists = prev.some((m) => m.id === row.id);
+              const exists = prev.some((m) => m.id === sanitizedRow.id);
               if (exists) {
                 return prev.map((m) =>
-                  m.id === row.id ? { ...m, ...row } : row.is_active ? { ...m, is_active: false } : m
+                  m.id === sanitizedRow.id
+                    ? { ...m, ...sanitizedRow }
+                    : sanitizedRow.is_active
+                      ? { ...m, is_active: false }
+                      : m
                 );
               } else {
-                return [row, ...prev.map((m) => (row.is_active ? { ...m, is_active: false } : m))];
+                return [
+                  sanitizedRow,
+                  ...prev.map((m) => (sanitizedRow.is_active ? { ...m, is_active: false } : m)),
+                ];
               }
             });
           }
@@ -392,30 +403,37 @@ export const App: React.FC = () => {
       if (memberErr) throw memberErr;
       setMembers(memberData || []);
 
-      // 2. Fetch meetings (Never expose whiteboard token to non-staff Network tab)
+      // 2. Fetch meetings (Staff queries full columns under RLS; public gets sanitized RPC fields)
       const hasStaffAccess = Boolean(
         safeStorage.get(SUPERADMIN_SESSION_KEY, 'session') ||
         safeStorage.get(SUPERADMIN_SESSION_KEY) ||
         safeStorage.get('ec_mentor_session_v2')
       );
 
-      const { data: meetingData, error: meetingErr } = await supabase
-        .from('meetings')
-        .select(
-          (hasStaffAccess
-            ? '*'
-            : 'id, title, meeting_date, word_of_the_day, word_meaning, is_active, is_holiday, holiday_reason, created_at') as '*'
-        )
-        .order('meeting_date', { ascending: false });
+      let rawMeetings: Meeting[] = [];
+      if (hasStaffAccess) {
+        const { data: meetingData, error: meetingErr } = await supabase
+          .from('meetings')
+          .select('*')
+          .order('meeting_date', { ascending: false });
 
-      if (meetingErr) throw meetingErr;
-      let rawMeetings = (meetingData as Meeting[]) || [];
+        if (meetingErr) throw meetingErr;
+        rawMeetings = (meetingData as Meeting[]) || [];
+      }
 
-      // Sync active meeting's mentor_token directly from SSOT database row (Eliminates stale localStorage / NAFIDGANTENG)
+      if (rawMeetings.length === 0) {
+        const { data: publicMeetings, error: publicErr } = await supabase.rpc('get_public_meetings');
+        if (publicErr) throw publicErr;
+        rawMeetings = (publicMeetings as Meeting[]) || [];
+      }
+
+      // Sync active meeting's mentor_token in memory only when staff holds valid access
       const curActiveMeeting = rawMeetings.find((m) => m.is_active) || rawMeetings[0];
-      if (curActiveMeeting?.mentor_token) {
+      if (hasStaffAccess && curActiveMeeting?.mentor_token) {
         setMentorToken(curActiveMeeting.mentor_token);
-        safeStorage.set('ec_active_mentor_token', curActiveMeeting.mentor_token);
+      } else if (!hasStaffAccess) {
+        setMentorToken('');
+        safeStorage.remove('ec_active_mentor_token');
       }
 
       // 3. Fetch attendances
@@ -451,12 +469,6 @@ export const App: React.FC = () => {
         settingsData.forEach((s) => {
           if (s.key === 'registration_open') {
             setIsRegistrationOpen(Boolean(s.value));
-          } else if (s.key === 'active_mentor_token' || s.key === 'mentor_token') {
-            const val = typeof s.value === 'string' ? s.value : String(s.value);
-            if (val) {
-              setMentorToken(val);
-              safeStorage.set('ec_active_mentor_token', val);
-            }
           } else if (s.key === 'holiday_config') {
             holidayConfig = s.value;
           } else if (s.key === 'manual_bypass') {
@@ -547,16 +559,23 @@ export const App: React.FC = () => {
   const handleMentorLoginSuccess = () => {
     setIsMentorLoggedIn(true);
     setCurrentView('mentor');
+    fetchData(true);
   };
 
   const handleMentorLogout = () => {
     safeStorage.remove('ec_mentor_auth');
     safeStorage.remove('ec_mentor_session_v2');
-    safeStorage.remove('ec_superadmin_sig');
+    safeStorage.remove(SUPERADMIN_SESSION_KEY, 'session');
+    safeStorage.remove(SUPERADMIN_SESSION_KEY);
     safeStorage.remove('ec_superadmin_auth');
+    safeStorage.remove('ec_is_bughunter');
+    safeStorage.remove('ec_saved_mentor_id');
+    safeStorage.remove('ec_active_mentor_token');
+    setMentorToken('');
     setIsMentorLoggedIn(false);
     setIsSuperAdmin(false);
     setCurrentView('student');
+    fetchData(true);
   };
 
   const handleSuperAdminUnlock = (signature?: string) => {
@@ -584,17 +603,8 @@ export const App: React.FC = () => {
       .upsert({ key: 'registration_open', value: state });
   };
 
-  const handleMentorTokenUpdated = async (tok: string) => {
+  const handleMentorTokenUpdated = (tok: string) => {
     setMentorToken(tok);
-    safeStorage.set('ec_active_mentor_token', tok);
-    try {
-      await supabase.from('app_settings').upsert([
-        { key: 'active_mentor_token', value: tok },
-        { key: 'mentor_token', value: tok },
-      ]);
-    } catch {
-      // Ignored
-    }
   };
 
   const handleToggleManualBypass = async (state: boolean) => {

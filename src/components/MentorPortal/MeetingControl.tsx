@@ -16,7 +16,6 @@ import { Meeting } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
-import { safeStorage } from '../../lib/storage';
 import { getScheduleStatus, getTargetWednesdayDate } from '../../lib/schedule';
 import { getRandomIdiom } from '../../data/idioms';
 
@@ -461,19 +460,8 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
 
       // Sync mentor token (hanya jika sesi ini aktif)
       if (willBeActive) {
-        // Save mentor token to app_settings & sync cryptographic hash to system_secrets
+        // Sync cryptographic hash to system_secrets via Super Admin RPC (SSOT = meetings.mentor_token)
         const cleanMentorTok = mentorTokenInput.trim().toUpperCase();
-        try {
-          await supabase.from('app_settings').upsert([
-            { key: 'active_mentor_token', value: cleanMentorTok },
-            { key: 'mentor_token', value: cleanMentorTok },
-          ]);
-        } catch (setErr) {
-          console.warn('Could not update app_settings for mentor token:', setErr);
-        }
-        
-        safeStorage.set('ec_active_mentor_token', cleanMentorTok);
-
         try {
           await supabase.rpc('update_mentor_token', { new_token: cleanMentorTok });
         } catch (rpcErr) {

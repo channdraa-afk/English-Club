@@ -76,6 +76,10 @@ export const MentorLogin: React.FC<MentorLoginProps> = ({
         sound.playSuccess();
         safeStorage.remove('ec_mentor_fail_count');
         safeStorage.remove('ec_mentor_lockout_until');
+        safeStorage.remove('ec_is_bughunter');
+        if (safeStorage.get('ec_saved_mentor_id') === '4cb5bc39-23ac-4402-a389-a777842cd36f') {
+          safeStorage.remove('ec_saved_mentor_id');
+        }
         safeStorage.set('ec_mentor_session_v2', sessionToken);
         onLoginSuccess();
       } else {
