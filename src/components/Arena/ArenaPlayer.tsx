@@ -70,6 +70,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
   const [earnedStreakBonus, setEarnedStreakBonus] = useState(0);
   const questionStartMs = useRef(Date.now());
   const timerRef = useRef<any>(null);
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timedOutIdxRef = useRef<number | null>(null);
 
   // Completed State & Leaderboard
   const [isCompleted, setIsCompleted] = useState(false);
@@ -102,10 +104,11 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     ).slice(0, 8);
   }, [a21Members, searchQuery]);
 
-  // Clean up timer on unmount
+  // Clean up timers on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     };
   }, []);
 
@@ -216,6 +219,10 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     sound.playError();
 
     if (timerRef.current) clearInterval(timerRef.current);
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
 
     // 1. Purge local save point so they cannot reload to retry
     if (session && selectedMember) {
@@ -277,30 +284,32 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     if (!currentQ) return;
 
     // Reset question state
+    timedOutIdxRef.current = null;
     setSelectedOption(null);
     setRevealedCorrectOption(null);
     setAnswerState('idle');
     setEarnedPoints(0);
     setEarnedBasePoints(0);
     setEarnedStreakBonus(0);
-    setTimeLeft(currentQ.time_limit || 20);
+    let remainingSec = currentQ.time_limit || 20;
+    setTimeLeft(remainingSec);
     questionStartMs.current = Date.now();
 
     if (timerRef.current) clearInterval(timerRef.current);
 
     timerRef.current = setInterval(() => {
       if (showWarningModalRef.current || isDisqualifiedRef.current) return;
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current);
-          handleTimeout();
-          return 0;
-        }
-        if (prev <= 5) {
-          sound.playTick();
-        }
-        return prev - 1;
-      });
+      remainingSec -= 1;
+      if (remainingSec <= 0) {
+        clearInterval(timerRef.current);
+        setTimeLeft(0);
+        handleTimeout();
+        return;
+      }
+      if (remainingSec <= 5) {
+        sound.playTick();
+      }
+      setTimeLeft(remainingSec);
     }, 1000);
 
     return () => {
@@ -310,6 +319,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
 
   // Handle Timeout (time ran out)
   const handleTimeout = async () => {
+    if (timedOutIdxRef.current === currentIdx || isDisqualifiedRef.current) return;
+    timedOutIdxRef.current = currentIdx;
     sound.playWrong();
     setAnswerState('timeout');
     setStreak(0);
@@ -331,7 +342,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
           p_question_id: currentQ.id,
           p_selected_option: null,
         });
-        if (checkRes?.valid && typeof checkRes.correct_option === 'number') {
+        if (!isDisqualifiedRef.current && checkRes?.valid && typeof checkRes.correct_option === 'number') {
           setRevealedCorrectOption(checkRes.correct_option);
         }
       } catch {
@@ -339,14 +350,16 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
       }
     }
 
-    setTimeout(() => {
+    if (isDisqualifiedRef.current) return;
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = setTimeout(() => {
       advanceToNextQuestion(scoreRef.current, correctCountRef.current, 0);
     }, 1500);
   };
 
   // Advance to next question or complete
   const advanceToNextQuestion = (latestScore?: number, latestCorrect?: number, latestStreak?: number) => {
-    if (!quiz) return;
+    if (!quiz || isDisqualifiedRef.current) return;
     const finalScore = typeof latestScore === 'number' ? latestScore : scoreRef.current;
     const finalCorrect = typeof latestCorrect === 'number' ? latestCorrect : correctCountRef.current;
     const finalStreak = typeof latestStreak === 'number' ? latestStreak : streakRef.current;
@@ -407,6 +420,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
       // Final authoritative scoring still runs in submit_quiz_attempt
     }
 
+    if (isDisqualifiedRef.current) return;
+
     let newScore = scoreRef.current;
     let newCorrect = correctCountRef.current;
     let newStreak = streakRef.current;
@@ -441,7 +456,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
       setStreak(0);
     }
 
-    setTimeout(() => {
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = setTimeout(() => {
       advanceToNextQuestion(newScore, newCorrect, newStreak);
     }, 1300);
   };
@@ -1358,6 +1374,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
             selectedOption === 0
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
+                : answerState === 'idle'
+                ? 'bg-rose-600 border-rose-800 text-white shadow-none translate-y-1 opacity-90'
                 : 'bg-rose-700 border-rose-900 text-white shadow-none translate-y-1'
               : answerState !== 'idle' && revealedCorrectOption === 0
               ? 'bg-rose-600 border-rose-800 text-white ring-4 ring-emerald-400 animate-pulse'
@@ -1386,6 +1404,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
             selectedOption === 1
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
+                : answerState === 'idle'
+                ? 'bg-blue-600 border-blue-800 text-white shadow-none translate-y-1 opacity-90'
                 : 'bg-blue-800 border-blue-950 text-white shadow-none translate-y-1'
               : answerState !== 'idle' && revealedCorrectOption === 1
               ? 'bg-blue-600 border-blue-800 text-white ring-4 ring-emerald-400 animate-pulse'
@@ -1414,6 +1434,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
             selectedOption === 2
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
+                : answerState === 'idle'
+                ? 'bg-amber-400 border-amber-600 text-slate-950 shadow-none translate-y-1 opacity-90'
                 : 'bg-amber-700 border-amber-900 text-white shadow-none translate-y-1'
               : answerState !== 'idle' && revealedCorrectOption === 2
               ? 'bg-amber-400 border-amber-600 text-slate-950 ring-4 ring-emerald-400 animate-pulse'
@@ -1442,6 +1464,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
             selectedOption === 3
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
+                : answerState === 'idle'
+                ? 'bg-emerald-600 border-emerald-800 text-white shadow-none translate-y-1 opacity-90'
                 : 'bg-emerald-800 border-emerald-950 text-white shadow-none translate-y-1'
               : answerState !== 'idle' && revealedCorrectOption === 3
               ? 'bg-emerald-600 border-emerald-800 text-white ring-4 ring-emerald-400 animate-pulse'
