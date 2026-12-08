@@ -75,6 +75,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
   const [meetingDate, setMeetingDate] = useState(activeMeeting?.meeting_date || targetWed.dateStr);
   const [title, setTitle] = useState(activeMeeting?.title || 'Weekly English Gathering');
   const [token, setToken] = useState(activeMeeting?.token || 'EAGLE21');
+  const [halfToken, setHalfToken] = useState(activeMeeting?.half_token || 'HALF21');
   const [mentorTokenInput, setMentorTokenInput] = useState(mentorToken || '');
   const [word, setWord] = useState(activeMeeting?.word_of_the_day || 'Piece of cake (Sangat mudah)');
   const [meaning, setMeaning] = useState(activeMeeting?.word_meaning || 'Idiom yang digunakan saat sesuatu terasa sangat mudah diselesaikan.');
@@ -96,6 +97,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
   const isArchiveSession = !isNewSession && !isSelectedActive;
 
   const sampleStudentTokens = ['EAGLE21', 'SPEAK21', 'SMART21', 'VOCA21', 'BRAVO21', 'SUPER21'];
+  const sampleHalfTokens = ['HALF21', 'IZIN21', 'MID21', 'BREAK21', 'CUTI21', 'HALFEC'];
   const sampleMentorTokens = [
     'LEAD20',
     'MENTOR20',
@@ -135,6 +137,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
     setMeetingDate(target.meeting_date || targetWed.dateStr);
     setTitle(target.title || 'Weekly English Gathering');
     setToken(target.token || 'EAGLE21');
+    setHalfToken(target.half_token || 'HALF21');
     if (target.mentor_token) {
       setMentorTokenInput(target.mentor_token);
     }
@@ -164,6 +167,8 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
     setTitle(`Weekly English Gathering #${meetings.length + 1}`);
     const randToken = sampleStudentTokens[Math.floor(Math.random() * sampleStudentTokens.length)];
     setToken(randToken);
+    const randHalfTok = sampleHalfTokens[Math.floor(Math.random() * sampleHalfTokens.length)];
+    setHalfToken(randHalfTok);
     const randMentorTok = sampleMentorTokens[Math.floor(Math.random() * sampleMentorTokens.length)];
     setMentorTokenInput(randMentorTok);
     const randIdiom = getRandomIdiom();
@@ -179,6 +184,12 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
     sound.playPop();
     const rand = sampleStudentTokens[Math.floor(Math.random() * sampleStudentTokens.length)];
     setToken(rand);
+  };
+
+  const handleRandomHalfToken = () => {
+    sound.playPop();
+    const rand = sampleHalfTokens[Math.floor(Math.random() * sampleHalfTokens.length)];
+    setHalfToken(rand);
   };
 
   const handleRandomMentorToken = () => {
@@ -358,12 +369,29 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
         }
       }
 
+      const cleanStudentTok = token.trim().toUpperCase();
+      const cleanHalfTok = halfToken.trim().toUpperCase();
       const cleanMentorTok = mentorTokenInput.trim().toUpperCase();
+
+      if (cleanHalfTok && cleanHalfTok === cleanStudentTok) {
+        sound.playError();
+        setErrorMsg('Token Izin Setengah tidak boleh sama dengan Token Siswa Hadir Penuh!');
+        setIsLoading(false);
+        return;
+      }
+
+      if (cleanHalfTok && cleanMentorTok && cleanHalfTok === cleanMentorTok) {
+        sound.playError();
+        setErrorMsg('Token Izin Setengah tidak boleh sama dengan Token Pengurus A20!');
+        setIsLoading(false);
+        return;
+      }
 
       const basePayload = {
         meeting_date: meetingDate || targetWed.dateStr,
         title: title.trim(),
-        token: token.trim().toUpperCase(),
+        token: cleanStudentTok,
+        half_token: cleanHalfTok || null,
         mentor_token: cleanMentorTok,
         word_of_the_day: word.trim(),
         word_meaning: meaning.trim(),
@@ -617,19 +645,19 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
           </div>
         </div>
 
-        {/* Dual Tokens Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Triple Tokens Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Token Siswa (A21) */}
           <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                1. Token Siswa (Adik Kelas A21)
+                1. Token Hadir Penuh (A21)
               </span>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
-                Batas 17:30 WIB
+              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 shrink-0">
+                17:30 WIB
               </span>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono tracking-wider">
+            <div className="text-2xl font-black text-emerald-400 font-mono tracking-wider truncate">
               {isHoliday ? (
                 <span className="text-slate-500 text-lg">LIBUR (NONAKTIF)</span>
               ) : activeMeeting?.is_active ? (
@@ -639,21 +667,45 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
               )}
             </div>
             <p className="text-[11px] font-bold text-slate-400">
-              Tuliskan kode ini di papan tulis kelas untuk adik kelas. Hangus tepat pukul 17:30 WIB.
+              Untuk adik kelas yang mengikuti eskul sampai selesai.
+            </p>
+          </div>
+
+          {/* Token Izin Setengah (A21) */}
+          <div className="p-4 rounded-2xl bg-slate-800/80 border border-sky-700/70 space-y-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-sky-300">
+                2. Token Setengah Sesi (A21)
+              </span>
+              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800 shrink-0">
+                Bisa Mentor Lihat
+              </span>
+            </div>
+            <div className="text-2xl font-black text-sky-400 font-mono tracking-wider truncate">
+              {isHoliday ? (
+                <span className="text-slate-500 text-lg">LIBUR (NONAKTIF)</span>
+              ) : activeMeeting?.is_active ? (
+                activeMeeting.half_token || 'BELUM DIATUR'
+              ) : (
+                'NONAKTIF'
+              )}
+            </div>
+            <p className="text-[11px] font-bold text-sky-200/80">
+              Token mandiri adik kelas yang izin pulang awal / setengah sesi.
             </p>
           </div>
 
           {/* Token Khusus Pengurus (A20) */}
           <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
-                2. Token Pengurus (Kakak Kelas A20)
+                3. Token Pengurus (A20)
               </span>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
-                Batas 18:00 WIB (Jam 6 Sore)
+              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 shrink-0">
+                18:00 WIB
               </span>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-amber-300 font-mono tracking-wider">
+            <div className="text-2xl font-black text-amber-300 font-mono tracking-wider truncate">
               {isHoliday ? (
                 <span className="text-slate-500 text-lg">LIBUR (NONAKTIF)</span>
               ) : activeMeeting?.is_active ? (
@@ -663,7 +715,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
               )}
             </div>
             <p className="text-[11px] font-bold text-amber-200/80">
-              Kelonggaran spesial s.d. jam 6 sore untuk evaluasi & piket bersih-bersih kelas/aula.
+              Kelonggaran spesial s.d. jam 6 sore untuk evaluasi &amp; piket aula.
             </p>
           </div>
         </div>
@@ -811,12 +863,12 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Input Token Siswa */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Input Token Siswa Penuh */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
-                  Token Siswa (Papan Tulis)
+                  Token Siswa Penuh
                 </label>
                 <button
                   type="button"
@@ -836,11 +888,35 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
               />
             </div>
 
+            {/* Input Token Izin Setengah */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
+                  Token Izin Setengah
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRandomHalfToken}
+                  className="flex items-center gap-1 text-[11px] font-black text-sky-600 hover:text-sky-700"
+                >
+                  <Dices className="w-3 h-3" />
+                  <span>Acak</span>
+                </button>
+              </div>
+              <input
+                type="text"
+                value={halfToken}
+                onChange={(e) => setHalfToken(e.target.value.toUpperCase())}
+                placeholder="HALF21"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-base font-black tracking-wider text-sky-900 uppercase focus:bg-white focus:border-sky-700 focus:outline-none"
+              />
+            </div>
+
             {/* Input Token Pengurus */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
-                  Token Khusus Pengurus A20
+                  Token Pengurus A20
                 </label>
                 <button
                   type="button"

@@ -429,94 +429,145 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
         </div>
       </div>
 
-      {/* 🐞 LIVE TOKEN INSPECTOR KHUSUS HANAN (READ-ONLY) */}
-      {isHananBugHunter && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white border-2 border-indigo-500 shadow-[0_6px_0_0_#3730a3] space-y-3 animate-fade-in">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-700/50 pb-2.5">
+      {/* 🔑 PANEL TOKEN ADIK KELAS HARI INI (READ-ONLY UNTUK SEMUA MENTOR) */}
+      {activeMeeting && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-2 border-indigo-500/70 shadow-[0_6px_0_0_#1e1b4b] space-y-3 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-800/60 pb-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-xl">🐞</span>
+              <span className="text-xl">{isHananBugHunter ? '🐞' : '🔑'}</span>
               <div>
-                <h3 className="text-xs sm:text-sm font-black tracking-tight flex items-center gap-1.5">
-                  <span>Token Hari Ini (Bug Hunter Read-Only Inspector)</span>
+                <h3 className="text-xs sm:text-sm font-black tracking-tight flex items-center gap-1.5 flex-wrap">
+                  <span>Token Adik Kelas Hari Ini</span>
                   <span className="text-[10px] px-2 py-0.2 rounded bg-indigo-500/40 border border-indigo-400/50 text-indigo-200">
                     Live SSOT
                   </span>
                 </h3>
                 <p className="text-[10px] text-indigo-200/80 font-bold">
-                  Hak istimewa inspeksi token untuk Hanan Aditya Zahid (Ketua Divisi Speaking &amp; Lead Bug Hunter)
+                  {isHananBugHunter
+                    ? 'Inspeksi token lengkap Hanan Aditya Zahid (Ketua Divisi Speaking & Lead Bug Hunter)'
+                    : 'Akses lihat & salin token presensi adik kelas untuk seluruh mentor A20 (tidak dapat diubah)'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPop();
-                  setIsHananChangePinOpen(true);
-                  setHananPinError(null);
-                  setHananPinSuccess(false);
-                }}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black border border-indigo-400 active:translate-y-0.5 transition-all cursor-pointer shadow-sm"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-indigo-200" />
-                <span>Ganti PIN Bug Hunter</span>
-              </button>
-              <span className="text-[10px] font-black text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2.5 py-1 rounded-xl w-fit">
-                🔒 Read-Only (Non-Editable)
-              </span>
+            <div className="flex items-center gap-2 flex-wrap">
+              {isHananBugHunter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playPop();
+                    setIsHananChangePinOpen(true);
+                    setHananPinError(null);
+                    setHananPinSuccess(false);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black border border-indigo-400 active:translate-y-0.5 transition-all cursor-pointer shadow-sm"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-indigo-200" />
+                  <span>Ganti PIN Bug Hunter</span>
+                </button>
+              )}
+              {isSuperAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playPop();
+                    setCurrentCategory('general');
+                    setActiveTab('session');
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black border border-emerald-400 active:translate-y-0.5 transition-all cursor-pointer shadow-sm"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>Ubah Token</span>
+                </button>
+              ) : (
+                <span className="text-[10px] font-black text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2.5 py-1 rounded-xl w-fit">
+                  🔒 Read-Only (Hanya Lihat)
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            {/* Token Adik Kelas */}
+          <div className={`grid grid-cols-1 ${isHananBugHunter || isSuperAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3 pt-1`}>
+            {/* 1. Token Hadir Penuh A21 */}
             <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-indigo-700/60 flex items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300 block">
-                  1. Token Adik Kelas (A21)
+              <div className="min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 block">
+                  1. Hadir Penuh (A21)
                 </span>
-                <span className="text-xl sm:text-2xl font-black font-mono tracking-wider text-white">
-                  {activeMeeting?.token || 'BELUM DIATUR'}
+                <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-white truncate block">
+                  {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'BELUM DIATUR'}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playSuccess();
-                  navigator.clipboard.writeText(activeMeeting?.token || '');
-                  setCopiedTokenNotice('Token Adik Kelas berhasil disalin!');
-                  setTimeout(() => setCopiedTokenNotice(null), 2500);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black border border-indigo-400 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
-              >
-                Salin 📋
-              </button>
+              {!activeMeeting.is_holiday && activeMeeting.token && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playSuccess();
+                    navigator.clipboard.writeText(activeMeeting.token || '');
+                    setCopiedTokenNotice('Token Hadir Penuh berhasil disalin!');
+                    setTimeout(() => setCopiedTokenNotice(null), 2500);
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black border border-emerald-400 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                >
+                  Salin 📋
+                </button>
+              )}
             </div>
 
-            {/* Token Pengurus A20 */}
-            <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-indigo-700/60 flex items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-                  2. Token Pengurus (A20)
+            {/* 2. Token Izin Setengah A21 */}
+            <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-sky-700/60 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-sky-300 block">
+                  2. Izin Setengah (A21)
                 </span>
-                <span className="text-xl sm:text-2xl font-black font-mono tracking-wider text-amber-300">
-                  {activeMeeting?.mentor_token || mentorToken || 'BELUM DIATUR'}
+                <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-sky-300 truncate block">
+                  {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.half_token || 'BELUM DIATUR'}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playSuccess();
-                  const tok = activeMeeting?.mentor_token || mentorToken || '';
-                  navigator.clipboard.writeText(tok);
-                  setCopiedTokenNotice('Token Pengurus A20 berhasil disalin!');
-                  setTimeout(() => setCopiedTokenNotice(null), 2500);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black border border-amber-600 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
-              >
-                Salin 📋
-              </button>
+              {!activeMeeting.is_holiday && activeMeeting.half_token && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playSuccess();
+                    navigator.clipboard.writeText(activeMeeting.half_token || '');
+                    setCopiedTokenNotice('Token Izin Setengah berhasil disalin!');
+                    setTimeout(() => setCopiedTokenNotice(null), 2500);
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black border border-sky-400 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                >
+                  Salin 📋
+                </button>
+              )}
             </div>
+
+            {/* 3. Token Pengurus A20 (Khusus Hanan & SuperAdmin) */}
+            {(isHananBugHunter || isSuperAdmin) && (
+              <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-amber-700/60 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
+                    3. Pengurus (A20)
+                  </span>
+                  <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-amber-300 truncate block">
+                    {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.mentor_token || mentorToken || 'BELUM DIATUR'}
+                  </span>
+                </div>
+                {!activeMeeting.is_holiday && (activeMeeting.mentor_token || mentorToken) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playSuccess();
+                      const tok = activeMeeting.mentor_token || mentorToken || '';
+                      navigator.clipboard.writeText(tok);
+                      setCopiedTokenNotice('Token Pengurus A20 berhasil disalin!');
+                      setTimeout(() => setCopiedTokenNotice(null), 2500);
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black border border-amber-600 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                  >
+                    Salin 📋
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {copiedTokenNotice && (
