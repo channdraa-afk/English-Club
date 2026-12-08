@@ -5,6 +5,7 @@ import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { safeStorage } from '../../lib/storage';
 import { supabase } from '../../lib/supabase';
+import { SMEGA_CLASSES, OTHER_CLASS_OPTION } from '../../lib/registration';
 
 interface RegistrationApprovalsProps {
   registrations: Registration[];
@@ -12,24 +13,6 @@ interface RegistrationApprovalsProps {
   onRefreshRegistrations: () => void;
   onMemberAdded: () => void;
 }
-
-const SMEGA_CLASSES = [
-  'X AKL 1', 'X AKL 2', 'X AKL 3',
-  'X MPLB 1', 'X MPLB 2',
-  'X PM 1', 'X PM 2',
-  'X Kuliner 1', 'X Kuliner 2',
-  'X Busana 1', 'X Busana 2',
-  'X PPLG 1', 'X PPLG 2',
-  'X DKV 1', 'X DKV 2',
-  'XI AKL 1', 'XI AKL 2', 'XI AKL 3',
-  'XI MPLB 1', 'XI MPLB 2',
-  'XI PM 1', 'XI PM 2',
-  'XI Kuliner 1', 'XI Kuliner 2',
-  'XI Busana 1', 'XI Busana 2',
-  'XI PPLG 1', 'XI PPLG 2',
-  'XI DKV 1', 'XI DKV 2',
-  'Lainnya (Ketik Manual)'
-];
 
 export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
   registrations,
@@ -68,7 +51,7 @@ export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
       setEditClass(matchedClass);
       setCustomClass('');
     } else {
-      setEditClass('Lainnya (Ketik Manual)');
+      setEditClass(OTHER_CLASS_OPTION);
       setCustomClass(reg.class_name.trim());
     }
   };
@@ -78,7 +61,7 @@ export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
     if (!reviewTarget) return;
 
     const finalName = editName.trim();
-    const finalClass = editClass === 'Lainnya (Ketik Manual)' ? customClass.trim().toUpperCase() : editClass;
+    const finalClass = editClass === OTHER_CLASS_OPTION ? customClass.trim().toUpperCase() : editClass;
 
     if (!finalName) {
       sound.playError();
@@ -439,7 +422,7 @@ export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
                 </select>
               </div>
 
-              {editClass === 'Lainnya (Ketik Manual)' && (
+              {editClass === OTHER_CLASS_OPTION && (
                 <div className="space-y-1">
                   <label className="text-xs font-black text-slate-700">Ketik Nama Kelas Manual:</label>
                   <input

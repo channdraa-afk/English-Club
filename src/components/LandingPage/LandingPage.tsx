@@ -34,6 +34,7 @@ import { Meeting, BigEvent, GalleryItem } from '../../types/database';
 import { sound } from '../../lib/audio';
 import { getScheduleStatus } from '../../lib/schedule';
 import { supabase } from '../../lib/supabase';
+import { submitMemberRegistration } from '../../lib/registration';
 import { IDIOMS_BANK } from '../../data/idioms';
 import confetti from 'canvas-confetti';
 
@@ -166,27 +167,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !className.trim() || !whatsapp.trim() || !reason.trim()) {
-      sound.playError();
-      setSubmitError('Harap lengkapi semua kolom pendaftaran yaa!');
-      return;
-    }
-
     try {
       setIsSubmitting(true);
       setSubmitError(null);
 
-      const { error } = await supabase.from('registrations').insert([
-        {
-          full_name: fullName.trim(),
-          class_name: className.trim().toUpperCase(),
-          whatsapp_number: whatsapp.trim(),
-          reason: reason.trim(),
-          status: 'pending',
-        },
-      ]);
+      const result = await submitMemberRegistration(supabase, {
+        fullName,
+        className,
+        whatsapp,
+        reason,
+      });
 
-      if (error) throw error;
+      if (!result.ok) {
+        sound.playError();
+        setSubmitError(result.error);
+        return;
+      }
 
       sound.playSuccess();
       confetti({

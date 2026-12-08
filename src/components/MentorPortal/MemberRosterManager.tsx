@@ -15,30 +15,13 @@ import { Member, Attendance } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
+import { SMEGA_CLASSES } from '../../lib/registration';
 
 interface MemberRosterManagerProps {
   members: Member[];
   attendances: Attendance[];
   onMemberMutated: () => void;
 }
-
-const SMEGA_CLASSES = [
-  'X AKL 1', 'X AKL 2', 'X AKL 3',
-  'X MPLB 1', 'X MPLB 2',
-  'X PM 1', 'X PM 2',
-  'X Kuliner 1', 'X Kuliner 2',
-  'X Busana 1', 'X Busana 2',
-  'X PPLG 1', 'X PPLG 2',
-  'X DKV 1', 'X DKV 2',
-  'XI AKL 1', 'XI AKL 2', 'XI AKL 3',
-  'XI MPLB 1', 'XI MPLB 2',
-  'XI PM 1', 'XI PM 2',
-  'XI Kuliner 1', 'XI Kuliner 2',
-  'XI Busana 1', 'XI Busana 2',
-  'XI PPLG 1', 'XI PPLG 2',
-  'XI DKV 1', 'XI DKV 2',
-  'XII AKL 1', 'XII PPLG 1', 'Lainnya'
-];
 
 export const MemberRosterManager: React.FC<MemberRosterManagerProps> = ({
   members,

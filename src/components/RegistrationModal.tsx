@@ -3,6 +3,7 @@ import { X, UserPlus, Send, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-
 import { TactileButton } from './TactileButton';
 import { sound } from '../lib/audio';
 import { supabase } from '../lib/supabase';
+import { submitMemberRegistration } from '../lib/registration';
 
 interface RegistrationModalProps {
   isOpen: boolean;
@@ -24,39 +25,23 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, on
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-
-    if (!fullName.trim() || !className.trim() || !whatsapp.trim() || !reason.trim()) {
-      sound.playError();
-      setErrorMsg('Semua kolom wajib diisi yaa!');
-      return;
-    }
-
-    // Anti-spam cooldown check (60 detik per peranti)
-    const lastSubKey = 'ec_last_registration_time';
-    const lastSubTime = parseInt(localStorage.getItem(lastSubKey) || '0', 10);
-    const now = Date.now();
-    const cooldownMs = 60 * 1000;
-    if (now - lastSubTime < cooldownMs) {
-      const remainingSec = Math.ceil((cooldownMs - (now - lastSubTime)) / 1000);
-      sound.playError();
-      setErrorMsg(`Mohon tunggu ${remainingSec} detik sebelum mengirim pendaftaran lagi yaa!`);
-      return;
-    }
-
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.from('registrations').insert({
-        full_name: fullName.trim(),
-        class_name: className.trim(),
-        whatsapp_number: whatsapp.trim(),
-        reason: reason.trim(),
-        status: 'pending',
+      const result = await submitMemberRegistration(supabase, {
+        fullName,
+        className,
+        whatsapp,
+        reason,
       });
 
-      if (error) throw error;
+      if (!result.ok) {
+        sound.playError();
+        setErrorMsg(result.error);
+        setIsLoading(false);
+        return;
+      }
 
-      localStorage.setItem(lastSubKey, String(Date.now()));
       sound.playSuccess();
       setIsSuccess(true);
       setIsLoading(false);
