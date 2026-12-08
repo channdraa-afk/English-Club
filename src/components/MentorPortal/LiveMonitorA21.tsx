@@ -18,7 +18,11 @@ import { Member, Meeting, Attendance, TalentStar } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
-import { resolveAttendanceType } from '../../lib/attendance';
+import {
+  resolveAttendanceType,
+  applyOptimisticAttendance,
+  saveAttendanceStatus,
+} from '../../lib/attendance';
 
 interface LiveMonitorA21Props {
   members: Member[];
@@ -114,23 +118,13 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     setActionLoadingId(student.id);
 
     const prev = [...optimisticAttendances];
-    const filtered = prev.filter(
-      (a) => !(a.meeting_id === targetMeeting.id && a.member_id === student.id)
+    const existing = prev.find(
+      (a) => a.meeting_id === targetMeeting.id && a.member_id === student.id
     );
 
-    const newRecord: Attendance = {
-      id: `optimistic_${Date.now()}_${student.id}`,
-      meeting_id: targetMeeting.id,
-      member_id: student.id,
-      submitted_at: new Date().toISOString(),
-      attendance_type: status,
-      feedback_rating: 'okay',
-      critique: status === 'permit' ? 'IZIN_SURAT_FISIK' : undefined,
-      next_agenda_suggestion: status === 'permit' ? 'Izin Resmi (Menyerahkan Surat Fisik)' : undefined,
-      is_anonymous: false,
-    };
-
-    setOptimisticAttendances([newRecord, ...filtered]);
+    setOptimisticAttendances(
+      applyOptimisticAttendance(prev, targetMeeting.id, student.id, status)
+    );
     setWaNotice(
       status === 'permit'
         ? `✓ ${student.name} (${student.class_name}) dicatat Izin (Surat Fisik)!`
@@ -141,26 +135,12 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     setTimeout(() => setWaNotice(null), 3500);
 
     try {
-      const { error: delErr } = await supabase
-        .from('attendances')
-        .delete()
-        .eq('meeting_id', targetMeeting.id)
-        .eq('member_id', student.id);
-
-      if (delErr) throw delErr;
-
-      const { error: insErr } = await supabase.from('attendances').insert({
-        meeting_id: targetMeeting.id,
-        member_id: student.id,
-        submitted_at: new Date().toISOString(),
-        attendance_type: status,
-        feedback_rating: 'okay',
-        critique: status === 'permit' ? 'IZIN_SURAT_FISIK' : null,
-        next_agenda_suggestion: status === 'permit' ? 'Izin Resmi (Menyerahkan Surat Fisik)' : null,
-        is_anonymous: false,
+      await saveAttendanceStatus(supabase, {
+        meetingId: targetMeeting.id,
+        memberId: student.id,
+        status,
+        existing,
       });
-
-      if (insErr) throw insErr;
       if (onAttendanceChanged) onAttendanceChanged();
     } catch (err: any) {
       console.error('Error assisting attendance:', err);
@@ -179,21 +159,18 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     setActionLoadingId(student.id);
 
     const prev = [...optimisticAttendances];
-    const filtered = prev.filter(
-      (a) => !(a.meeting_id === targetMeeting.id && a.member_id === student.id)
+    setOptimisticAttendances(
+      applyOptimisticAttendance(prev, targetMeeting.id, student.id, 'absent')
     );
-    setOptimisticAttendances(filtered);
     setWaNotice(`Status kehadiran ${student.name} telah dibatalkan.`);
     setTimeout(() => setWaNotice(null), 3000);
 
     try {
-      const { error } = await supabase
-        .from('attendances')
-        .delete()
-        .eq('meeting_id', targetMeeting.id)
-        .eq('member_id', student.id);
-
-      if (error) throw error;
+      await saveAttendanceStatus(supabase, {
+        meetingId: targetMeeting.id,
+        memberId: student.id,
+        status: 'absent',
+      });
       if (onAttendanceChanged) onAttendanceChanged();
     } catch (err: any) {
       console.error('Error canceling attendance:', err);

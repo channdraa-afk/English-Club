@@ -22,7 +22,11 @@ import { Member, Meeting, Attendance, TalentStar } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
-import { resolveAttendanceType } from '../../lib/attendance';
+import {
+  resolveAttendanceType,
+  applyOptimisticAttendance,
+  saveAttendanceStatus,
+} from '../../lib/attendance';
 
 interface ReportRecapProps {
   members: Member[];
@@ -217,7 +221,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
     });
   };
 
-  // Handler: Atur status presensi (Hadir / Setengah / Izin Surat Fisik / Alpa) - 0ms Optimistic UI + Atomic Delete-Then-Insert
+  // Handler: Atur status presensi (Hadir / Setengah / Izin Surat Fisik / Alpa) - 0ms Optimistic UI + Preserve Feedback
   const handleSetStatus = async (
     member: Member, 
     targetStatus: 'present' | 'half_permit' | 'permit' | 'absent'
@@ -227,99 +231,24 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
 
     // 1. Snapshot previous state for instant rollback if network fails
     const previousAttendances = [...optimisticAttendances];
-
-    // 2. Compute 0ms optimistic state immediately
-    const nextAttendances = previousAttendances.filter(
-      (a) => !(a.meeting_id === selectedMeetingId && a.member_id === member.id)
+    const existing = previousAttendances.find(
+      (a) => a.meeting_id === selectedMeetingId && a.member_id === member.id
     );
 
-    if (targetStatus === 'permit') {
-      nextAttendances.push({
-        id: 'opt_' + Date.now() + '_' + Math.random(),
-        meeting_id: selectedMeetingId,
-        member_id: member.id,
-        attendance_type: 'permit',
-        feedback_rating: 'okay',
-        critique: 'IZIN_SURAT_FISIK',
-        next_agenda_suggestion: 'Izin Resmi (Menyerahkan Surat Fisik)',
-        is_anonymous: false,
-        submitted_at: new Date().toISOString(),
-      });
-    } else if (targetStatus === 'half_permit') {
-      nextAttendances.push({
-        id: 'opt_' + Date.now() + '_' + Math.random(),
-        meeting_id: selectedMeetingId,
-        member_id: member.id,
-        attendance_type: 'half_permit',
-        feedback_rating: 'okay',
-        critique: undefined,
-        next_agenda_suggestion: undefined,
-        is_anonymous: false,
-        submitted_at: new Date().toISOString(),
-      });
-    } else if (targetStatus === 'present') {
-      nextAttendances.push({
-        id: 'opt_' + Date.now() + '_' + Math.random(),
-        meeting_id: selectedMeetingId,
-        member_id: member.id,
-        attendance_type: 'present',
-        feedback_rating: 'super_fun',
-        critique: undefined,
-        next_agenda_suggestion: 'Ditandai hadir manual oleh Pengurus',
-        is_anonymous: false,
-        submitted_at: new Date().toISOString(),
-      });
-    }
-
-    // Apply optimistic update instantly (0ms)
-    setOptimisticAttendances(nextAttendances);
+    // 2. Compute 0ms optimistic state immediately while preserving student feedback
+    setOptimisticAttendances(
+      applyOptimisticAttendance(previousAttendances, selectedMeetingId, member.id, targetStatus)
+    );
     setManualLoadingId(member.id);
 
     try {
-      // 3. Delete any existing record for this meeting & member (clean slate, allowed by RLS DELETE policy)
-      const { error: delError } = await supabase
-        .from('attendances')
-        .delete()
-        .eq('meeting_id', selectedMeetingId)
-        .eq('member_id', member.id);
-
-      if (delError) throw delError;
-
-      // 4. Insert fresh record if not absent (allowed by RLS INSERT policy)
-      if (targetStatus === 'permit') {
-        const { error: insError } = await supabase.from('attendances').insert({
-          meeting_id: selectedMeetingId,
-          member_id: member.id,
-          attendance_type: 'permit',
-          feedback_rating: 'okay',
-          critique: 'IZIN_SURAT_FISIK',
-          next_agenda_suggestion: 'Izin Resmi (Menyerahkan Surat Fisik)',
-          is_anonymous: false,
-        });
-        if (insError) throw insError;
-      } else if (targetStatus === 'half_permit') {
-        const { error: insError } = await supabase.from('attendances').insert({
-          meeting_id: selectedMeetingId,
-          member_id: member.id,
-          attendance_type: 'half_permit',
-          feedback_rating: 'okay',
-          critique: null,
-          next_agenda_suggestion: null,
-          is_anonymous: false,
-        });
-        if (insError) throw insError;
-      } else if (targetStatus === 'present') {
-        const { error: insError } = await supabase.from('attendances').insert({
-          meeting_id: selectedMeetingId,
-          member_id: member.id,
-          attendance_type: 'present',
-          feedback_rating: 'super_fun',
-          critique: null,
-          next_agenda_suggestion: 'Ditandai hadir manual oleh Pengurus',
-          is_anonymous: false,
-        });
-        if (insError) throw insError;
-      }
+      // 3. Persist status via UPDATE in place (preserves student feedback & timestamp) or DELETE when absent
+      await saveAttendanceStatus(supabase, {
+        meetingId: selectedMeetingId,
+        memberId: member.id,
+        status: targetStatus,
+        existing,
+      });
 
       sound.playSuccess();
       if (onAttendanceChanged) onAttendanceChanged();
