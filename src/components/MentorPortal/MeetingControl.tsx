@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Sparkles, 
   Check, 
@@ -110,29 +110,10 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
     'CHAMP20',
   ];
 
-  const scheduleStatus = getScheduleStatus(activeMeeting, isManualBypass);
+  const manualNewRef = useRef(false);
+  const lastSyncedSnapshotRef = useRef('');
 
-  useEffect(() => {
-    if (mentorToken && selectedMeetingId !== 'new') {
-      setMentorTokenInput(mentorToken);
-    }
-  }, [mentorToken, selectedMeetingId]);
-
-  useEffect(() => {
-    if (activeMeeting?.id && selectedMeetingId === 'new' && meetings.length === 0) {
-      setSelectedMeetingId(activeMeeting.id);
-    }
-  }, [activeMeeting, selectedMeetingId, meetings.length]);
-
-  const handleSelectMeeting = (id: string) => {
-    sound.playPop();
-    if (id === 'new') {
-      handleStartNewSession();
-      return;
-    }
-    const target = meetings.find((m) => m.id === id) || activeMeeting;
-    if (!target) return;
-    setSelectedMeetingId(id);
+  const populateFieldsFromMeeting = (target: Meeting) => {
     setMeetingDate(target.meeting_date || targetWed.dateStr);
     setTitle(target.title || 'Weekly English Gathering');
     setToken(target.token || 'EAGLE21');
@@ -146,8 +127,58 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
     setHolidayReason(target.holiday_reason || '');
   };
 
+  const serializeMeetingSnapshot = (m: Meeting) =>
+    `${m.id}|${m.meeting_date}|${m.title}|${m.token}|${m.half_token || ''}|${m.mentor_token || ''}|${m.word_of_the_day || ''}|${m.word_meaning || ''}|${Boolean(m.is_holiday)}|${m.holiday_reason || ''}`;
+
+  const scheduleStatus = getScheduleStatus(activeMeeting, isManualBypass);
+
+  useEffect(() => {
+    if (mentorToken && selectedMeetingId !== 'new') {
+      setMentorTokenInput(mentorToken);
+    }
+  }, [mentorToken, selectedMeetingId]);
+
+  useEffect(() => {
+    if (selectedMeetingId === 'new') {
+      if (!manualNewRef.current && activeMeeting?.id) {
+        setSelectedMeetingId(activeMeeting.id);
+        lastSyncedSnapshotRef.current = serializeMeetingSnapshot(activeMeeting);
+        populateFieldsFromMeeting(activeMeeting);
+      }
+      return;
+    }
+
+    const currentTarget =
+      meetings.find((m) => m.id === selectedMeetingId) ||
+      (activeMeeting?.id === selectedMeetingId ? activeMeeting : undefined);
+
+    if (currentTarget) {
+      const snapshot = serializeMeetingSnapshot(currentTarget);
+      if (snapshot !== lastSyncedSnapshotRef.current) {
+        lastSyncedSnapshotRef.current = snapshot;
+        populateFieldsFromMeeting(currentTarget);
+      }
+    }
+  }, [activeMeeting, meetings, selectedMeetingId]);
+
+  const handleSelectMeeting = (id: string) => {
+    sound.playPop();
+    if (id === 'new') {
+      handleStartNewSession();
+      return;
+    }
+    const target = meetings.find((m) => m.id === id) || activeMeeting;
+    if (!target) return;
+    manualNewRef.current = false;
+    setSelectedMeetingId(id);
+    lastSyncedSnapshotRef.current = serializeMeetingSnapshot(target);
+    populateFieldsFromMeeting(target);
+  };
+
   const handleStartNewSession = () => {
     sound.playPop();
+    manualNewRef.current = true;
+    lastSyncedSnapshotRef.current = 'new';
     let nextDateStr = targetWed.dateStr;
     if (meetings && meetings.length > 0) {
       const dates = meetings.map((m) => m.meeting_date).filter(Boolean).sort();
