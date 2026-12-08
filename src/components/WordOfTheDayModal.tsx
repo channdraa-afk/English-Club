@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, CheckCircle2, Share2, X, BookmarkCheck } from 'lucide-react';
+import { Sparkles, CheckCircle2, Share2, X, BookmarkCheck, Clock } from 'lucide-react';
 import { Member, Meeting } from '../types/database';
 import { TactileButton } from './TactileButton';
 import { sound } from '../lib/audio';
@@ -11,6 +11,7 @@ interface WordOfTheDayModalProps {
   onClose: () => void;
   member: Member | null;
   meeting: Meeting | null;
+  attendanceType?: 'present' | 'half_permit';
 }
 
 export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
@@ -18,7 +19,9 @@ export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
   onClose,
   member,
   meeting,
+  attendanceType = 'present',
 }) => {
+  const isHalfPermit = attendanceType === 'half_permit';
   const weeklyFallback = getWeeklyIdiom(meeting?.meeting_date);
   const displayWord = meeting?.word_of_the_day?.trim() || weeklyFallback.word;
   const displayMeaning = meeting?.word_meaning?.trim() || weeklyFallback.meaning;
@@ -45,23 +48,31 @@ export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
       <div className="relative w-full max-w-md bg-white rounded-3xl border-2 border-slate-200 shadow-[0_12px_0_0_#1e293b] overflow-hidden animate-scale-up">
         {/* Header Ribbon */}
-        <div className="bg-emerald-500 px-6 py-5 text-center text-white relative">
+        <div className={`${isHalfPermit ? 'bg-sky-600' : 'bg-emerald-500'} px-6 py-5 text-center text-white relative`}>
           <button
             onClick={() => {
               sound.playPop();
               onClose();
             }}
-            className="absolute top-4 right-4 p-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+            className={`absolute top-4 right-4 p-1 rounded-xl ${isHalfPermit ? 'bg-sky-700 hover:bg-sky-800' : 'bg-emerald-600 hover:bg-emerald-700'} text-white transition-colors`}
           >
             <X className="w-5 h-5" />
           </button>
 
           <div className="inline-flex p-3 bg-white/20 rounded-2xl mb-2 backdrop-blur-sm">
-            <CheckCircle2 className="w-8 h-8 text-white" />
+            {isHalfPermit ? (
+              <Clock className="w-8 h-8 text-white" />
+            ) : (
+              <CheckCircle2 className="w-8 h-8 text-white" />
+            )}
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">Presensi Berhasil! 🎉</h2>
-          <p className="text-xs font-bold text-emerald-100 mt-0.5">
-            Terima kasih atas kehadiranmu di English Club SMEGA
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            {isHalfPermit ? 'Izin Setengah Tercatat! 🕒' : 'Presensi Berhasil! 🎉'}
+          </h2>
+          <p className={`text-xs font-bold ${isHalfPermit ? 'text-sky-100' : 'text-emerald-100'} mt-0.5`}>
+            {isHalfPermit
+              ? 'Terima kasih sudah mengikuti setengah sesi hari ini — statusmu tetap sah hadir'
+              : 'Terima kasih atas kehadiranmu di English Club SMEGA'}
           </p>
         </div>
 
@@ -72,13 +83,20 @@ export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
             <div>
               <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Nama Peserta</p>
               <h4 className="font-black text-slate-800 text-base">{member.name}</h4>
-              <p className="text-xs font-bold text-emerald-700">{member.class_name} • Angkatan 21</p>
+              <p className={`text-xs font-bold ${isHalfPermit ? 'text-sky-700' : 'text-emerald-700'}`}>{member.class_name} • Angkatan 21</p>
             </div>
             <div className="text-right">
-              <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <BookmarkCheck className="w-3.5 h-3.5" />
-                Hadir
-              </span>
+              {isHalfPermit ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-300">
+                  <Clock className="w-3.5 h-3.5" />
+                  Setengah Sesi
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Hadir
+                </span>
+              )}
               <p className="text-[10px] font-bold text-slate-400 mt-1">{new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</p>
             </div>
           </div>

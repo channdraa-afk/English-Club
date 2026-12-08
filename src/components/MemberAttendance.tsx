@@ -11,7 +11,11 @@ interface MemberAttendanceProps {
   members: Member[];
   activeMeeting: Meeting | null;
   isManualBypass?: boolean;
-  onAttendanceSuccess: (member: Member, meeting: Meeting) => void;
+  onAttendanceSuccess: (
+    member: Member,
+    meeting: Meeting,
+    attendanceType?: 'present' | 'half_permit'
+  ) => void;
 }
 
 export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
@@ -121,26 +125,45 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
           setIsLoading(false);
           return;
         }
+        const recordedType: 'present' | 'half_permit' =
+          rpcRes.attendance_type === 'half_permit' ? 'half_permit' : 'present';
+
         // Sukses via RPC!
         sound.playSuccess();
         confetti({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#10b981', '#3b82f6', '#f59e0b'],
+          colors: recordedType === 'half_permit' ? ['#0284c7', '#38bdf8', '#f59e0b'] : ['#10b981', '#3b82f6', '#f59e0b'],
         });
-        onAttendanceSuccess(selectedMember, activeMeeting);
+        const submittedMember = selectedMember;
+        setTokenInput('');
+        setNextAgenda('');
+        setCritique('');
+        setSelectedMember(null);
+        onAttendanceSuccess(submittedMember, activeMeeting, recordedType);
         setIsLoading(false);
         return;
       }
 
-      // 2. Fallback mode (jika RPC belum di-apply di SQL editor)
-      if (activeMeeting.token && cleanToken !== activeMeeting.token.trim().toUpperCase()) {
+      if (rpcErr) {
+        throw new Error('Gagal memverifikasi token di server. Coba kirim ulang beberapa detik lagi.');
+      }
+
+      // 2. Fallback mode (hanya jika RPC mengembalikan kosong pada preview lokal)
+      const isFullTokenMatch = Boolean(
+        activeMeeting.token && cleanToken === activeMeeting.token.trim().toUpperCase()
+      );
+      const isHalfTokenMatch = Boolean(
+        activeMeeting.half_token && cleanToken === activeMeeting.half_token.trim().toUpperCase()
+      );
+      if (!isFullTokenMatch && !isHalfTokenMatch) {
         sound.playError();
-        setErrorMessage('Token salah! Pastikan kamu menyalin huruf yang ada di papan tulis dengan benar.');
+        setErrorMessage('Token salah! Pastikan kamu menyalin token hadir penuh atau token izin setengah dengan benar.');
         setIsLoading(false);
         return;
       }
+      const fallbackType: 'present' | 'half_permit' = isHalfTokenMatch ? 'half_permit' : 'present';
 
       // 3. Check if already attended
       const { data: existing, error: checkError } = await supabase
@@ -163,6 +186,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
       const { error: insertError } = await supabase.from('attendances').insert({
         meeting_id: activeMeeting.id,
         member_id: selectedMember.id,
+        attendance_type: fallbackType,
         feedback_rating: rating,
         next_agenda_suggestion: nextAgenda.trim() || null,
         critique: critique.trim() || null,
@@ -180,6 +204,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
         throw insertError;
       }
 
+      const submittedMember = selectedMember;
       // Reset form
       setTokenInput('');
       setNextAgenda('');
@@ -188,7 +213,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
       setIsLoading(false);
 
       // Trigger success celebration
-      onAttendanceSuccess(selectedMember, activeMeeting);
+      onAttendanceSuccess(submittedMember, activeMeeting, fallbackType);
     } catch (err: any) {
       console.error('Error submitting attendance:', err);
       sound.playError();
@@ -349,11 +374,11 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
 
           {/* STEP 2: Token Papan Tulis */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
               <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
-                2. Token di Papan Tulis
+                2. Token Kehadiran / Izin Setengah
               </label>
-              <span className="text-[11px] font-bold text-slate-400">Tanyakan mentor jika belum ada</span>
+              <span className="text-[11px] font-bold text-slate-400">Gunakan token izin setengah jika izin pulang awal</span>
             </div>
             <div className="relative flex items-center">
               <KeyRound className="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" />

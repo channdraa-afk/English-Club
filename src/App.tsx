@@ -116,6 +116,7 @@ export const App: React.FC = () => {
   const [isWordModalOpen, setIsWordModalOpen] = useState(false);
   const [successMember, setSuccessMember] = useState<Member | null>(null);
   const [successMeeting, setSuccessMeeting] = useState<Meeting | null>(null);
+  const [successAttendanceType, setSuccessAttendanceType] = useState<'present' | 'half_permit'>('present');
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
   // Check saved logins & cryptographically validate sessions against PostgreSQL RPC
@@ -531,9 +532,14 @@ export const App: React.FC = () => {
   }, [fetchData]);
 
   // Handlers
-  const handleAttendanceSuccess = (member: Member, meeting: Meeting) => {
+  const handleAttendanceSuccess = (
+    member: Member,
+    meeting: Meeting,
+    attendanceType: 'present' | 'half_permit' = 'present'
+  ) => {
     setSuccessMember(member);
     setSuccessMeeting(meeting);
+    setSuccessAttendanceType(attendanceType);
     setIsWordModalOpen(true);
     fetchData(true); // Silent refresh
   };
@@ -874,6 +880,7 @@ export const App: React.FC = () => {
             onClose={() => setIsWordModalOpen(false)}
             member={successMember}
             meeting={successMeeting}
+            attendanceType={successAttendanceType}
           />
 
           <RegistrationModal

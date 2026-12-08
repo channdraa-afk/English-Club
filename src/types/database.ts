@@ -9,11 +9,14 @@ export interface Member {
   created_at?: string;
 }
 
+export type AttendanceType = 'present' | 'half_permit' | 'permit';
+
 export interface Meeting {
   id: string;
   meeting_date: string;
   title: string;
   token: string;
+  half_token?: string;
   mentor_token?: string;
   is_active: boolean;
   is_holiday?: boolean;
@@ -30,6 +33,7 @@ export interface Attendance {
   meeting_id: string;
   member_id: string;
   submitted_at: string;
+  attendance_type?: AttendanceType;
   feedback_rating?: 'boring' | 'okay' | 'super_fun';
   next_agenda_suggestion?: string;
   critique?: string;
