@@ -36,6 +36,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
   const [quizDesc, setQuizDesc] = useState('');
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [quizNotice, setQuizNotice] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
   // Safety Confirmation Modals
   const [startConfirmQuiz, setStartConfirmQuiz] = useState<Quiz | null>(null);
@@ -199,9 +200,10 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
   // Save quiz
   const handleSaveQuiz = async () => {
+    setQuizNotice(null);
     if (!quizTitle.trim()) {
       sound.playError();
-      alert('Judul kuis tidak boleh kosong!');
+      setQuizNotice({ type: 'error', text: 'Judul kuis tidak boleh kosong!' });
       return;
     }
 
@@ -209,7 +211,10 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       const q = questions[i];
       if (!q.question.trim() || !q.option_a.trim() || !q.option_b.trim() || !q.option_c.trim() || !q.option_d.trim()) {
         sound.playError();
-        alert(`Soal nomor ${i + 1} belum lengkap! Harap isi pertanyaan dan semua 4 pilihan jawaban.`);
+        setQuizNotice({
+          type: 'error',
+          text: `Soal nomor ${i + 1} belum lengkap! Harap isi pertanyaan dan semua 4 pilihan jawaban.`,
+        });
         return;
       }
     }
@@ -247,7 +252,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       loadData();
     } catch (err: any) {
       sound.playError();
-      alert('Gagal menyimpan kuis: ' + (err.message || err));
+      setQuizNotice({ type: 'error', text: 'Gagal menyimpan kuis: ' + (err.message || err) });
     } finally {
       setIsSaving(false);
     }
@@ -262,6 +267,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
   const handleConfirmDeleteQuiz = async () => {
     if (!quizToDelete) return;
     setIsDeletingQuiz(true);
+    setQuizNotice(null);
     try {
       const { error } = await supabase.from('quizzes').delete().eq('id', quizToDelete.id);
       if (error) throw error;
@@ -270,7 +276,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       loadData();
     } catch (err: any) {
       sound.playError();
-      alert('Gagal menghapus kuis: ' + (err.message || err));
+      setQuizNotice({ type: 'error', text: 'Gagal menghapus kuis: ' + (err.message || err) });
     } finally {
       setIsDeletingQuiz(false);
     }
@@ -323,7 +329,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       loadData();
     } catch (err: any) {
       sound.playError();
-      alert('Gagal memulai sesi kuis: ' + (err.message || err));
+      setQuizNotice({ type: 'error', text: 'Gagal memulai sesi kuis: ' + (err.message || err) });
     } finally {
       setIsStarting(false);
     }
@@ -333,6 +339,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
   const handleCloseSession = async () => {
     if (!activeSession) return;
     setIsClosing(true);
+    setQuizNotice(null);
     try {
       const { error } = await supabase
         .from('quiz_sessions')
@@ -360,7 +367,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       loadData();
     } catch (err: any) {
       sound.playError();
-      alert('Gagal menutup sesi kuis: ' + (err.message || err));
+      setQuizNotice({ type: 'error', text: 'Gagal menutup sesi kuis: ' + (err.message || err) });
     } finally {
       setIsClosing(false);
     }
@@ -375,6 +382,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
   const handleConfirmResetSubmission = async () => {
     if (!subToReset) return;
     setIsResettingSub(true);
+    setQuizNotice(null);
     try {
       const { error } = await supabase
         .from('quiz_submissions')
@@ -388,7 +396,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       setSubToReset(null);
     } catch (err: any) {
       sound.playError();
-      alert('Gagal mereset pengerjaan: ' + (err.message || err));
+      setQuizNotice({ type: 'error', text: 'Gagal mereset pengerjaan: ' + (err.message || err) });
     } finally {
       setIsResettingSub(false);
     }
@@ -408,17 +416,46 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
   // Award Talent Star to Podium Winner
   const handleSaveToTalentScout = async (sub: QuizSubmission, rank: number) => {
     if (!onAwardTalentStar || savedStarIds.includes(sub.member_id)) return;
-    sound.playSuccess();
-    const rankTitle = rank === 1 ? 'Juara 1' : rank === 2 ? 'Juara 2' : 'Juara 3';
-    await onAwardTalentStar({
-      member_id: sub.member_id,
-      meeting_id: activeMeetingId || sub.session_id,
-      category: 'general_active',
-      notes: `${rankTitle} Kuis EC Arena (${sub.score} Poin, ${sub.correct_answers}/${sub.total_questions} Benar)`,
-      awarded_by: 'Mentor SMEGA'
-    });
-    setSavedStarIds([...savedStarIds, sub.member_id]);
+    setQuizNotice(null);
+    try {
+      const rankTitle = rank === 1 ? 'Juara 1' : rank === 2 ? 'Juara 2' : 'Juara 3';
+      await onAwardTalentStar({
+        member_id: sub.member_id,
+        meeting_id: activeMeetingId || sub.session_id,
+        category: 'general_active',
+        notes: `${rankTitle} Kuis EC Arena (${sub.score} Poin, ${sub.correct_answers}/${sub.total_questions} Benar)`,
+        awarded_by: 'Mentor SMEGA'
+      });
+      sound.playSuccess();
+      setSavedStarIds([...savedStarIds, sub.member_id]);
+    } catch (err: any) {
+      sound.playError();
+      setQuizNotice({ type: 'error', text: 'Gagal menyematkan bintang podium: ' + (err?.message || err) });
+    }
   };
+
+  const renderNoticeBanner = () =>
+    quizNotice ? (
+      <div
+        className={`p-4 rounded-2xl border-2 text-xs font-bold flex items-center justify-between gap-3 animate-fade-in ${
+          quizNotice.type === 'success'
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            : 'bg-rose-50 border-rose-300 text-rose-900'
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{quizNotice.text}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setQuizNotice(null)}
+          className="px-2 py-0.5 rounded-lg bg-white/70 hover:bg-white text-[11px] font-black cursor-pointer"
+        >
+          Tutup
+        </button>
+      </div>
+    ) : null;
 
   // RENDER: EDITOR FORM
   if (isEditing) {
@@ -468,6 +505,8 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
             </TactileButton>
           </div>
         </div>
+
+        {renderNoticeBanner()}
 
         {/* Quiz Info */}
         <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] space-y-4">
@@ -753,6 +792,8 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
             </TactileButton>
           </div>
         </div>
+
+        {renderNoticeBanner()}
       </div>
     );
   }
@@ -781,6 +822,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       </div>
 
       {/* Active Session Card (If Any) */}
+      {renderNoticeBanner()}
       {activeSession && (
         <div ref={liveMonitorRef} className="bg-white rounded-3xl border-2 border-emerald-500 shadow-[0_6px_0_0_#059669] p-6 space-y-6 animate-fade-in">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">

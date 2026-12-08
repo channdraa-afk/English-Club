@@ -27,16 +27,21 @@ import { safeStorage } from './lib/storage';
  * Guarantees that "KUIS EC ARENA (LIVE)" never hangs forever on the landing page
  * if mentors forget to close the session after extracurricular hours.
  */
-function sanitizeActiveQuizSession(session: QuizSession | null): QuizSession | null {
+function sanitizeActiveQuizSession(
+  session: QuizSession | null,
+  canCloseOnServer: boolean = false
+): QuizSession | null {
   if (!session) return null;
   if (session.created_at) {
     const ageHours = (Date.now() - new Date(session.created_at).getTime()) / (1000 * 3600);
     if (ageHours > 12) {
-      supabase
-        .from('quiz_sessions')
-        .update({ status: 'closed', closed_at: new Date().toISOString() })
-        .eq('id', session.id)
-        .then(() => {});
+      if (canCloseOnServer) {
+        supabase
+          .from('quiz_sessions')
+          .update({ status: 'closed', closed_at: new Date().toISOString() })
+          .eq('id', session.id)
+          .then(() => {});
+      }
       return null;
     }
   }
@@ -237,6 +242,8 @@ export const App: React.FC = () => {
                 )
               );
             }
+          } else if (row.key === 'sandbox_mode') {
+            setSandboxState(payload.eventType === 'DELETE' ? null : ((row.value as SandboxState) || null));
           }
         }
       )
@@ -247,7 +254,7 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Realtime subscription: sync active quiz session instantly
+  // Realtime subscription: sync active quiz session & sandbox mode via merged settings channel
   useEffect(() => {
     const quizChannel = supabase
       .channel('realtime_quiz_session_watcher')
@@ -255,6 +262,11 @@ export const App: React.FC = () => {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'quiz_sessions' },
         () => {
+          const canClose = Boolean(
+            safeStorage.get(SUPERADMIN_SESSION_KEY, 'session') ||
+            safeStorage.get(SUPERADMIN_SESSION_KEY) ||
+            safeStorage.get('ec_mentor_session_v2')
+          );
           supabase
             .from('quiz_sessions')
             .select('*')
@@ -262,29 +274,7 @@ export const App: React.FC = () => {
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle()
-            .then(({ data }) => setActiveQuizSession(sanitizeActiveQuizSession(data || null)));
-        }
-      )
-      .subscribe();
-
-    const settingsChannel = supabase
-      .channel('realtime_app_settings_watcher')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'app_settings' },
-        () => {
-          supabase
-            .from('app_settings')
-            .select('*')
-            .eq('key', 'sandbox_mode')
-            .maybeSingle()
-            .then(({ data }) => {
-              if (data && data.value) {
-                setSandboxState(data.value as SandboxState);
-              } else {
-                setSandboxState(null);
-              }
-            });
+            .then(({ data }) => setActiveQuizSession(sanitizeActiveQuizSession(data || null, canClose)));
         }
       )
       .subscribe();
@@ -349,7 +339,6 @@ export const App: React.FC = () => {
 
     return () => {
       supabase.removeChannel(quizChannel);
-      supabase.removeChannel(settingsChannel);
       supabase.removeChannel(arenaBroadcastChannel);
       supabase.removeChannel(meetingsChannel);
     };
@@ -371,7 +360,12 @@ export const App: React.FC = () => {
         .maybeSingle()
         .then(
           ({ data }) => {
-            setActiveQuizSession(sanitizeActiveQuizSession(data || null));
+            const canClose = Boolean(
+              safeStorage.get(SUPERADMIN_SESSION_KEY, 'session') ||
+              safeStorage.get(SUPERADMIN_SESSION_KEY) ||
+              safeStorage.get('ec_mentor_session_v2')
+            );
+            setActiveQuizSession(sanitizeActiveQuizSession(data || null, canClose));
           },
           () => {}
         );
@@ -527,7 +521,7 @@ export const App: React.FC = () => {
           .limit(1)
           .maybeSingle();
 
-        setActiveQuizSession(sanitizeActiveQuizSession(qSession || null));
+        setActiveQuizSession(sanitizeActiveQuizSession(qSession || null, hasStaffAccess));
       } catch {
         // Fallback null
       }
@@ -642,32 +636,38 @@ export const App: React.FC = () => {
       created_at: new Date().toISOString(),
     };
 
-    const updated = [...talentStars, star];
+    const previous = talentStars;
+    const updated = [...previous, star];
     setTalentStars(updated);
 
     try {
-      await supabase.from('app_settings').upsert({
+      const { error } = await supabase.from('app_settings').upsert({
         key: 'talent_stars',
         value: updated,
         updated_at: new Date().toISOString(),
       });
-    } catch {
-      // ignore
+      if (error) throw error;
+    } catch (err) {
+      setTalentStars(previous);
+      throw err;
     }
   };
 
   const handleRemoveTalentStar = async (starId: string) => {
-    const updated = talentStars.filter((s) => s.id !== starId);
+    const previous = talentStars;
+    const updated = previous.filter((s) => s.id !== starId);
     setTalentStars(updated);
 
     try {
-      await supabase.from('app_settings').upsert({
+      const { error } = await supabase.from('app_settings').upsert({
         key: 'talent_stars',
         value: updated,
         updated_at: new Date().toISOString(),
       });
-    } catch {
-      // ignore
+      if (error) throw error;
+    } catch (err) {
+      setTalentStars(previous);
+      throw err;
     }
   };
 

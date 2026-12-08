@@ -40,6 +40,7 @@ export const DataVault: React.FC<DataVaultProps> = ({
   const [confirmPhrase, setConfirmPhrase] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSandboxLoading, setIsSandboxLoading] = useState(false);
+  const [confirmStopSandbox, setConfirmStopSandbox] = useState(false);
   const [statusNotice, setStatusNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -69,11 +70,8 @@ export const DataVault: React.FC<DataVaultProps> = ({
   };
 
   const handleStopSandbox = async () => {
-    if (!confirm('Yakin ingin mematikan Mode Uji Coba? Seluruh data presensi, hasil kuis, dan bintang uji coba akan dihapus bersih 100% dari Supabase.')) {
-      return;
-    }
-
     setIsSandboxLoading(true);
+    setConfirmStopSandbox(false);
     setStatusNotice(null);
     try {
       await stopSandboxModeAndPurge();
@@ -325,17 +323,45 @@ export const DataVault: React.FC<DataVaultProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {isSandboxActive ? (
-              <TactileButton
-                variant="crimson"
-                size="sm"
-                disabled={isSandboxLoading}
-                onClick={handleStopSandbox}
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>{isSandboxLoading ? 'Membersihkan...' : 'Matikan & Bersihkan Uji Coba'}</span>
-              </TactileButton>
+              confirmStopSandbox ? (
+                <>
+                  <TactileButton
+                    variant="crimson"
+                    size="sm"
+                    disabled={isSandboxLoading}
+                    onClick={handleStopSandbox}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>{isSandboxLoading ? 'Membersihkan...' : 'Ya, Matikan & Hapus'}</span>
+                  </TactileButton>
+                  <TactileButton
+                    variant="white"
+                    size="sm"
+                    disabled={isSandboxLoading}
+                    onClick={() => {
+                      sound.playPop();
+                      setConfirmStopSandbox(false);
+                    }}
+                  >
+                    <span>Batal</span>
+                  </TactileButton>
+                </>
+              ) : (
+                <TactileButton
+                  variant="crimson"
+                  size="sm"
+                  disabled={isSandboxLoading}
+                  onClick={() => {
+                    sound.playPop();
+                    setConfirmStopSandbox(true);
+                  }}
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>{isSandboxLoading ? 'Membersihkan...' : 'Matikan & Bersihkan Uji Coba'}</span>
+                </TactileButton>
+              )
             ) : (
               <TactileButton
                 variant="brand"

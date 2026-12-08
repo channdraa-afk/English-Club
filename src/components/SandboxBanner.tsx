@@ -16,6 +16,7 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
   const [stats, setStats] = useState<SandboxStats>({ testAttendances: 0, testQuizSubmissions: 0, testStars: 0 });
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
+  const [purgeError, setPurgeError] = useState<string | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
 
   // Poll stats every 5 seconds while sandbox is active
@@ -36,12 +37,14 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
 
   const handleConfirmPurge = async () => {
     setIsPurging(true);
+    setPurgeError(null);
     try {
       await stopSandboxModeAndPurge();
       setShowConfirmModal(false);
       onSandboxDeactivated();
     } catch (err: any) {
-      alert('Gagal membersihkan data sandbox: ' + (err.message || err));
+      sound.playError();
+      setPurgeError('Gagal membersihkan data sandbox: ' + (err.message || err));
     } finally {
       setIsPurging(false);
     }
@@ -159,6 +162,12 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
             <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-[11px] font-bold text-emerald-800 text-center">
               🛡️ Master data 165 siswa dan rekap rapor resmi tetap 100% aman dan utuh.
             </div>
+
+            {purgeError && (
+              <div className="p-3 rounded-2xl bg-rose-50 border-2 border-rose-300 text-xs font-bold text-rose-800 text-center">
+                {purgeError}
+              </div>
+            )}
 
             <div className="space-y-2 pt-1">
               <TactileButton
