@@ -860,6 +860,16 @@
     3. *Panel Token Read-Only Seluruh Mentor (`MentorDashboard.tsx`)*: Membuka kartu **Token Adik Kelas Hari Ini (`🔒 Read-Only`)** agar seluruh mentor login dapat melihat & menyalin `Token Hadir Penuh` dan `Token Izin Setengah` tanpa bisa mengubahnya.
     4. *Bukti Modal & Rekap Opsi B (`MemberAttendance.tsx`, `WordOfTheDayModal.tsx`, `LiveMonitorA21.tsx`, `ReportRecap.tsx`)*: Token izin setengah menampilkan badge `🕒 Setengah Sesi` di modal sukses dan `H½` / `Hadir (Setengah)` di monitor serta rapor, dengan bobot tetap dihitung hadir penuh (Opsi B). Fitur bantu absen manual di `LiveMonitorA21` tetap dipertahankan sebagai jalur cadangan.
 
+- [x] Fortress V5 (Gelombang 1): RLS Token Lockdown, Auth Fix `update_mentor_token`, & Anti-Privilege Bleed:
+  - **Problem**:
+    1. RLS `SELECT` pada tabel `meetings` terbuka untuk publik sehingga token sesi berisiko ditarik melalui REST API atau payload Realtime.
+    2. RPC `update_mentor_token(new_token)` tidak memeriksa `is_superadmin()`.
+    3. `submit_student_attendance` belum menegakkan jendela waktu server WIB dan kesesuaian tanggal sesi.
+    4. `handleMentorLogout` di `App.tsx` belum menghapus `ec_superadmin_sig` di `sessionStorage` maupun membersihkan flag sesi khusus, `MentorDashboard.tsx` membaca `ec_saved_mentor_id` sehingga hak khusus berisiko terbawa lintas pengguna, serta token pengurus masih tersimpan di `localStorage` dan `app_settings`.
+  - **Solution / State**:
+    1. *Database Hardening (`supabase/fortress_v5_gelombang1_security.sql`)*: Mengunci `SELECT` `meetings` ke `is_authenticated_admin()`, menambahkan RPC publik aman `get_public_meetings()`, mewajibkan `is_superadmin()` di `update_mentor_token()`, serta menegakkan validasi jam server WIB (`15:40–17:35`) + tanggal sesi di `submit_student_attendance` (dengan pengecualian Super Admin, `manual_bypass`, dan mode sandbox).
+    2. *Auth, Session & Realtime Cleanup (`App.tsx`, `MentorLogin.tsx`, `MentorDashboard.tsx`, `MeetingControl.tsx`)*: Memakai `get_public_meetings()` untuk publik, menyaring field token pada Realtime non-staf, menghapus seluruh cache `ec_active_mentor_token` dan upsert `app_settings`, membersihkan `sessionStorage`/`ec_is_bughunter`/`ec_saved_mentor_id` saat logout maupun login standar, serta mengunci `isHananBugHunter` murni ke `ec_is_bughunter === 'true'`.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
