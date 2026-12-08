@@ -21,6 +21,7 @@ import { Member, Meeting, Attendance } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
+import { sanitizeCSV } from '../../lib/csv';
 
 interface MentorDisciplineRadarProps {
   members: Member[];
@@ -448,13 +449,13 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
       const holidayNote = holidayMeetings.length > 0 ? ` (+${holidayMeetings.length} Dispen Libur)` : '';
       return [
         idx + 1,
-        `"${item.mentor.name.replace(/"/g, '""')}"`,
-        `"${item.mentor.class_name}"`,
-        `"${item.mentor.position.replace(/"/g, '""')}"`,
-        `"${item.count} Sesi${holidayNote}"`,
+        sanitizeCSV(item.mentor.name),
+        sanitizeCSV(item.mentor.class_name),
+        sanitizeCSV(item.mentor.position),
+        sanitizeCSV(`${item.count} Sesi${holidayNote}`),
         '2 Pertemuan',
-        `"${item.statusLabel}"`,
-        `"${datesStr || 'Belum Ada'}"`,
+        sanitizeCSV(item.statusLabel),
+        sanitizeCSV(datesStr || 'Belum Ada'),
       ].join(';');
     });
 
@@ -485,15 +486,6 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
       'Persentase Kehadiran',
       'Status Dedikasi',
     ];
-
-    const sanitizeCSV = (val: string | number): string => {
-      const str = String(val ?? '');
-      const escaped = str.replace(/"/g, '""');
-      if (/^[=+\-@\t\r]/.test(escaped)) {
-        return `"'${escaped}"`;
-      }
-      return `"${escaped}"`;
-    };
 
     const rows = filteredList.map((item, idx) => {
       return [

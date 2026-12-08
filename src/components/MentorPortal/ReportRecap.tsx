@@ -27,6 +27,7 @@ import {
   applyOptimisticAttendance,
   saveAttendanceStatus,
 } from '../../lib/attendance';
+import { sanitizeCSV } from '../../lib/csv';
 
 interface ReportRecapProps {
   members: Member[];
@@ -465,16 +466,6 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
   const handlePrintPDF = () => {
     sound.playPop();
     window.print();
-  };
-
-  // Helper sanitasi CSV Formula Injection (mencegah eksekusi rumus =, +, -, @ pada MS Excel / Google Sheets)
-  const sanitizeCSV = (val: string | number): string => {
-    const str = String(val ?? '');
-    const escaped = str.replace(/"/g, '""');
-    if (/^[=+\-@\t\r]/.test(escaped)) {
-      return `"'${escaped}"`;
-    }
-    return `"${escaped}"`;
   };
 
   // Export Monthly CSV (Format Semicolon ; dan UTF-8 BOM untuk Excel Windows Indonesia)
