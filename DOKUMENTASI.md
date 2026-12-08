@@ -870,6 +870,18 @@
     1. *Database Hardening (`supabase/fortress_v5_gelombang1_security.sql`)*: Mengunci `SELECT` `meetings` ke `is_authenticated_admin()`, menambahkan RPC publik aman `get_public_meetings()`, mewajibkan `is_superadmin()` di `update_mentor_token()`, serta menegakkan validasi jam server WIB (`15:40–17:35`) + tanggal sesi di `submit_student_attendance` (dengan pengecualian Super Admin, `manual_bypass`, dan mode sandbox).
     2. *Auth, Session & Realtime Cleanup (`App.tsx`, `MentorLogin.tsx`, `MentorDashboard.tsx`, `MeetingControl.tsx`)*: Memakai `get_public_meetings()` untuk publik, menyaring field token pada Realtime non-staf, menghapus seluruh cache `ec_active_mentor_token` dan upsert `app_settings`, membersihkan `sessionStorage`/`ec_is_bughunter`/`ec_saved_mentor_id` saat logout maupun login standar, serta mengunci `isHananBugHunter` murni ke `ec_is_bughunter === 'true'`.
 
+- [x] Gelombang 2: Integritas Data, Form State Sync, & Akurasi Rapor Word:
+  - **Problem**:
+    1. `MeetingControl.tsx` tidak menyinkronkan ulang state form ketika `activeMeeting` dimuat asinkron atau diperbarui secara Realtime.
+    2. `LiveMonitorA21.tsx` dan `ReportRecap.tsx` menjalankan `DELETE` lalu `INSERT` saat mengubah status kehadiran sehingga kritik, saran, rating, dan timestamp pengisian asli siswa terhapus.
+    3. `AdminDocGenerator.tsx` memperlakukan baris izin resmi sebagai `Hadir` pada `handleAutoCalcMeeting` dan laporan bulanan Word (kolom `I` selalu kosong, kolom `A` kurang akurat).
+    4. Daftar `SMEGA_CLASSES` terduplikasi tidak akurat di 2 file dan logika pendaftaran terduplikasi tanpa cooldown konsisten di `LandingPage.tsx` serta raw `localStorage` di `RegistrationModal.tsx`.
+  - **Solution / State**:
+    1. *Form Sync Anti-Timpa (`MeetingControl.tsx`)*: Menambahkan deteksi snapshot sesi agar form tersinkronisasi saat `activeMeeting` berubah tanpa menimpa ketikan mentor saat presensi siswa masuk.
+    2. *Update-in-Place Kehadiran (`src/lib/attendance.ts`, `LiveMonitorA21.tsx`, `ReportRecap.tsx`)*: Mengekstrak `buildAttendanceFields`, `applyOptimisticAttendance`, dan `saveAttendanceStatus` memakai `.update()` di tempat guna menjaga feedback asli siswa dan `submitted_at`.
+    3. *Perhitungan Rapor Word Presisi (`AdminDocGenerator.tsx`, `computeWordAttendanceMarks`)*: Menggunakan `resolveAttendanceType()` agar `present`/`half_permit` terhitung Hadir (Opsi B), `permit` mengisi kolom `I`, dan ketidakhadiran mengisi kolom `A`.
+    4. *Konsolidasi Kelas & Pendaftaran (`src/lib/registration.ts`, `RegistrationApprovals.tsx`, `MemberRosterManager.tsx`, `RegistrationModal.tsx`, `LandingPage.tsx`)*: Menyatukan daftar kelas asli SMKN 1 Purbalingga dan jalur submit + cooldown 60 detik berbasis `safeStorage`.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
