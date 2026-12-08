@@ -206,7 +206,7 @@ export const App: React.FC = () => {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'app_settings' },
         (payload: any) => {
-          const row = payload.new;
+          const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
           if (!row || !row.key) return;
 
           if (row.key === 'manual_bypass') {
