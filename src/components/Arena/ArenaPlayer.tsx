@@ -15,6 +15,12 @@ interface ArenaPlayerProps {
   onBackToHome: () => void;
 }
 
+interface QuizAnswerEntry {
+  question_id: string;
+  selected_option: number | null;
+  elapsed_sec: number;
+}
+
 interface SavePointData {
   sessionData: QuizSession;
   quizData: Quiz;
@@ -22,6 +28,7 @@ interface SavePointData {
   score: number;
   streak: number;
   correctCount: number;
+  answers?: QuizAnswerEntry[];
   savedAt: number;
 }
 
@@ -51,10 +58,12 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
   const scoreRef = useRef(0);
   const correctCountRef = useRef(0);
   const streakRef = useRef(0);
+  const answersRef = useRef<QuizAnswerEntry[]>([]);
 
   // Per-Question Timer & Interaction State
   const [timeLeft, setTimeLeft] = useState(20);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [revealedCorrectOption, setRevealedCorrectOption] = useState<number | null>(null);
   const [answerState, setAnswerState] = useState<'idle' | 'correct' | 'wrong' | 'timeout'>('idle');
   const [earnedPoints, setEarnedPoints] = useState(0);
   const [earnedBasePoints, setEarnedBasePoints] = useState(0);
@@ -172,6 +181,30 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     };
   }, [session?.id, liveSession?.id, fetchLeaderboardData]);
 
+  const submitAttemptToServer = useCallback(
+    async (sessionId: string, memberId: string, totalTime: number) => {
+      const { data: subRes, error: subErr } = await supabase.rpc('submit_quiz_attempt', {
+        p_session_id: sessionId,
+        p_member_id: memberId,
+        p_answers: answersRef.current,
+        p_total_time_seconds: totalTime,
+      });
+      if (subErr) throw subErr;
+      if (!subRes?.success) {
+        throw new Error(subRes?.message || 'Gagal menyimpan hasil kuis ke server.');
+      }
+      if (typeof subRes.score === 'number') {
+        setScore(subRes.score);
+        scoreRef.current = subRes.score;
+      }
+      if (typeof subRes.correct_answers === 'number') {
+        setCorrectCount(subRes.correct_answers);
+        correctCountRef.current = subRes.correct_answers;
+      }
+    },
+    []
+  );
+
   // ----------------------------------------------------
   // ANTI-CHEAT ENGINE: VISIBILITY & DISQUALIFICATION
   // ----------------------------------------------------
@@ -189,28 +222,16 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
       safeStorage.remove(`ec_arena_save_${session.id}_${selectedMember.id}`);
     }
 
-    // 2. Submit current frozen score to Supabase
+    // 2. Submit answered questions to server RPC for authoritative frozen score
     if (session && quiz && selectedMember) {
       try {
         const totalTime = Math.round((Date.now() - startTime) / 1000);
-        await supabase
-          .from('quiz_submissions')
-          .upsert({
-            session_id: session.id,
-            member_id: selectedMember.id,
-            member_name: selectedMember.name,
-            class_name: selectedMember.class_name,
-            score: scoreRef.current,
-            correct_answers: correctCountRef.current,
-            total_questions: quiz.questions.length,
-            time_spent_seconds: totalTime,
-            completed_at: new Date().toISOString()
-          }, { onConflict: 'session_id,member_id' });
+        await submitAttemptToServer(session.id, selectedMember.id, totalTime);
       } catch (err) {
         console.error('Failed to submit disqualified score:', err);
       }
     }
-  }, [session, quiz, selectedMember, startTime]);
+  }, [session, quiz, selectedMember, startTime, submitAttemptToServer]);
 
   const handleTabViolation = useCallback(() => {
     sound.playWarningAlarm();
@@ -257,6 +278,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
 
     // Reset question state
     setSelectedOption(null);
+    setRevealedCorrectOption(null);
     setAnswerState('idle');
     setEarnedPoints(0);
     setEarnedBasePoints(0);
@@ -287,11 +309,35 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
   }, [currentIdx, session, quiz, isCompleted, isDisqualified]);
 
   // Handle Timeout (time ran out)
-  const handleTimeout = () => {
+  const handleTimeout = async () => {
     sound.playWrong();
     setAnswerState('timeout');
     setStreak(0);
     streakRef.current = 0;
+
+    const currentQ = quiz?.questions[currentIdx];
+    if (currentQ && session) {
+      answersRef.current = [
+        ...answersRef.current.filter((a) => a.question_id !== currentQ.id),
+        {
+          question_id: currentQ.id,
+          selected_option: null,
+          elapsed_sec: currentQ.time_limit || 20,
+        },
+      ];
+      try {
+        const { data: checkRes } = await supabase.rpc('check_quiz_answer', {
+          p_session_id: session.id,
+          p_question_id: currentQ.id,
+          p_selected_option: null,
+        });
+        if (checkRes?.valid && typeof checkRes.correct_option === 'number') {
+          setRevealedCorrectOption(checkRes.correct_option);
+        }
+      } catch {
+        // Reveal skipped if offline
+      }
+    }
 
     setTimeout(() => {
       advanceToNextQuestion(scoreRef.current, correctCountRef.current, 0);
@@ -315,6 +361,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
           score: finalScore,
           streak: finalStreak,
           correctCount: finalCorrect,
+          answers: answersRef.current,
           savedAt: Date.now()
         }));
       }
@@ -324,16 +371,41 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
   };
 
   // Handle student clicking one of the 4 options (0: Red, 1: Blue, 2: Yellow, 3: Green)
-  const handleSelectOption = (optIdx: number) => {
-    if (selectedOption !== null || answerState !== 'idle' || !quiz) return;
+  const handleSelectOption = async (optIdx: number) => {
+    if (selectedOption !== null || answerState !== 'idle' || !quiz || !session) return;
 
     if (timerRef.current) clearInterval(timerRef.current);
 
     setSelectedOption(optIdx);
     const currentQ = quiz.questions[currentIdx];
-    const isCorrect = optIdx === currentQ.correct_option;
     const elapsedSec = (Date.now() - questionStartMs.current) / 1000;
     const timeLimit = currentQ.time_limit || 20;
+
+    answersRef.current = [
+      ...answersRef.current.filter((a) => a.question_id !== currentQ.id),
+      {
+        question_id: currentQ.id,
+        selected_option: optIdx,
+        elapsed_sec: Number(elapsedSec.toFixed(2)),
+      },
+    ];
+
+    let isCorrect = false;
+    try {
+      const { data: checkRes } = await supabase.rpc('check_quiz_answer', {
+        p_session_id: session.id,
+        p_question_id: currentQ.id,
+        p_selected_option: optIdx,
+      });
+      if (checkRes?.valid) {
+        isCorrect = Boolean(checkRes.is_correct);
+        if (typeof checkRes.correct_option === 'number') {
+          setRevealedCorrectOption(checkRes.correct_option);
+        }
+      }
+    } catch {
+      // Final authoritative scoring still runs in submit_quiz_attempt
+    }
 
     let newScore = scoreRef.current;
     let newCorrect = correctCountRef.current;
@@ -342,14 +414,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     if (isCorrect) {
       sound.playCorrect();
       setAnswerState('correct');
-      // Balanced Competitive Math (Anti-Blowout / Fair Scoring Engine):
-      // 1. Base Points: 500 to 1000 points based on speed (linear decay)
       const timeFraction = Math.min(1, Math.max(0, elapsedSec / timeLimit));
       const basePoints = Math.round(1000 * (0.5 + 0.5 * (1 - timeFraction)));
-
-      // 2. Progressive Capped Streak Bonus (Max +250 points):
-      // Rewards accuracy consistency without creating an insurmountable blowout
-      // Streak 0: 0, Streak 1: 50, Streak 2: 100, Streak 3: 150, Streak 4: 200, Streak 5+: 250
       const streakBonus = Math.min(250, streakRef.current * 50);
       const totalForThisQ = basePoints + streakBonus;
 
@@ -392,6 +458,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     streakRef.current = save.streak;
     setCorrectCount(save.correctCount);
     correctCountRef.current = save.correctCount;
+    answersRef.current = save.answers || [];
+    setRevealedCorrectOption(null);
     setStartTime(Date.now() - (save.currentIdx * 20000));
     setIsCompleted(false);
     setPendingSavePoint(null);
@@ -403,12 +471,9 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     hasLeftTabRef.current = false;
   };
 
-  // Handle finish quiz & save to Supabase
-  const handleFinishQuiz = async (finalScore?: number, finalCorrect?: number) => {
+  // Handle finish quiz & save via server-side scoring RPC
+  const handleFinishQuiz = async (_finalScore?: number, _finalCorrect?: number) => {
     if (!session || !quiz || !selectedMember) return;
-
-    const resolvedScore = typeof finalScore === 'number' ? finalScore : scoreRef.current;
-    const resolvedCorrect = typeof finalCorrect === 'number' ? finalCorrect : correctCountRef.current;
 
     setIsCompleted(true);
     sound.playFanfare();
@@ -421,28 +486,13 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     const totalTime = Math.round((Date.now() - startTime) / 1000);
 
     try {
-      // 1. Insert submission to Supabase
-      const { error: subErr } = await supabase
-        .from('quiz_submissions')
-        .upsert({
-          session_id: session.id,
-          member_id: selectedMember.id,
-          member_name: selectedMember.name,
-          class_name: selectedMember.class_name,
-          score: resolvedScore,
-          correct_answers: resolvedCorrect,
-          total_questions: quiz.questions.length,
-          time_spent_seconds: totalTime,
-          completed_at: new Date().toISOString()
-        }, { onConflict: 'session_id,member_id' });
-
-      if (subErr) throw subErr;
+      await submitAttemptToServer(session.id, selectedMember.id, totalTime);
 
       // Safe: Hapus save point HANYA SETELAH Supabase konfirmasi data tersimpan
       safeStorage.remove(`ec_arena_save_${session.id}_${selectedMember.id}`);
       setSubmitError(null);
 
-      // 2. Fetch leaderboard
+      // Fetch leaderboard
       const { data: leadData } = await supabase
         .from('quiz_submissions')
         .select('*')
@@ -469,21 +519,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
     const totalTime = Math.round((Date.now() - startTime) / 1000);
 
     try {
-      const { error: subErr } = await supabase
-        .from('quiz_submissions')
-        .upsert({
-          session_id: session.id,
-          member_id: selectedMember.id,
-          member_name: selectedMember.name,
-          class_name: selectedMember.class_name,
-          score: scoreRef.current,
-          correct_answers: correctCountRef.current,
-          total_questions: quiz.questions.length,
-          time_spent_seconds: totalTime,
-          completed_at: new Date().toISOString()
-        }, { onConflict: 'session_id,member_id' });
-
-      if (subErr) throw subErr;
+      await submitAttemptToServer(session.id, selectedMember.id, totalTime);
 
       safeStorage.remove(`ec_arena_save_${session.id}_${selectedMember.id}`);
       sound.playSuccess();
@@ -518,34 +554,24 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
 
     setIsJoining(true);
     try {
-      // 1. Find active session with this room code
-      const { data: sessionData, error: sessionErr } = await supabase
-        .from('quiz_sessions')
-        .select('*')
-        .eq('room_code', cleanToken)
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      // 1. Fetch active session & sanitized quiz via server RPC (omits correct_option)
+      const { data: quizRes, error: quizRpcErr } = await supabase.rpc('get_public_quiz', {
+        p_room_code: cleanToken,
+      });
 
-      if (sessionErr || !sessionData) {
+      if (quizRpcErr) throw quizRpcErr;
+
+      if (!quizRes?.found || !quizRes.session || !quizRes.quiz) {
         sound.playError();
-        setJoinError(`Token "${cleanToken}" tidak ditemukan atau sesi kuis belum dibuka oleh kakak mentor!`);
+        setJoinError(
+          quizRes?.message ||
+            `Token "${cleanToken}" tidak ditemukan atau sesi kuis belum dibuka oleh kakak mentor!`
+        );
         return;
       }
 
-      // 2. Fetch the quiz data FIRST
-      const { data: quizData, error: quizErr } = await supabase
-        .from('quizzes')
-        .select('*')
-        .eq('id', sessionData.quiz_id)
-        .single();
-
-      if (quizErr || !quizData || !quizData.questions || quizData.questions.length === 0) {
-        sound.playError();
-        setJoinError('Paket kuis ini belum memiliki soal. Harap beritahu kakak mentor!');
-        return;
-      }
+      const sessionData = quizRes.session as QuizSession;
+      const quizData = quizRes.quiz as Quiz;
 
       // 3. Check if student already submitted for this session
       const { data: existingSub } = await supabase
@@ -603,6 +629,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
               score: parsed.score || 0,
               streak: parsed.streak || 0,
               correctCount: parsed.correctCount || 0,
+              answers: Array.isArray(parsed.answers) ? parsed.answers : [],
               savedAt: parsed.savedAt
             });
             return;
@@ -622,6 +649,8 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
       streakRef.current = 0;
       setCorrectCount(0);
       correctCountRef.current = 0;
+      answersRef.current = [];
+      setRevealedCorrectOption(null);
       setStartTime(Date.now());
       setIsSpectating(false);
       setIsCompleted(false);
@@ -1330,7 +1359,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
                 : 'bg-rose-700 border-rose-900 text-white shadow-none translate-y-1'
-              : answerState !== 'idle' && currentQ.correct_option === 0
+              : answerState !== 'idle' && revealedCorrectOption === 0
               ? 'bg-rose-600 border-rose-800 text-white ring-4 ring-emerald-400 animate-pulse'
               : 'bg-rose-600 hover:bg-rose-500 border-rose-800 text-white shadow-[0_5px_0_0_#9f1239] active:shadow-none active:translate-y-1'
           }`}
@@ -1358,7 +1387,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
                 : 'bg-blue-800 border-blue-950 text-white shadow-none translate-y-1'
-              : answerState !== 'idle' && currentQ.correct_option === 1
+              : answerState !== 'idle' && revealedCorrectOption === 1
               ? 'bg-blue-600 border-blue-800 text-white ring-4 ring-emerald-400 animate-pulse'
               : 'bg-blue-600 hover:bg-blue-500 border-blue-800 text-white shadow-[0_5px_0_0_#1e3a8a] active:shadow-none active:translate-y-1'
           }`}
@@ -1386,7 +1415,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
                 : 'bg-amber-700 border-amber-900 text-white shadow-none translate-y-1'
-              : answerState !== 'idle' && currentQ.correct_option === 2
+              : answerState !== 'idle' && revealedCorrectOption === 2
               ? 'bg-amber-400 border-amber-600 text-slate-950 ring-4 ring-emerald-400 animate-pulse'
               : 'bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-950 shadow-[0_5px_0_0_#b45309] active:shadow-none active:translate-y-1'
           }`}
@@ -1414,7 +1443,7 @@ export const ArenaPlayer: React.FC<ArenaPlayerProps> = ({ members, onBackToHome 
               ? answerState === 'correct'
                 ? 'bg-emerald-500 border-emerald-700 text-white shadow-none translate-y-1'
                 : 'bg-emerald-800 border-emerald-950 text-white shadow-none translate-y-1'
-              : answerState !== 'idle' && currentQ.correct_option === 3
+              : answerState !== 'idle' && revealedCorrectOption === 3
               ? 'bg-emerald-600 border-emerald-800 text-white ring-4 ring-emerald-400 animate-pulse'
               : 'bg-emerald-600 hover:bg-emerald-500 border-emerald-800 text-white shadow-[0_5px_0_0_#15803d] active:shadow-none active:translate-y-1'
           }`}

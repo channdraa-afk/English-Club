@@ -102,7 +102,7 @@ export interface QuizQuestion {
   option_b: string;
   option_c: string;
   option_d: string;
-  correct_option: 0 | 1 | 2 | 3; // 0: A (Red), 1: B (Blue), 2: C (Yellow), 3: D (Green)
+  correct_option?: 0 | 1 | 2 | 3; // 0: A (Red), 1: B (Blue), 2: C (Yellow), 3: D (Green) - omitted on public student fetch
   time_limit: number; // in seconds (e.g. 20)
 }
 
