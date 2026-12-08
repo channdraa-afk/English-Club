@@ -892,6 +892,7 @@
     1. *Server-Side Quiz Engine (`supabase/fortress_v6_gelombang3_quiz.sql`, `ArenaPlayer.tsx`, `database.ts`)*: Mengunci `SELECT` tabel `quizzes` dan `INSERT` langsung `quiz_submissions` khusus staf (`is_authenticated_admin()`), serta menghadirkan RPC `get_public_quiz` (tanpa `correct_option`), `check_quiz_answer`, dan `submit_quiz_attempt` untuk perhitungan skor mutlak di PostgreSQL.
     2. *Realtime & Resilience (`App.tsx`, `QuizManager.tsx`, `DataVault.tsx`, `SandboxBanner.tsx`)*: Menggabungkan channel Realtime `app_settings`, membatasi auto-close `quiz_sessions` khusus staf, menambah rollback + error throw pada `TalentStar`, dan mengganti seluruh `alert()`/`confirm()` menjadi banner/konfirmasi taktil.
     3. *Cleanup, CSV Security, & Test Suite (`src/lib/csv.ts`, `tests/core.test.mjs`, `package.json`, `MentorDashboard.tsx`, `ReportRecap.tsx`, `MentorDisciplineRadar.tsx`)*: Menghapus `HelperAttendanceA21.tsx` dan route `'helper_a21'`, memusatkan `sanitizeCSV` (menutup celah formula injection ekspor bulanan A20), serta menambah `npm test` (`node --test`).
+    4. *Post-Audit Race & UX Harden (`ArenaPlayer.tsx`, `App.tsx`)*: Membatalkan timer lanjut soal saat diskualifikasi, memisahkan pemanggilan timeout dari state updater `React`, menghilangkan flash warna salah saat verifikasi server, serta membaca `payload.old` untuk event `DELETE` pada `realtime_app_settings`.
 
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
