@@ -42,6 +42,8 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.compute_role_hmac(TEXT) FROM PUBLIC, anon, authenticated;
+
 -- 4. Verifikasi sandi peran & terbitkan token persisten berversi (session_version)
 -- shortcut: client-side lockout only; use >= 8 char passwords in prod until server rate-limiting is added
 CREATE OR REPLACE FUNCTION public.verify_role_password(
