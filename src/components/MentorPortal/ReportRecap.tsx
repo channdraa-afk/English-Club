@@ -28,6 +28,7 @@ import {
   saveAttendanceStatus,
 } from '../../lib/attendance';
 import { sanitizeCSV } from '../../lib/csv';
+import { getWibDateString, getWibMonthString } from '../../lib/schedule';
 
 interface ReportRecapProps {
   members: Member[];
@@ -66,7 +67,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
   }, [attendances]);
 
   // Month selector for Monthly Matrix view (format: YYYY-MM)
-  const currentMonthStr = new Date().toISOString().slice(0, 7);
+  const currentMonthStr = getWibMonthString();
   const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthStr);
 
   // Filter only Angkatan 21 active students
@@ -281,7 +282,7 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
     const [yStr, mStr] = selectedMonth.split('-');
     const year = parseInt(yStr, 10);
     const month = parseInt(mStr, 10) - 1; // 0-indexed in Date
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getWibDateString();
 
     // 1. Sesi yang sudah ada di database untuk bulan ini
     const existingMeetings = meetings

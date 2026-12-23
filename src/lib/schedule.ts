@@ -19,6 +19,29 @@ export interface TargetWednesdayInfo {
 }
 
 /**
+ * Returns the calendar date string (YYYY-MM-DD) in Asia/Jakarta (WIB, UTC+7).
+ */
+export function getWibDateString(fromDate: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(fromDate);
+  const year = parts.find((p) => p.type === 'year')?.value || '2026';
+  const month = parts.find((p) => p.type === 'month')?.value || '01';
+  const day = parts.find((p) => p.type === 'day')?.value || '01';
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Returns the calendar month string (YYYY-MM) in Asia/Jakarta (WIB, UTC+7).
+ */
+export function getWibMonthString(fromDate: Date = new Date()): string {
+  return getWibDateString(fromDate).slice(0, 7);
+}
+
+/**
  * Calculates the target Wednesday for the English Club session.
  * - If today is Wednesday and before 18:00 WIB, the target is today.
  * - If today is Wednesday after 18:00 WIB, or any other day (e.g. Thursday 17 Sep),

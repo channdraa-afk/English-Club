@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { sound } from './audio';
+import { getWibDateString } from './schedule';
 
 export interface SandboxState {
   is_active: boolean;
@@ -35,7 +36,7 @@ export async function startSandboxMode(): Promise<SandboxState> {
       .eq('token', SANDBOX_TOKEN)
       .maybeSingle();
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getWibDateString();
 
     if (existingMeeting) {
       sandboxMeetingId = existingMeeting.id;

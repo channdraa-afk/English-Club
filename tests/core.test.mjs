@@ -43,6 +43,13 @@ describe('schedule.ts', () => {
     assert.equal(mon.daysUntilWednesday, 2);
   });
 
+  it('formats WIB date and month without UTC midnight rollback', () => {
+    // 2026-12-31T18:30:00Z = 2027-01-01 01:30 WIB (UTC is still 2026-12, WIB is already 2027-01)
+    const earlyNewYearWib = new Date('2026-12-31T18:30:00Z');
+    assert.equal(schedule.getWibDateString(earlyNewYearWib), '2027-01-01');
+    assert.equal(schedule.getWibMonthString(earlyNewYearWib), '2027-01');
+  });
+
   it('respects holiday lock even with manual bypass enabled', () => {
     const holidayStatus = schedule.getScheduleStatus(
       { id: 'm1', title: 'Libur', meeting_date: '2026-11-18', token: 'X', is_active: true, is_holiday: true, holiday_reason: 'PJJ' },
