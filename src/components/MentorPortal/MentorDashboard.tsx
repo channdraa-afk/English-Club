@@ -1031,7 +1031,11 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
         mode={roleModal?.mode ?? 'login'}
         isSuperAdmin={isSuperAdmin}
         onClose={() => setRoleModal(null)}
-        onSuccess={(role, token) => onRoleUnlock?.(role, token)}
+        onSuccess={(role, token) => {
+          if (roleModal?.mode === 'login' || !isSuperAdmin) {
+            onRoleUnlock?.(role, token);
+          }
+        }}
       />
 
       {/* Super Admin Secret Modal */}
