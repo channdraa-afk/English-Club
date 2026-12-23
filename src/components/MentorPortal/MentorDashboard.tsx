@@ -225,24 +225,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
 
   const allTabs: TabItem[] = [
     // --- 🌐 UMUM (SISTEM & PUSAT) ---
-    { id: 'session', label: 'Kontrol Sesi & Token', icon: Sliders, category: 'general', superOnly: true },
-    { id: 'roster_manager', label: 'Kelola Master Siswa', icon: UserCog, category: 'general', superOnly: true },
-    { id: 'approvals', label: 'Verifikasi Calon Anggota (ACC)', icon: UserPlus, badge: pendingRegsCount, category: 'general', superOnly: true },
-    { id: 'data_vault', label: 'Brankas Reset & Backup', icon: Database, category: 'general', superOnly: true },
+    { id: 'session', label: 'Sesi & Token', icon: Sliders, category: 'general', superOnly: true },
+    { id: 'roster_manager', label: 'Data Siswa', icon: UserCog, category: 'general', superOnly: true },
+    { id: 'approvals', label: 'ACC Daftar', icon: UserPlus, badge: pendingRegsCount, category: 'general', superOnly: true },
+    { id: 'data_vault', label: 'Backup & Reset', icon: Database, category: 'general', superOnly: true },
 
     // --- 🎒 OPERASIONAL A21 (ADIK KELAS) ---
-    { id: 'live_monitor', label: 'Pantau & Bantu Absen Adik', icon: Radio, category: 'a21', superOnly: false },
-    { id: 'quiz', label: 'Kuis EC Arena', icon: Gamepad2, category: 'a21', superOnly: false },
-    { id: 'talent_scout', label: 'Penilaian Bakat Lomba', icon: Star, category: 'a21', superOnly: false },
-    { id: 'recap', label: 'Buku Rapor (Sekretaris)', icon: FileSpreadsheet, category: 'a21', superOnly: false },
-    { id: 'agenda_a21', label: 'Kotak Saran Adik', icon: Sparkles, category: 'a21', superOnly: false },
+    { id: 'live_monitor', label: 'Pantau & Izin', icon: Radio, category: 'a21', superOnly: false },
+    { id: 'quiz', label: 'Kuis Arena', icon: Gamepad2, category: 'a21', superOnly: false },
+    { id: 'talent_scout', label: 'Bakat Lomba', icon: Star, category: 'a21', superOnly: false },
+    { id: 'recap', label: 'Buku Rapor', icon: FileSpreadsheet, category: 'a21', superOnly: false },
+    { id: 'agenda_a21', label: 'Kotak Saran', icon: Sparkles, category: 'a21', superOnly: false },
 
     // --- 🛡️ INTERNAL A20 (PENGURUS) ---
-    { id: 'mentor_attendance', label: 'Presensi Pengurus', icon: Users, category: 'a20', superOnly: false },
-    { id: 'admin_docs', label: 'Surat Peminjaman (.docx)', icon: FileText, category: 'a20', superOnly: false },
-    { id: 'radar', label: 'Kehadiran Pengurus (Kedis)', icon: ShieldAlert, category: 'a20', superOnly: false },
-    { id: 'structure', label: 'Struktur Pengurus A20', icon: Award, category: 'a20', superOnly: false },
-    { id: 'agenda_a20', label: 'Curhat Internal A20', icon: HeartHandshake, category: 'a20', superOnly: true },
+    { id: 'mentor_attendance', label: 'Presensi', icon: Users, category: 'a20', superOnly: false },
+    { id: 'admin_docs', label: 'Surat .docx', icon: FileText, category: 'a20', superOnly: false },
+    { id: 'radar', label: 'Kedis A20', icon: ShieldAlert, category: 'a20', superOnly: false },
+    { id: 'structure', label: 'Struktur', icon: Award, category: 'a20', superOnly: false },
+    { id: 'agenda_a20', label: 'Curhat A20', icon: HeartHandshake, category: 'a20', superOnly: true },
   ];
 
   // Filter tabs for display

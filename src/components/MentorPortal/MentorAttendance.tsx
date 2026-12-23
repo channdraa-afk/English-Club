@@ -21,23 +21,6 @@ import { getScheduleStatus } from '../../lib/schedule';
 import { safeStorage } from '../../lib/storage';
 import confetti from 'canvas-confetti';
 
-const isBefore1610WIB = (): boolean => {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Jakarta',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: false,
-    });
-    const parts = formatter.formatToParts(new Date());
-    const hour = parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10);
-    const minute = parseInt(parts.find((p) => p.type === 'minute')?.value || '0', 10);
-    return hour < 16 || (hour === 16 && minute < 10);
-  } catch {
-    return false;
-  }
-};
-
 interface MentorAttendanceProps {
   members: Member[];
   activeMeeting: Meeting | null;
@@ -86,6 +69,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successRecorded, setSuccessRecorded] = useState(false);
+  const [recordedType, setRecordedType] = useState<'present' | 'half_permit'>('present');
 
   // Super Admin Quick-Assist state
   const [assistMeetingId, setAssistMeetingId] = useState<string>('');
@@ -273,24 +257,17 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       return;
     }
 
-    // Easter Egg: Mencegah & menyentil mentor yang presensi sebelum 16:10 WIB (0ms UI check)
-    if (!isSuperAdmin && isBefore1610WIB()) {
-      sound.playError();
-      setShowEasterEggModal(true);
-      return;
-    }
-
     const cleanInput = tokenInput.trim().toUpperCase();
     if (!isSuperAdmin && activeMeeting.token && cleanInput === activeMeeting.token.trim().toUpperCase()) {
       sound.playError();
-      setErrorMessage('Ini token adik kelas! Masukkan Token Khusus Pengurus A20 yaa.');
+      setErrorMessage('Ini token hadir penuh adik kelas! Masukkan Token Pengurus A20 atau Token Izin Setengah yaa.');
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // Atomic Server-Side RPC: Validasi Jam Server (>=16:10 WIB), Token Pengurus, Duplikasi & Simpan
+      // Atomic Server-Side RPC: Validasi jam WIB (half_token >= 15:40, mentor_token >= 16:10, tutup 18:00), duplikasi & simpan
       const { data: rpcRes, error: rpcErr } = await supabase.rpc('submit_mentor_attendance', {
         p_meeting_id: activeMeeting.id,
         p_member_id: selectedMentor.id,
@@ -314,6 +291,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       }
 
       sound.playSuccess();
+      setRecordedType(rpcRes?.attendance_type === 'half_permit' ? 'half_permit' : 'present');
       setSuccessRecorded(true);
       safeStorage.set('ec_saved_mentor_id', selectedMentor.id);
       setTokenInput('');
@@ -379,7 +357,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
         <div className="p-3 rounded-2xl bg-indigo-900/60 border border-indigo-400/30 text-xs text-indigo-100 flex items-center gap-2.5">
           <Clock className="w-4 h-4 text-amber-300 shrink-0" />
           <span>
-            <strong>Batas Presensi Pengurus: 15:40 - 18:00 WIB</strong> (Spesial perpanjangan s.d. jam 6 sore untuk evaluasi & piket bersih-bersih).
+            <strong>Jadwal Pengurus:</strong> Izin setengah (<code>half_token</code>) dibuka <strong>15:40 WIB</strong> • Hadir penuh dibuka <strong>16:10 WIB</strong> • Tutup <strong>18:00 WIB</strong>.
           </span>
         </div>
       </div>
@@ -480,12 +458,22 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
         {/* If successfully just submitted */}
         {successRecorded && (
-          <div className="p-4 rounded-2xl bg-emerald-500 text-white flex items-center gap-3 animate-fade-in shadow-[0_4px_0_0_#047857]">
+          <div className={`p-4 rounded-2xl text-white flex items-center gap-3 animate-fade-in ${
+            recordedType === 'half_permit'
+              ? 'bg-sky-500 shadow-[0_4px_0_0_#0369a1]'
+              : 'bg-emerald-500 shadow-[0_4px_0_0_#047857]'
+          }`}>
             <CheckCircle2 className="w-6 h-6 text-white shrink-0" />
             <div>
-              <strong className="block font-black text-sm">Presensi & Curhat Berhasil Dikirim!</strong>
-              <p className="text-xs text-emerald-100 font-bold">
-                Unek-unek dan evaluasimu sudah tersimpan di brankas ketua. Terima kasih dedikasinya!
+              <strong className="block font-black text-sm">
+                {recordedType === 'half_permit'
+                  ? 'Presensi Setengah Sesi (H½) Berhasil!'
+                  : 'Presensi & Curhat Berhasil Dikirim!'}
+              </strong>
+              <p className="text-xs text-white/90 font-bold">
+                {recordedType === 'half_permit'
+                  ? 'Status izin setengah sesimu tercatat sah di rekap A20. Terima kasih sudah konfirmasi!'
+                  : 'Unek-unek dan evaluasimu sudah tersimpan di brankas ketua. Terima kasih dedikasinya!'}
               </p>
             </div>
           </div>
@@ -494,10 +482,10 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
         {/* Form only shown if mentor selected and hasn't attended yet */}
         {selectedMentor && !isSelectedAlreadyAttended && !successRecorded && (
           <form onSubmit={handleSubmit} className="space-y-4 pt-2 border-t border-slate-100">
-            {/* Step 2: Token Pengurus */}
+            {/* Step 2: Token Pengurus / Izin Setengah */}
             <div>
               <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">
-                2. Masukkan Token Khusus Pengurus
+                2. Token Pengurus / Izin Setengah
               </label>
               {isSuperAdmin ? (
                 <div className="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-indigo-950 text-xs font-bold flex items-center gap-2">
@@ -519,7 +507,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                     />
                   </div>
                   <p className="text-[11px] text-slate-400 font-bold mt-1">
-                    * Tanyakan kode ini ke Ketua / BPH saat eskul berlangsung.
+                    * Hadir penuh pakai <strong>Token Pengurus A20</strong> (mulai 16:10 WIB). Izin setengah pakai <strong>Token Setengah Sesi</strong> (sama seperti A21, mulai 15:40 WIB).
                   </p>
                 </>
               )}
