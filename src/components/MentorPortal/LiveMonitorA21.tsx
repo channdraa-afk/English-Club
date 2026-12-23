@@ -23,6 +23,7 @@ import {
   applyOptimisticAttendance,
   saveAttendanceStatus,
 } from '../../lib/attendance';
+import { LeaveRequestsPanel } from './LeaveRequestsPanel';
 
 interface LiveMonitorA21Props {
   members: Member[];
@@ -30,6 +31,8 @@ interface LiveMonitorA21Props {
   meetings?: Meeting[];
   attendances: Attendance[];
   talentStars?: TalentStar[];
+  canReviewLeaves?: boolean;
+  reviewerLabel?: string;
   onAttendanceChanged?: () => void;
 }
 
@@ -39,8 +42,12 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
   meetings = [],
   attendances,
   talentStars = [],
+  canReviewLeaves = false,
+  reviewerLabel = 'Sekretaris',
   onAttendanceChanged,
 }) => {
+  const [viewMode, setViewMode] = useState<'live' | 'leaves'>('live');
+  const [pendingLeaveCount, setPendingLeaveCount] = useState(0);
   const [activeSubTab, setActiveSubTab] = useState<'absent' | 'present' | 'permit' | 'all'>('absent');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedClass, setSelectedClass] = useState<string>('all');
@@ -85,6 +92,21 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
   useEffect(() => {
     setOptimisticAttendances(attendances);
   }, [attendances]);
+
+  useEffect(() => {
+    if (!targetMeeting?.id) {
+      setPendingLeaveCount(0);
+      return;
+    }
+    supabase
+      .from('leave_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('meeting_id', targetMeeting.id)
+      .eq('status', 'pending')
+      .then(({ count }) => {
+        if (typeof count === 'number') setPendingLeaveCount(count);
+      });
+  }, [targetMeeting?.id]);
 
   // Filter Angkatan 21 active students (101 members)
   const a21Students = useMemo(() => {
@@ -327,6 +349,50 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
 
   return (
     <div className="space-y-6">
+      {/* Unified Sub-Tab Bar: Live & Bantu | ACC Izin Online */}
+      <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+        <button
+          type="button"
+          onClick={() => {
+            sound.playPop();
+            setViewMode('live');
+          }}
+          className={`py-2 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+            viewMode === 'live' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+          }`}
+        >
+          Live &amp; Bantu Absen
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sound.playPop();
+            setViewMode('leaves');
+          }}
+          className={`py-2 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            viewMode === 'leaves' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+          }`}
+        >
+          <span>ACC Izin Online</span>
+          {pendingLeaveCount > 0 && (
+            <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black">
+              {pendingLeaveCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {viewMode === 'leaves' ? (
+        <LeaveRequestsPanel
+          members={members}
+          targetMeeting={targetMeeting}
+          canReview={canReviewLeaves}
+          reviewerLabel={reviewerLabel}
+          onPendingCountChange={setPendingLeaveCount}
+          onApprovedAttendance={onAttendanceChanged}
+        />
+      ) : (
+        <>
       {/* Hero Live Counter Card with Session Selector */}
       {targetMeeting?.is_holiday ? (
         <div className="p-6 rounded-3xl bg-gradient-to-br from-amber-600 via-rose-700 to-slate-900 text-white border-2 border-amber-500 shadow-[0_6px_0_0_#9a3412] space-y-4">
@@ -1013,6 +1079,8 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
           })
         )}
       </div>
+      </>
+      )}
     </div>
   );
 };

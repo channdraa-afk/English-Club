@@ -788,6 +788,8 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           attendances={attendances}
           talentStars={talentStars}
           meetings={officialMeetings}
+          canReviewLeaves={isSuperAdmin || isSecretary}
+          reviewerLabel={isSuperAdmin ? 'Super Admin' : 'Sekretaris'}
           onAttendanceChanged={onAttendanceChanged}
         />
       )}
