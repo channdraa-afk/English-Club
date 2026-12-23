@@ -118,102 +118,35 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
         p_is_anonymous: isAnonymous,
       });
 
-      if (!rpcErr && rpcRes) {
-        if (!rpcRes.success) {
-          sound.playError();
-          setErrorMessage(rpcRes.message || 'Token salah atau presensi gagal.');
-          setIsLoading(false);
-          return;
-        }
-        const recordedType: 'present' | 'half_permit' =
-          rpcRes.attendance_type === 'half_permit' ? 'half_permit' : 'present';
-
-        // Sukses via RPC!
-        sound.playSuccess();
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: recordedType === 'half_permit' ? ['#0284c7', '#38bdf8', '#f59e0b'] : ['#10b981', '#3b82f6', '#f59e0b'],
-        });
-        const submittedMember = selectedMember;
-        setTokenInput('');
-        setNextAgenda('');
-        setCritique('');
-        setSelectedMember(null);
-        onAttendanceSuccess(submittedMember, activeMeeting, recordedType);
-        setIsLoading(false);
-        return;
-      }
-
-      if (rpcErr) {
+      if (rpcErr || !rpcRes) {
         throw new Error('Gagal memverifikasi token di server. Coba kirim ulang beberapa detik lagi.');
       }
 
-      // 2. Fallback mode (hanya jika RPC mengembalikan kosong pada preview lokal)
-      const isFullTokenMatch = Boolean(
-        activeMeeting.token && cleanToken === activeMeeting.token.trim().toUpperCase()
-      );
-      const isHalfTokenMatch = Boolean(
-        activeMeeting.half_token && cleanToken === activeMeeting.half_token.trim().toUpperCase()
-      );
-      if (!isFullTokenMatch && !isHalfTokenMatch) {
+      if (!rpcRes.success) {
         sound.playError();
-        setErrorMessage('Token salah! Pastikan kamu menyalin token hadir penuh atau token izin setengah dengan benar.');
-        setIsLoading(false);
-        return;
-      }
-      const fallbackType: 'present' | 'half_permit' = isHalfTokenMatch ? 'half_permit' : 'present';
-
-      // 3. Check if already attended
-      const { data: existing, error: checkError } = await supabase
-        .from('attendances')
-        .select('id')
-        .eq('meeting_id', activeMeeting.id)
-        .eq('member_id', selectedMember.id)
-        .maybeSingle();
-
-      if (checkError) throw checkError;
-
-      if (existing) {
-        sound.playError();
-        setErrorMessage(`Hai ${selectedMember.name}, kamu sudah mengisi presensi untuk pertemuan hari ini! ✨`);
+        setErrorMessage(rpcRes.message || 'Token salah atau presensi gagal.');
         setIsLoading(false);
         return;
       }
 
-      // 4. Insert attendance
-      const { error: insertError } = await supabase.from('attendances').insert({
-        meeting_id: activeMeeting.id,
-        member_id: selectedMember.id,
-        attendance_type: fallbackType,
-        feedback_rating: rating,
-        next_agenda_suggestion: nextAgenda.trim() || null,
-        critique: critique.trim() || null,
-        is_anonymous: isAnonymous,
+      const recordedType: 'present' | 'half_permit' =
+        rpcRes.attendance_type === 'half_permit' ? 'half_permit' : 'present';
+
+      // Sukses via RPC server-side (token diverifikasi di PostgreSQL tanpa terekspos di client)
+      sound.playSuccess();
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: recordedType === 'half_permit' ? ['#0284c7', '#38bdf8', '#f59e0b'] : ['#10b981', '#3b82f6', '#f59e0b'],
       });
-
-      if (insertError) {
-        if (insertError.code === '23505') {
-          // Unique violation
-          setErrorMessage('Kamu sudah mengisi presensi untuk pertemuan ini! ✨');
-          sound.playError();
-          setIsLoading(false);
-          return;
-        }
-        throw insertError;
-      }
-
       const submittedMember = selectedMember;
-      // Reset form
       setTokenInput('');
       setNextAgenda('');
       setCritique('');
       setSelectedMember(null);
+      onAttendanceSuccess(submittedMember, activeMeeting, recordedType);
       setIsLoading(false);
-
-      // Trigger success celebration
-      onAttendanceSuccess(submittedMember, activeMeeting, fallbackType);
     } catch (err: any) {
       console.error('Error submitting attendance:', err);
       sound.playError();
