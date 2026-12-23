@@ -28,6 +28,31 @@ export interface LeaveRequest {
   created_at: string;
 }
 
+export type TreasuryMethod = 'cash' | 'qris' | 'transfer' | 'exempt';
+
+export interface TreasuryPayment {
+  id: string;
+  member_id: string;
+  generation: 20 | 21;
+  billing_key: string;
+  amount: number;
+  method: TreasuryMethod;
+  note?: string | null;
+  recorded_by: string;
+  paid_at: string;
+}
+
+export interface TreasuryExpense {
+  id: string;
+  expense_date: string;
+  title: string;
+  category: string;
+  amount: number;
+  note?: string | null;
+  recorded_by: string;
+  created_at: string;
+}
+
 export interface Meeting {
   id: string;
   meeting_date: string;

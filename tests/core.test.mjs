@@ -24,6 +24,7 @@ const attendance = await loadTsModule('src/lib/attendance.ts');
 const registration = await loadTsModule('src/lib/registration.ts');
 const csv = await loadTsModule('src/lib/csv.ts');
 const leave = await loadTsModule('src/lib/leave.ts');
+const treasury = await loadTsModule('src/lib/treasury.ts');
 
 describe('schedule.ts', () => {
   it('resolves target Wednesday before and after 18:00 WIB', () => {
@@ -195,5 +196,45 @@ describe('leave.ts', () => {
       'JPG'
     );
     assert.match(p, uuidRegex);
+  });
+});
+
+describe('treasury.ts', () => {
+  it('formats Rupiah, allocates rapel slots, and excludes exempt from income', () => {
+    assert.equal(treasury.formatRupiah(2000), 'Rp2.000');
+    assert.equal(treasury.formatRupiah(150000), 'Rp150.000');
+    assert.equal(treasury.formatRupiah(-4000), '-Rp4.000');
+
+    const rapel = treasury.allocateRapelSlots(7000, ['meeting:a', 'meeting:b', 'meeting:c', 'meeting:d'], 2000);
+    assert.deepEqual(rapel, {
+      keysToPay: ['meeting:a', 'meeting:b', 'meeting:c'],
+      allocatedAmount: 6000,
+      remainder: 1000,
+    });
+
+    const sum = treasury.computeTreasurySummary(
+      [
+        { amount: 2000, method: 'cash' },
+        { amount: 2000, method: 'qris' },
+        { amount: 2000, method: 'exempt' }, // dispensation must never count as cash income
+      ],
+      [{ amount: 1500 }]
+    );
+    assert.deepEqual(sum, {
+      totalIncome: 4000,
+      totalExpense: 1500,
+      balance: 2500,
+      paidCount: 2,
+      exemptCount: 1,
+    });
+
+    const pMap = new Map([
+      ['u1|month:2027-01', { id: 'p1', member_id: 'u1', generation: 20, billing_key: 'month:2027-01', amount: 2000, method: 'cash', recorded_by: 'B', paid_at: '' }],
+      ['u1|month:2027-02', { id: 'p2', member_id: 'u1', generation: 20, billing_key: 'month:2027-02', amount: 0, method: 'exempt', recorded_by: 'B', paid_at: '' }],
+    ]);
+    assert.deepEqual(
+      treasury.computeMemberArrears('u1', ['month:2027-01', 'month:2027-02', 'month:2027-03'], pMap, 2000),
+      { paidCount: 1, exemptCount: 1, unpaidKeys: ['month:2027-03'], owedAmount: 2000 }
+    );
   });
 });
