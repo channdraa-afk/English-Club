@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { Crown, Star, Award, Shield } from 'lucide-react';
 import { Member } from '../../types/database';
 import { sound } from '../../lib/audio';
-import { HananSecretModal } from './HananSecretModal';
 
 interface StructureViewProps {
   members: Member[];
@@ -16,8 +15,6 @@ export const StructureView: React.FC<StructureViewProps> = ({
   onRequestSuperAdmin,
 }) => {
   const [ketuaTapCount, setKetuaTapCount] = useState(0);
-  const [hananTapCount, setHananTapCount] = useState(0);
-  const [isHananModalOpen, setIsHananModalOpen] = useState(false);
 
   const handleKetuaTap = () => {
     if (isSuperAdmin) return;
@@ -29,18 +26,6 @@ export const StructureView: React.FC<StructureViewProps> = ({
     } else {
       setKetuaTapCount(next);
       setTimeout(() => setKetuaTapCount(0), 2500);
-    }
-  };
-
-  const handleHananTap = () => {
-    sound.playPop();
-    const next = hananTapCount + 1;
-    if (next >= 3) {
-      setHananTapCount(0);
-      setIsHananModalOpen(true);
-    } else {
-      setHananTapCount(next);
-      setTimeout(() => setHananTapCount(0), 2500);
     }
   };
 
@@ -191,7 +176,6 @@ export const StructureView: React.FC<StructureViewProps> = ({
               >
                 {list.map((m) => {
                   const isKetua = m.position === 'Ketua';
-                  const isHanan = m.name.toLowerCase().includes('hanan aditya');
                   const isKoor = m.position.includes('Koordinator');
                   const isDouble = m.position.includes('&');
                   const displayPos = getDisplayPosition(m);
@@ -199,12 +183,10 @@ export const StructureView: React.FC<StructureViewProps> = ({
                   return (
                     <div
                       key={m.id}
-                      onClick={isKetua ? handleKetuaTap : isHanan ? handleHananTap : undefined}
+                      onClick={isKetua ? handleKetuaTap : undefined}
                       className={`p-3.5 rounded-2xl border transition-all ${
                         isKetua
                           ? 'bg-amber-50 border-amber-400 shadow-[0_4px_0_0_#f59e0b] cursor-pointer hover:bg-amber-100/70 select-none active:translate-y-0.5'
-                          : isHanan
-                          ? 'bg-slate-50 border-slate-200 cursor-pointer select-none active:translate-y-0.5'
                           : m.position === 'Wakil Ketua'
                           ? 'bg-emerald-50/70 border-emerald-300 shadow-[0_3px_0_0_#10b981]'
                           : isKoor
@@ -267,12 +249,6 @@ export const StructureView: React.FC<StructureViewProps> = ({
           );
         })}
       </div>
-
-      {/* Secret Bug Hunter Modal for Hanan */}
-      <HananSecretModal
-        isOpen={isHananModalOpen}
-        onClose={() => setIsHananModalOpen(false)}
-      />
     </div>
   );
 };

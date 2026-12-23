@@ -562,7 +562,6 @@ export const App: React.FC = () => {
     safeStorage.remove(SUPERADMIN_SESSION_KEY, 'session');
     safeStorage.remove(SUPERADMIN_SESSION_KEY);
     safeStorage.remove('ec_superadmin_auth');
-    safeStorage.remove('ec_is_bughunter');
     safeStorage.remove('ec_saved_mentor_id');
     safeStorage.remove('ec_active_mentor_token');
     setMentorToken('');
