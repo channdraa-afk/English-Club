@@ -5,6 +5,7 @@ import { TactileButton } from './TactileButton';
 import { sound } from '../lib/audio';
 import { supabase } from '../lib/supabase';
 import { getScheduleStatus } from '../lib/schedule';
+import { LeaveRequestForm } from './LeaveRequestForm';
 import confetti from 'canvas-confetti';
 
 interface MemberAttendanceProps {
@@ -32,6 +33,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
   const [critique, setCritique] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   
+  const [mode, setMode] = useState<'token' | 'leave'>('token');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -173,7 +175,38 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
         </p>
       </div>
 
-      {scheduleStatus.isHoliday ? (
+      {activeMeeting && !scheduleStatus.isHoliday && (
+        <div className="grid grid-cols-2 gap-2 p-1.5 mb-4 rounded-2xl bg-slate-100 border border-slate-200">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPop();
+              setMode('token');
+            }}
+            className={`py-2 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+              mode === 'token' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+            }`}
+          >
+            Hadir / Setengah (Token)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPop();
+              setMode('leave');
+            }}
+            className={`py-2 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+              mode === 'leave' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+            }`}
+          >
+            Izin Online (Foto Surat)
+          </button>
+        </div>
+      )}
+
+      {mode === 'leave' && activeMeeting && !scheduleStatus.isHoliday ? (
+        <LeaveRequestForm members={members} activeMeeting={activeMeeting} />
+      ) : scheduleStatus.isHoliday ? (
         <div className="bg-white rounded-3xl border-2 border-amber-300 shadow-[0_6px_0_0_#fcd34d] p-8 text-center space-y-4">
           <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-100 text-amber-600 border-2 border-amber-300 flex items-center justify-center text-3xl">
             🏖️
