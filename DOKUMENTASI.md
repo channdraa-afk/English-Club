@@ -958,6 +958,10 @@
   - **Problem**: Perlu menonaktifkan seluruh siswa A21 di luar daftar final 65 siswa tanpa menghapus nama maupun riwayat presensi/kuis semester sebelumnya.
   - **Solution / State**: Mencocokkan 65/65 nama dari daftar final A21 terhadap `public.members`, lalu mengubah 34 siswa A21 lainnya menjadi `status = 'inactive'` (total A21: `65` aktif, `41` nonaktif termasuk 7 sebelumnya; A20 tetap `59` aktif; `165` baris `members`, `773` `attendances`, dan `50` `quiz_submissions` utuh). Label kelas 4 siswa tetap dipertahankan sesuai DB (`X PM 1`/`X PM 2`).
 
+- [x] Redesign Mobile-First Batch UI-1 (Warm Tactile Minimal + App-Native HP) & Fix Double-Job Sie PDD:
+  - **Problem**: Di HP, `MentorDashboard` menumpuk 5 blok navigasi/token sebelum konten utama, `transition-all` dipakai di `195` titik, palet dingin `slate-50` + `border-2` berlebihan membuat tampilan ramai, dan filter `Sie PDD` mengecualikan pengurus merangkap `Pengajar` (Reisya Saumi Agatha).
+  - **Solution / State**: Menetapkan kanvas ivory hangat `#FAF9F6` + teks `stone-800` + utility `.surface-card`, `.pb-safe`, dan keyframe `animate-sheet-up` compositor-only (`index.html`, `tailwind.config.js`, `src/index.css`); mengganti `transition-all` → transisi spesifik di `TactileButton`, `Navbar`, dan `MentorDashboard` (`0` tersisa); meringkas `Panel Token` jadi strip 1 baris lipat (`isTokenExpanded`), menghapus 3 kartu Quick-Action Hub duplikat, dan menambah Fixed Bottom Navigation + Bottom Sheet menu lengkap khusus layar HP; memperbaiki filter `Sie PDD` di `StructureView.tsx` sehingga Reisya muncul di kedua sie lengkap dengan badge `Double Job`.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
