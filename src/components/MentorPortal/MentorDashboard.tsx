@@ -20,7 +20,8 @@ import {
   Database,
   UserCog,
   Gamepad2,
-  FileText
+  FileText,
+  Wallet
 } from 'lucide-react';
 import { Member, Meeting, Attendance, Registration, TalentStar } from '../../types/database';
 import { MeetingControl } from './MeetingControl';
@@ -43,6 +44,9 @@ import { safeStorage } from '../../lib/storage';
 const AdminDocGenerator = React.lazy(() =>
   import('./AdminDocGenerator').then((m) => ({ default: m.AdminDocGenerator }))
 );
+const TreasuryPanel = React.lazy(() =>
+  import('./TreasuryPanel').then((m) => ({ default: m.TreasuryPanel }))
+);
 
 export type TabId = 
   | 'session'
@@ -58,9 +62,13 @@ export type TabId =
   | 'agenda_a20'
   | 'radar'
   | 'structure'
-  | 'admin_docs';
+  | 'admin_docs'
+  | 'treasury';
 
-export const TAB_CONFIG: Record<TabId, { category: 'general' | 'a21' | 'a20'; superOnly?: boolean }> = {
+export const TAB_CONFIG: Record<
+  TabId,
+  { category: 'general' | 'a21' | 'a20' | 'treasury'; superOnly?: boolean; treasurerOnly?: boolean }
+> = {
   // General (Super Admin)
   session: { category: 'general', superOnly: true },
   roster_manager: { category: 'general', superOnly: true },
@@ -80,9 +88,12 @@ export const TAB_CONFIG: Record<TabId, { category: 'general' | 'a21' | 'a20'; su
   radar: { category: 'a20', superOnly: false },
   structure: { category: 'a20', superOnly: false },
   agenda_a20: { category: 'a20', superOnly: true },
+
+  // Kas (Bendahara & Super Admin)
+  treasury: { category: 'treasury', treasurerOnly: true },
 };
 
-export const getTabCategory = (tab: TabId): 'general' | 'a21' | 'a20' => {
+export const getTabCategory = (tab: TabId): 'general' | 'a21' | 'a20' | 'treasury' => {
   return TAB_CONFIG[tab]?.category || 'a21';
 };
 
@@ -153,22 +164,26 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   onLogout,
   onBackToStudent,
 }) => {
+  const canAccessTreasury = isSuperAdmin || isTreasurer;
   const [activeTab, setActiveTabState] = useState<TabId>(() => {
     const saved = safeStorage.get('ec_active_tab', 'session') as TabId | null;
     const allowedRegular: TabId[] = (Object.keys(TAB_CONFIG) as TabId[]).filter(
-      (k) => !TAB_CONFIG[k].superOnly
+      (k) => !TAB_CONFIG[k].superOnly && !TAB_CONFIG[k].treasurerOnly
     );
     if (saved) {
       if ((saved as any) === 'agenda') return 'agenda_a21';
-      if (saved in TAB_CONFIG && (isSuperAdmin || allowedRegular.includes(saved))) {
+      if (
+        saved in TAB_CONFIG &&
+        (isSuperAdmin || (saved === 'treasury' && isTreasurer) || allowedRegular.includes(saved))
+      ) {
         return saved;
       }
     }
-    return isSuperAdmin ? 'session' : 'mentor_attendance';
+    return isSuperAdmin ? 'session' : isTreasurer ? 'treasury' : 'mentor_attendance';
   });
 
-  const [currentCategory, setCurrentCategory] = useState<'general' | 'a21' | 'a20' | 'all'>(() => {
-    return isSuperAdmin ? 'general' : 'a20';
+  const [currentCategory, setCurrentCategory] = useState<'general' | 'a21' | 'a20' | 'treasury' | 'all'>(() => {
+    return isSuperAdmin ? 'general' : isTreasurer ? 'treasury' : 'a20';
   });
 
   const setActiveTab = (tab: TabId) => {
@@ -206,15 +221,21 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
       setActiveTab('live_monitor');
       return;
     }
+    if (!canAccessTreasury && (TAB_CONFIG[activeTab]?.treasurerOnly || currentCategory === 'treasury')) {
+      setCurrentCategory('a20');
+      setActiveTab('mentor_attendance');
+      return;
+    }
     if (currentCategory !== 'all') {
       const tabCat = getTabCategory(activeTab);
       if (tabCat !== currentCategory) {
         if (currentCategory === 'a21') setActiveTab('live_monitor');
         else if (currentCategory === 'a20') setActiveTab('mentor_attendance');
         else if (currentCategory === 'general') setActiveTab(isSuperAdmin ? 'session' : 'live_monitor');
+        else if (currentCategory === 'treasury') setActiveTab('treasury');
       }
     }
-  }, [isSuperAdmin, activeTab, currentCategory]);
+  }, [isSuperAdmin, canAccessTreasury, activeTab, currentCategory]);
 
   const pendingRegsCount = registrations.filter((r) => r.status === 'pending').length;
 
@@ -229,8 +250,9 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
-    category: 'general' | 'a21' | 'a20';
+    category: 'general' | 'a21' | 'a20' | 'treasury';
     superOnly: boolean;
+    treasurerOnly?: boolean;
   }
 
   const allTabs: TabItem[] = [
@@ -253,11 +275,17 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
     { id: 'radar', label: 'Kedis A20', icon: ShieldAlert, category: 'a20', superOnly: false },
     { id: 'structure', label: 'Struktur', icon: Award, category: 'a20', superOnly: false },
     { id: 'agenda_a20', label: 'Curhat A20', icon: HeartHandshake, category: 'a20', superOnly: true },
+
+    // --- 💰 KAS (BENDAHARA & SUPER ADMIN) ---
+    { id: 'treasury', label: 'Kas Bendahara', icon: Wallet, category: 'treasury', superOnly: false, treasurerOnly: true },
   ];
 
   // Filter tabs for display
   const visibleTabs = allTabs.filter((t) => {
     if (!isSuperAdmin && t.superOnly) {
+      return false;
+    }
+    if (t.treasurerOnly && !canAccessTreasury) {
       return false;
     }
     if (currentCategory === 'all') return true;
@@ -701,6 +729,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             <span className="sm:hidden">🛡️ A20 (Pengurus)</span>
           </button>
 
+          {/* 3.5. KAS (KHUSUS BENDAHARA & SUPER ADMIN) */}
+          {canAccessTreasury && (
+            <button
+              onClick={() => {
+                sound.playPop();
+                setCurrentCategory('treasury');
+                setActiveTab('treasury');
+              }}
+              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
+                currentCategory === 'treasury'
+                  ? 'bg-teal-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              💰 Kas
+            </button>
+          )}
+
           {/* 4. SEMUA */}
           <button
             onClick={() => {
@@ -941,6 +987,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           onRequestSuperAdmin={() => setIsSuperModalOpen(true)}
           onRequestRole={(role) => setRoleModal({ role, mode: 'login' })}
         />
+      )}
+
+      {/* Kas Bendahara (Khusus Bendahara & Super Admin, Lazy-loaded) */}
+      {activeTab === 'treasury' && canAccessTreasury && (
+        <React.Suspense
+          fallback={
+            <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border-2 border-slate-200 text-slate-500 font-bold space-y-3">
+              <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm">Memuat brankas kas...</p>
+            </div>
+          }
+        >
+          <TreasuryPanel
+            members={members}
+            meetings={officialMeetings}
+            recorderLabel={isSuperAdmin ? 'Super Admin' : 'Bendahara'}
+          />
+        </React.Suspense>
       )}
 
       {/* Generator Administrasi & Dokumen Resmi (.docx) */}
