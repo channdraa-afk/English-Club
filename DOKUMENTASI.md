@@ -932,6 +932,13 @@
     2. *Logika Uang & Test (`src/lib/treasury.ts`, `tests/core.test.mjs`)*: Menambahkan `formatRupiah`, `allocateRapelSlots`, `computeTreasurySummary` (dispensasi tidak menambah pemasukan), `computeMemberArrears`, dan `buildMonthOptions` beserta unit test otomatis.
     3. *Lazy-Loaded UI (`TreasuryPanel.tsx`, `MentorDashboard.tsx`)*: Menambahkan 1 kategori/tab tersembunyi `Kas Bendahara` khusus Bendahara & Super Admin dengan sub-tab `A21 / Pertemuan`, `A20 / Bulan`, dan `Pengeluaran` (plus modal Rapel, filter Belum Lunas, ekspor CSV aman `sanitizeCSV`, dan konfirmasi hapus 2 langkah tanpa dialog native).
 
+- [x] Upgrade 2027 — Batch 5: Helper Laporan WhatsApp 1x Copy & Sinkronisasi Dokumentasi:
+  - **Problem**: Format pesan WA libur & daftar alpa terduplikasi di `LiveMonitorA21.tsx` dan `ReportRecap.tsx`, belum ada laporan lengkap sesi (Hadir/H½/Izin/Alpa), laporan saldo & tunggakan kas per kelas, maupun fallback salin clipboard untuk browser HP yang membatasi `navigator.clipboard`.
+  - **Solution / State**:
+    1. *Helper Terpadu (`src/lib/whatsapp.ts`)*: `copyTextToClipboard` (dengan DOM fallback), `buildHolidayWA`, `buildAbsentListWA`, `buildSessionSummaryWA`, `buildTreasurySummaryWA`, dan `buildPersonalTreasuryReminderWA`.
+    2. *Integrasi UI (`LiveMonitorA21.tsx`, `ReportRecap.tsx`, `TreasuryPanel.tsx`)*: Menambah tombol **`Laporan Lengkap (WA)`** di monitor/rapor dan **`Laporan WA`** + pengingat sopan personal **`WA`** di `TreasuryPanel`.
+    3. *Dokumentasi & Test (`README.md`, `tests/core.test.mjs`)*: Menyinkronkan urutan skrip migrasi SQL 2027 di `README.md` dan menambah uji otomatis formatter WhatsApp.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.

@@ -80,7 +80,10 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
 ### 4. Setup Database Supabase
-Jalankan seluruh perintah SQL yang ada pada berkas [`supabase/setup_database.sql`](supabase/setup_database.sql) di dalam menu **SQL Editor** pada dashboard Supabase Anda untuk menginisialisasi tabel, indeks, keamanan RLS, serta data master anggota.
+Jalankan skrip SQL di folder [`supabase/`](supabase/) secara berurutan pada **SQL Editor** Supabase:
+1. `setup_database.sql` (skema dasar & data awal)
+2. `fortress_v4_rbac_and_server_time.sql`, `half_session_permit.sql`, `fortress_v5_gelombang1_security.sql`, `fortress_v6_gelombang3_quiz.sql`
+3. Upgrade 2027: `batch1_a20_half_permit_and_cleanup.sql`, `batch2_role_auth_treasurer_secretary.sql` *(ganti placeholder sandi langsung di SQL Editor)*, `batch3_leave_requests.sql`, `batch4_treasury.sql`
 
 ### 5. Jalankan Server Pengembangan
 ```bash
