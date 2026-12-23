@@ -11,6 +11,7 @@ import { ArenaPlayer } from './components/Arena/ArenaPlayer';
 import { SandboxBanner } from './components/SandboxBanner';
 import { SandboxState } from './lib/sandbox';
 import { SUPERADMIN_SESSION_KEY } from './components/MentorPortal/SuperAdminModal';
+import { ROLE_SESSION_KEYS, RoleType } from './components/MentorPortal/RoleSecretModal';
 
 const MentorDashboard = React.lazy(() =>
   import('./components/MentorPortal/MentorDashboard').then((m) => ({
@@ -114,6 +115,12 @@ export const App: React.FC = () => {
   const [isSuperAdmin, setIsSuperAdmin] = useState<boolean>(() => {
     return Boolean(safeStorage.get(SUPERADMIN_SESSION_KEY, 'session') || safeStorage.get(SUPERADMIN_SESSION_KEY));
   });
+  const [isTreasurer, setIsTreasurer] = useState<boolean>(() => {
+    return Boolean(safeStorage.get(ROLE_SESSION_KEYS.treasurer));
+  });
+  const [isSecretary, setIsSecretary] = useState<boolean>(() => {
+    return Boolean(safeStorage.get(ROLE_SESSION_KEYS.secretary));
+  });
 
   // Modals state
   const [isWordModalOpen, setIsWordModalOpen] = useState(false);
@@ -167,6 +174,31 @@ export const App: React.FC = () => {
         }
       } else {
         setIsMentorLoggedIn(false);
+      }
+
+      // 4. Validate persistent Treasurer & Secretary tokens (auto-revoked when password changes)
+      for (const role of ['treasurer', 'secretary'] as const) {
+        const savedRoleTok = safeStorage.get(ROLE_SESSION_KEYS[role]);
+        const setter = role === 'treasurer' ? setIsTreasurer : setIsSecretary;
+        if (!savedRoleTok) {
+          setter(false);
+          continue;
+        }
+        try {
+          const { data: valid, error: roleErr } = await supabase.rpc('validate_role_session', {
+            p_role: role,
+            p_token: savedRoleTok,
+          });
+          if (!roleErr && valid) {
+            setter(true);
+          } else if (!roleErr && valid === false) {
+            safeStorage.remove(ROLE_SESSION_KEYS[role]);
+            setter(false);
+          }
+        } catch {
+          // Keep cached device login while offline
+          setter(true);
+        }
       }
     };
 
@@ -562,11 +594,15 @@ export const App: React.FC = () => {
     safeStorage.remove(SUPERADMIN_SESSION_KEY, 'session');
     safeStorage.remove(SUPERADMIN_SESSION_KEY);
     safeStorage.remove('ec_superadmin_auth');
+    safeStorage.remove(ROLE_SESSION_KEYS.treasurer);
+    safeStorage.remove(ROLE_SESSION_KEYS.secretary);
     safeStorage.remove('ec_saved_mentor_id');
     safeStorage.remove('ec_active_mentor_token');
     setMentorToken('');
     setIsMentorLoggedIn(false);
     setIsSuperAdmin(false);
+    setIsTreasurer(false);
+    setIsSecretary(false);
     setCurrentView('student');
     fetchData(true);
   };
@@ -587,6 +623,18 @@ export const App: React.FC = () => {
     safeStorage.remove(SUPERADMIN_SESSION_KEY, 'session');
     safeStorage.remove(SUPERADMIN_SESSION_KEY);
     safeStorage.remove('ec_superadmin_auth');
+  };
+
+  const handleRoleUnlock = (role: RoleType, token: string) => {
+    safeStorage.set(ROLE_SESSION_KEYS[role], token);
+    if (role === 'treasurer') setIsTreasurer(true);
+    else setIsSecretary(true);
+  };
+
+  const handleRoleLock = (role: RoleType) => {
+    safeStorage.remove(ROLE_SESSION_KEYS[role]);
+    if (role === 'treasurer') setIsTreasurer(false);
+    else setIsSecretary(false);
   };
 
   const handleToggleRegistration = async (state: boolean) => {
@@ -851,8 +899,12 @@ export const App: React.FC = () => {
                   isManualBypass={isEffectiveBypass}
                   onToggleManualBypass={handleToggleManualBypass}
                   isSuperAdmin={isSuperAdmin}
+                  isTreasurer={isTreasurer}
+                  isSecretary={isSecretary}
                   onSuperAdminUnlock={handleSuperAdminUnlock}
                   onSuperAdminLock={handleSuperAdminLock}
+                  onRoleUnlock={handleRoleUnlock}
+                  onRoleLock={handleRoleLock}
                   onMeetingUpdated={() => fetchData(true)}
                   onToggleRegistration={handleToggleRegistration}
                   onPinUpdated={(pin) => setMentorPin(pin)}

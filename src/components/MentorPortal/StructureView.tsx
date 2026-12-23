@@ -2,19 +2,27 @@ import React, { useState, useMemo } from 'react';
 import { Crown, Star, Award, Shield } from 'lucide-react';
 import { Member } from '../../types/database';
 import { sound } from '../../lib/audio';
+import { RoleType } from './RoleSecretModal';
 
 interface StructureViewProps {
   members: Member[];
   isSuperAdmin?: boolean;
+  isTreasurer?: boolean;
+  isSecretary?: boolean;
   onRequestSuperAdmin?: () => void;
+  onRequestRole?: (role: RoleType) => void;
 }
 
 export const StructureView: React.FC<StructureViewProps> = ({ 
   members,
   isSuperAdmin = false,
+  isTreasurer = false,
+  isSecretary = false,
   onRequestSuperAdmin,
+  onRequestRole,
 }) => {
   const [ketuaTapCount, setKetuaTapCount] = useState(0);
+  const [roleTap, setRoleTap] = useState<{ role: RoleType; count: number }>({ role: 'treasurer', count: 0 });
 
   const handleKetuaTap = () => {
     if (isSuperAdmin) return;
@@ -26,6 +34,19 @@ export const StructureView: React.FC<StructureViewProps> = ({
     } else {
       setKetuaTapCount(next);
       setTimeout(() => setKetuaTapCount(0), 2500);
+    }
+  };
+
+  const handleRoleTap = (role: RoleType) => {
+    if (isSuperAdmin || (role === 'treasurer' && isTreasurer) || (role === 'secretary' && isSecretary)) return;
+    sound.playPop();
+    const next = roleTap.role === role ? roleTap.count + 1 : 1;
+    if (next >= 3) {
+      setRoleTap({ role, count: 0 });
+      onRequestRole?.(role);
+    } else {
+      setRoleTap({ role, count: next });
+      setTimeout(() => setRoleTap((prev) => (prev.role === role ? { role, count: 0 } : prev)), 2500);
     }
   };
 
@@ -176,6 +197,8 @@ export const StructureView: React.FC<StructureViewProps> = ({
               >
                 {list.map((m) => {
                   const isKetua = m.position === 'Ketua';
+                  const isBendahara = m.position.includes('Bendahara');
+                  const isSekretaris = m.position.includes('Sekretaris');
                   const isKoor = m.position.includes('Koordinator');
                   const isDouble = m.position.includes('&');
                   const displayPos = getDisplayPosition(m);
@@ -183,10 +206,20 @@ export const StructureView: React.FC<StructureViewProps> = ({
                   return (
                     <div
                       key={m.id}
-                      onClick={isKetua ? handleKetuaTap : undefined}
+                      onClick={
+                        isKetua
+                          ? handleKetuaTap
+                          : isBendahara
+                          ? () => handleRoleTap('treasurer')
+                          : isSekretaris
+                          ? () => handleRoleTap('secretary')
+                          : undefined
+                      }
                       className={`p-3.5 rounded-2xl border transition-all ${
                         isKetua
                           ? 'bg-amber-50 border-amber-400 shadow-[0_4px_0_0_#f59e0b] cursor-pointer hover:bg-amber-100/70 select-none active:translate-y-0.5'
+                          : isBendahara || isSekretaris
+                          ? 'bg-slate-50 border-slate-200 cursor-pointer select-none active:translate-y-0.5'
                           : m.position === 'Wakil Ketua'
                           ? 'bg-emerald-50/70 border-emerald-300 shadow-[0_3px_0_0_#10b981]'
                           : isKoor
@@ -218,6 +251,16 @@ export const StructureView: React.FC<StructureViewProps> = ({
                               </span>
                             )}
                           </div>
+                        )}
+                        {isBendahara && isTreasurer && !isSuperAdmin && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-teal-100 text-teal-900 border border-teal-300 shrink-0">
+                            Aktif
+                          </span>
+                        )}
+                        {isSekretaris && isSecretary && !isSuperAdmin && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 border border-blue-300 shrink-0">
+                            Aktif
+                          </span>
                         )}
                         {isKoor && (
                           <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-black border border-blue-300">

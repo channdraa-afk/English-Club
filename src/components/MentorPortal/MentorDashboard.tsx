@@ -33,6 +33,7 @@ import { RegistrationApprovals } from './RegistrationApprovals';
 import { StructureView } from './StructureView';
 import { MentorDisciplineRadar } from './MentorDisciplineRadar';
 import { SuperAdminModal } from './SuperAdminModal';
+import { RoleSecretModal, RoleType } from './RoleSecretModal';
 import { DataVault } from './DataVault';
 import { MemberRosterManager } from './MemberRosterManager';
 import { QuizManager } from './QuizManager';
@@ -98,8 +99,12 @@ interface MentorDashboardProps {
   isManualBypass: boolean;
   onToggleManualBypass: (state: boolean) => void;
   isSuperAdmin: boolean;
+  isTreasurer?: boolean;
+  isSecretary?: boolean;
   onSuperAdminUnlock: (sig?: string) => void;
   onSuperAdminLock: () => void;
+  onRoleUnlock?: (role: RoleType, token: string) => void;
+  onRoleLock?: (role: RoleType) => void;
   onMeetingUpdated: () => void;
   onToggleRegistration: (state: boolean) => void;
   onPinUpdated: (pin: string) => void;
@@ -128,8 +133,12 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   isManualBypass,
   onToggleManualBypass,
   isSuperAdmin,
+  isTreasurer = false,
+  isSecretary = false,
   onSuperAdminUnlock,
   onSuperAdminLock,
+  onRoleUnlock,
+  onRoleLock,
   onMeetingUpdated,
   onToggleRegistration,
   onPinUpdated,
@@ -172,6 +181,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   };
 
   const [isSuperModalOpen, setIsSuperModalOpen] = useState(false);
+  const [roleModal, setRoleModal] = useState<{ role: RoleType; mode: 'login' | 'change_password' } | null>(null);
   const [headerTapCount, setHeaderTapCount] = useState(0);
   const [copiedTokenNotice, setCopiedTokenNotice] = useState<string | null>(null);
 
@@ -324,6 +334,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   <span>Chandra</span>
                 </span>
               )}
+              {!isSuperAdmin && isTreasurer && (
+                <span className="px-1.5 py-0.5 rounded-lg bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-black shrink-0">
+                  Bendahara
+                </span>
+              )}
+              {!isSuperAdmin && isSecretary && (
+                <span className="px-1.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 text-[10px] font-black shrink-0">
+                  Sekretaris
+                </span>
+              )}
             </div>
             <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 truncate">
               {isSuperAdmin
@@ -347,6 +367,54 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
               <Lock className="w-3.5 h-3.5 text-amber-600" />
               <span>Kunci Admin</span>
             </button>
+          )}
+
+          {!isSuperAdmin && isTreasurer && (
+            <>
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  setRoleModal({ role: 'treasurer', mode: 'change_password' });
+                }}
+                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-xs font-black transition-colors cursor-pointer"
+              >
+                <span>Sandi Kas</span>
+              </button>
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  onRoleLock?.('treasurer');
+                }}
+                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-black transition-colors cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Kunci Kas</span>
+              </button>
+            </>
+          )}
+
+          {!isSuperAdmin && isSecretary && (
+            <>
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  setRoleModal({ role: 'secretary', mode: 'change_password' });
+                }}
+                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-black transition-colors cursor-pointer"
+              >
+                <span>Sandi Sekre</span>
+              </button>
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  onRoleLock?.('secretary');
+                }}
+                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-black transition-colors cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Kunci Sekre</span>
+              </button>
+            </>
           )}
 
           <button
@@ -866,7 +934,10 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
         <StructureView 
           members={members} 
           isSuperAdmin={isSuperAdmin}
+          isTreasurer={isTreasurer}
+          isSecretary={isSecretary}
           onRequestSuperAdmin={() => setIsSuperModalOpen(true)}
+          onRequestRole={(role) => setRoleModal({ role, mode: 'login' })}
         />
       )}
 
@@ -887,6 +958,15 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           />
         </React.Suspense>
       )}
+
+      {/* Shared Secret Modal for Bendahara & Sekretaris */}
+      <RoleSecretModal
+        role={roleModal?.role ?? null}
+        mode={roleModal?.mode ?? 'login'}
+        isSuperAdmin={isSuperAdmin}
+        onClose={() => setRoleModal(null)}
+        onSuccess={(role, token) => onRoleUnlock?.(role, token)}
+      />
 
       {/* Super Admin Secret Modal */}
       <SuperAdminModal
