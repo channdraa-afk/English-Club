@@ -925,6 +925,13 @@
     3. *Panel ACC Terintegrasi (`LeaveRequestsPanel.tsx`, `LiveMonitorA21.tsx`, `MentorDashboard.tsx`)*: Sub-tab `ACC Izin Online` dengan badge pending di dalam `Pantau & Izin` (tanpa menambah tab utama), pratinjau signed URL 60 detik, dan kunci tombol `ACC` khusus Sekretaris / Super Admin setelah `Download Surat`.
     4. *Unit Test (`tests/core.test.mjs`)*: Uji `canApproveLeave`, `isPhotoExpired`, dan format path `buildLeavePhotoPath`.
 
+- [x] Upgrade 2027 — Batch 4: Kas Bendahara Per Anak (A21 Per Pertemuan, A20 Per Bulan) & Buku Kas:
+  - **Problem**: Belum tersedia sistem pencatatan iuran kas anggota, pelacakan tunggakan/dispensasi, bayar rapel multi-sesi, maupun buku pengeluaran dengan saldo real-time yang terkunci khusus Bendahara dan Super Admin.
+  - **Solution / State**:
+    1. *Skema & RLS (`supabase/batch4_treasury.sql`)*: Tabel `treasury_payments` (`UNIQUE(member_id, billing_key)`, nominal integer Rupiah, metode `cash|qris|transfer|exempt`) dan `treasury_expenses`, seluruh operasi `SELECT/INSERT/UPDATE/DELETE` dikunci ke `is_treasurer_or_superadmin()`.
+    2. *Logika Uang & Test (`src/lib/treasury.ts`, `tests/core.test.mjs`)*: Menambahkan `formatRupiah`, `allocateRapelSlots`, `computeTreasurySummary` (dispensasi tidak menambah pemasukan), `computeMemberArrears`, dan `buildMonthOptions` beserta unit test otomatis.
+    3. *Lazy-Loaded UI (`TreasuryPanel.tsx`, `MentorDashboard.tsx`)*: Menambahkan 1 kategori/tab tersembunyi `Kas Bendahara` khusus Bendahara & Super Admin dengan sub-tab `A21 / Pertemuan`, `A20 / Bulan`, dan `Pengeluaran` (plus modal Rapel, filter Belum Lunas, ekspor CSV aman `sanitizeCSV`, dan konfirmasi hapus 2 langkah tanpa dialog native).
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
