@@ -24,7 +24,11 @@ export function buildAttendanceFields(
   existing?: Pick<Attendance, 'feedback_rating' | 'critique' | 'next_agenda_suggestion' | 'is_anonymous'> | null
 ) {
   const realCritique =
-    existing?.critique && existing.critique !== 'IZIN_SURAT_FISIK' ? existing.critique : null;
+    existing?.critique &&
+    existing.critique !== 'IZIN_SURAT_FISIK' &&
+    existing.critique !== 'IZIN_ONLINE'
+      ? existing.critique
+      : null;
   const realSuggestion =
     existing?.next_agenda_suggestion &&
     existing.next_agenda_suggestion !== SYSTEM_PERMIT_NOTE &&

@@ -43,6 +43,7 @@ END;
 $$;
 
 -- 4. Verifikasi sandi peran & terbitkan token persisten berversi (session_version)
+-- shortcut: client-side lockout only; use >= 8 char passwords in prod until server rate-limiting is added
 CREATE OR REPLACE FUNCTION public.verify_role_password(
     p_role TEXT,
     p_password TEXT
@@ -194,6 +195,13 @@ BEGIN
 
     v_next_version := COALESCE(v_next_version, 2);
 
+    v_payload := p_role || ':' || v_next_version::text || ':' || EXTRACT(EPOCH FROM NOW())::bigint::text;
+    v_sig := public.compute_role_hmac(v_payload);
+
+    IF v_sig IS NULL THEN
+        RETURN jsonb_build_object('success', false, 'message', 'Konfigurasi sesi server tidak lengkap.');
+    END IF;
+
     INSERT INTO public.system_secrets (key, secret_hash, updated_at)
     VALUES (p_role || '_password_hash', v_new_hash, NOW())
     ON CONFLICT (key) DO UPDATE SET secret_hash = EXCLUDED.secret_hash, updated_at = NOW();
@@ -201,9 +209,6 @@ BEGIN
     INSERT INTO public.system_secrets (key, secret_hash, updated_at)
     VALUES (p_role || '_session_version', v_next_version::text, NOW())
     ON CONFLICT (key) DO UPDATE SET secret_hash = EXCLUDED.secret_hash, updated_at = NOW();
-
-    v_payload := p_role || ':' || v_next_version::text || ':' || EXTRACT(EPOCH FROM NOW())::bigint::text;
-    v_sig := public.compute_role_hmac(v_payload);
 
     RETURN jsonb_build_object('success', true, 'session_token', v_sig || '.' || v_payload);
 END;

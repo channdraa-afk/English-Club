@@ -20,6 +20,7 @@ export interface LeaveRequest {
   reason_type: LeaveReasonType;
   note?: string | null;
   photo_path?: string | null;
+  replaced_photo_paths?: string[];
   status: 'pending' | 'approved' | 'rejected';
   downloaded_at?: string | null;
   reviewed_by?: string | null;

@@ -41,6 +41,17 @@ BEGIN
         RETURN jsonb_build_object('success', false, 'code', 'NOT_FOUND', 'message', 'Sesi pertemuan tidak ditemukan.');
     END IF;
 
+    IF NOT EXISTS (
+        SELECT 1 FROM public.members
+        WHERE id = p_member_id AND generation = 20 AND status = 'active'
+    ) THEN
+        RETURN jsonb_build_object(
+            'success', false,
+            'code', 'INVALID_MEMBER',
+            'message', 'Hanya pengurus aktif Angkatan 20 yang dapat mengisi presensi ini.'
+        );
+    END IF;
+
     IF NOT is_superadmin() THEN
         IF v_is_holiday THEN
             RETURN jsonb_build_object('success', false, 'code', 'HOLIDAY', 'message', 'Pertemuan ini sedang libur.');

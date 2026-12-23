@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.leave_requests (
     reason_type TEXT NOT NULL CHECK (reason_type IN ('sakit', 'izin', 'lomba', 'lainnya')),
     note TEXT,
     photo_path TEXT,
+    replaced_photo_paths TEXT[] NOT NULL DEFAULT '{}'::text[],
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
     downloaded_at TIMESTAMPTZ,
     reviewed_by TEXT,
@@ -21,6 +22,9 @@ CREATE TABLE IF NOT EXISTS public.leave_requests (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (meeting_id, member_id)
 );
+
+ALTER TABLE public.leave_requests
+    ADD COLUMN IF NOT EXISTS replaced_photo_paths TEXT[] NOT NULL DEFAULT '{}'::text[];
 
 CREATE INDEX IF NOT EXISTS idx_leave_requests_meeting_status
     ON public.leave_requests (meeting_id, status);
@@ -66,7 +70,53 @@ CREATE POLICY "Permit letters delete secretary"
     ON storage.objects FOR DELETE
     USING (bucket_id = 'permit-letters' AND is_secretary_or_superadmin());
 
--- 3. RPC Siswa: Ajukan izin online beserta path foto surat
+-- 3a. RPC Siswa: Cek kelayakan sebelum upload foto (hindari file yatim di Storage)
+CREATE OR REPLACE FUNCTION public.can_submit_leave_request(
+    p_meeting_id UUID,
+    p_member_id UUID
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public, extensions
+AS $$
+DECLARE
+    v_is_holiday BOOLEAN;
+    v_member_active BOOLEAN;
+    v_status TEXT;
+BEGIN
+    SELECT COALESCE(is_holiday, false) INTO v_is_holiday
+    FROM public.meetings WHERE id = p_meeting_id;
+    IF v_is_holiday IS NULL THEN
+        RETURN jsonb_build_object('allowed', false, 'message', 'Sesi pertemuan tidak ditemukan.');
+    END IF;
+    IF v_is_holiday THEN
+        RETURN jsonb_build_object('allowed', false, 'message', 'Pertemuan ini sedang libur, tidak perlu mengajukan izin.');
+    END IF;
+
+    SELECT (status = 'active') INTO v_member_active
+    FROM public.members WHERE id = p_member_id;
+    IF NOT COALESCE(v_member_active, false) THEN
+        RETURN jsonb_build_object('allowed', false, 'message', 'Data siswa tidak ditemukan atau nonaktif.');
+    END IF;
+
+    SELECT status INTO v_status
+    FROM public.leave_requests
+    WHERE meeting_id = p_meeting_id AND member_id = p_member_id;
+
+    IF v_status = 'approved' THEN
+        RETURN jsonb_build_object('allowed', false, 'message', 'Izin kamu untuk pertemuan ini sudah disetujui!');
+    END IF;
+    IF v_status = 'pending' THEN
+        RETURN jsonb_build_object('allowed', false, 'message', 'Pengajuan izinmu sudah masuk dan menunggu diperiksa Sekretaris.');
+    END IF;
+
+    RETURN jsonb_build_object('allowed', true);
+END;
+$$;
+
+-- 3b. RPC Siswa: Ajukan izin online beserta path foto surat
 CREATE OR REPLACE FUNCTION public.submit_leave_request(
     p_meeting_id UUID,
     p_member_id UUID,
@@ -124,11 +174,16 @@ BEGIN
         IF v_existing.status = 'pending' THEN
             RETURN jsonb_build_object('success', false, 'message', 'Pengajuan izinmu sudah masuk dan menunggu diperiksa Sekretaris.');
         END IF;
-        -- Jika sebelumnya ditolak, izinkan ajukan ulang dengan foto baru
+        -- Jika sebelumnya ditolak, izinkan ajukan ulang & antrekan foto lama untuk dibersihkan
         UPDATE public.leave_requests
         SET reason_type = v_clean_reason,
             note = v_clean_note,
             photo_path = p_photo_path,
+            replaced_photo_paths = CASE
+                WHEN v_existing.photo_path IS NOT NULL AND v_existing.photo_path <> ''
+                THEN array_append(COALESCE(v_existing.replaced_photo_paths, '{}'::text[]), v_existing.photo_path)
+                ELSE COALESCE(v_existing.replaced_photo_paths, '{}'::text[])
+            END,
             status = 'pending',
             downloaded_at = NULL,
             reviewed_by = NULL,
@@ -198,6 +253,10 @@ BEGIN
         RETURN jsonb_build_object('success', false, 'message', 'Pengajuan izin tidak ditemukan.');
     END IF;
 
+    IF v_req.status <> 'pending' THEN
+        RETURN jsonb_build_object('success', false, 'message', 'Pengajuan ini sudah diproses sebelumnya.');
+    END IF;
+
     IF p_decision = 'approved' AND v_req.downloaded_at IS NULL THEN
         RETURN jsonb_build_object('success', false, 'message', 'Wajib download surat izin terlebih dahulu sebelum ACC.');
     END IF;
@@ -217,39 +276,50 @@ BEGIN
         INSERT INTO public.attendances (
             meeting_id, member_id, attendance_type, feedback_rating, critique, next_agenda_suggestion, is_anonymous
         ) VALUES (
-            v_req.meeting_id, v_req.member_id, 'permit', 'okay', 'IZIN_SURAT_FISIK', v_note_text, false
+            v_req.meeting_id, v_req.member_id, 'permit', 'okay', 'IZIN_ONLINE', v_note_text, false
         )
-        ON CONFLICT (meeting_id, member_id) DO UPDATE SET
-            attendance_type = 'permit',
-            critique = COALESCE(NULLIF(public.attendances.critique, ''), 'IZIN_SURAT_FISIK'),
-            next_agenda_suggestion = COALESCE(NULLIF(public.attendances.next_agenda_suggestion, ''), v_note_text);
+        ON CONFLICT (meeting_id, member_id) DO NOTHING;
     END IF;
 
     RETURN jsonb_build_object('success', true, 'status', p_decision);
 END;
 $$;
 
--- 6. RPC Bersihkan referensi foto yang sudah melewati 7 hari (setelah file Storage dihapus)
-CREATE OR REPLACE FUNCTION public.clear_expired_leave_photos(p_request_ids UUID[])
+-- 6. RPC Bersihkan referensi foto yang sudah melewati 7 hari & foto lama hasil ajukan ulang
+DROP FUNCTION IF EXISTS public.clear_expired_leave_photos(UUID[]);
+CREATE OR REPLACE FUNCTION public.clear_expired_leave_photos(
+    p_request_ids UUID[] DEFAULT '{}'::uuid[],
+    p_replaced_ids UUID[] DEFAULT '{}'::uuid[]
+)
 RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, extensions
 AS $$
 DECLARE
-    v_count INTEGER;
+    v_expired_count INTEGER := 0;
+    v_replaced_count INTEGER := 0;
 BEGIN
     IF NOT is_secretary_or_superadmin() THEN
         RAISE EXCEPTION 'Unauthorized: Khusus Sekretaris atau Super Admin.';
     END IF;
 
-    UPDATE public.leave_requests
-    SET photo_path = NULL
-    WHERE id = ANY(p_request_ids)
-      AND photo_expires_at IS NOT NULL
-      AND photo_expires_at < NOW();
+    IF COALESCE(array_length(p_request_ids, 1), 0) > 0 THEN
+        UPDATE public.leave_requests
+        SET photo_path = NULL
+        WHERE id = ANY(p_request_ids)
+          AND photo_expires_at IS NOT NULL
+          AND photo_expires_at < NOW();
+        GET DIAGNOSTICS v_expired_count = ROW_COUNT;
+    END IF;
 
-    GET DIAGNOSTICS v_count = ROW_COUNT;
-    RETURN v_count;
+    IF COALESCE(array_length(p_replaced_ids, 1), 0) > 0 THEN
+        UPDATE public.leave_requests
+        SET replaced_photo_paths = '{}'::text[]
+        WHERE id = ANY(p_replaced_ids);
+        GET DIAGNOSTICS v_replaced_count = ROW_COUNT;
+    END IF;
+
+    RETURN v_expired_count + v_replaced_count;
 END;
 $$;
