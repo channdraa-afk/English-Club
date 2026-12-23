@@ -11,6 +11,23 @@ export interface Member {
 
 export type AttendanceType = 'present' | 'half_permit' | 'permit';
 
+export type LeaveReasonType = 'sakit' | 'izin' | 'lomba' | 'lainnya';
+
+export interface LeaveRequest {
+  id: string;
+  meeting_id: string;
+  member_id: string;
+  reason_type: LeaveReasonType;
+  note?: string | null;
+  photo_path?: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  downloaded_at?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  photo_expires_at?: string | null;
+  created_at: string;
+}
+
 export interface Meeting {
   id: string;
   meeting_date: string;

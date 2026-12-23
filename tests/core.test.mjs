@@ -23,6 +23,7 @@ const schedule = await loadTsModule('src/lib/schedule.ts');
 const attendance = await loadTsModule('src/lib/attendance.ts');
 const registration = await loadTsModule('src/lib/registration.ts');
 const csv = await loadTsModule('src/lib/csv.ts');
+const leave = await loadTsModule('src/lib/leave.ts');
 
 describe('schedule.ts', () => {
   it('resolves target Wednesday before and after 18:00 WIB', () => {
@@ -173,5 +174,26 @@ describe('csv.ts', () => {
     assert.equal(csv.sanitizeCSV('@SUM(A1)'), `"'@SUM(A1)"`);
     assert.equal(csv.sanitizeCSV('Budi "Cool"'), `"Budi ""Cool"""`);
     assert.equal(csv.sanitizeCSV(null), '""');
+  });
+});
+
+describe('leave.ts', () => {
+  it('enforces download-before-approve and 7-day expiration checks', () => {
+    assert.equal(leave.canApproveLeave({ status: 'pending', downloaded_at: null }), false);
+    assert.equal(leave.canApproveLeave({ status: 'pending', downloaded_at: '2027-01-01T08:00:00Z' }), true);
+    assert.equal(leave.canApproveLeave({ status: 'approved', downloaded_at: '2027-01-01T08:00:00Z' }), false);
+
+    const now = new Date('2027-01-10T00:00:00Z').getTime();
+    assert.equal(leave.isPhotoExpired('2027-01-09T23:59:59Z', now), true);
+    assert.equal(leave.isPhotoExpired('2027-01-10T00:00:01Z', now), false);
+    assert.equal(leave.isPhotoExpired(null, now), false);
+
+    const uuidRegex = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/;
+    const p = leave.buildLeavePhotoPath(
+      '11111111-1111-1111-1111-111111111111',
+      '22222222-2222-2222-2222-222222222222',
+      'JPG'
+    );
+    assert.match(p, uuidRegex);
   });
 });
