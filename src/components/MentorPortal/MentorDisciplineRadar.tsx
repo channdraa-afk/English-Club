@@ -22,6 +22,8 @@ import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
 import { supabase } from '../../lib/supabase';
 import { sanitizeCSV } from '../../lib/csv';
+import { getWibMonthString } from '../../lib/schedule';
+import { resolveAttendanceType, saveAttendanceStatus } from '../../lib/attendance';
 
 interface MentorDisciplineRadarProps {
   members: Member[];
@@ -38,7 +40,7 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
   isSuperAdmin = false,
   onAttendanceChanged,
 }) => {
-  const currentMonthStr = new Date().toISOString().slice(0, 7);
+  const currentMonthStr = getWibMonthString();
   const [radarMode, setRadarMode] = useState<'monthly' | 'cumulative'>('monthly');
   const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthStr);
   const [searchName, setSearchName] = useState('');
@@ -59,21 +61,28 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
   }, [members]);
 
   // Helper to check if a mentor is present in a meeting (respecting 0ms optimistic state)
+  const getMentorAttendanceRecord = useCallback(
+    (meetingId: string, memberId: string) =>
+      attendances.find((a) => a.meeting_id === meetingId && a.member_id === memberId),
+    [attendances]
+  );
+
   const isMentorPresentInMeeting = useCallback(
     (meetingId: string, memberId: string) => {
       const key = `${meetingId}_${memberId}`;
       if (key in optimisticAttendance) {
         return optimisticAttendance[key];
       }
-      return attendances.some((a) => a.meeting_id === meetingId && a.member_id === memberId);
+      return Boolean(getMentorAttendanceRecord(meetingId, memberId));
     },
-    [attendances, optimisticAttendance]
+    [getMentorAttendanceRecord, optimisticAttendance]
   );
 
-  // Super Admin 1-Click Toggle Attendance for A20 Mentor
+  // Super Admin 1-Click Toggle Attendance for A20 Mentor (preserves feedback via UPDATE/DELETE)
   const handleToggleMentorAttendance = async (mentor: Member, meeting: Meeting) => {
     if (!isSuperAdmin) return;
     const key = `${meeting.id}_${mentor.id}`;
+    const existing = getMentorAttendanceRecord(meeting.id, mentor.id);
     const currentlyAttended = isMentorPresentInMeeting(meeting.id, mentor.id);
     const nextState = !currentlyAttended;
 
@@ -89,26 +98,12 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
     setTimeout(() => setAssistToast(null), 3500);
 
     try {
-      // Atomic delete existing attendance record for this meeting & member
-      const { error: delErr } = await supabase
-        .from('attendances')
-        .delete()
-        .eq('meeting_id', meeting.id)
-        .eq('member_id', mentor.id);
-
-      if (delErr) throw delErr;
-
-      if (nextState) {
-        const { error: insErr } = await supabase.from('attendances').insert({
-          meeting_id: meeting.id,
-          member_id: mentor.id,
-          feedback_rating: 'super_fun',
-          critique: null,
-          next_agenda_suggestion: null,
-          is_anonymous: false,
-        });
-        if (insErr) throw insErr;
-      }
+      await saveAttendanceStatus(supabase, {
+        meetingId: meeting.id,
+        memberId: mentor.id,
+        status: nextState ? 'present' : 'absent',
+        existing,
+      });
 
       if (onAttendanceChanged) onAttendanceChanged();
     } catch (err: any) {
@@ -1154,6 +1149,8 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
                           }
 
                           const hasAttended = attendedMeetings.some((am) => am.id === m.id);
+                          const attRecord = getMentorAttendanceRecord(m.id, mentor.id);
+                          const isHalfPermit = hasAttended && resolveAttendanceType(attRecord) === 'half_permit';
                           if (isSuperAdmin) {
                             return (
                               <button
@@ -1167,25 +1164,31 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
                                 }
                                 className={`px-2 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 transition-transform active:translate-y-[1px] cursor-pointer ${
                                   hasAttended
-                                    ? 'bg-emerald-500 text-white border-2 border-emerald-700 shadow-[0_2px_0_0_#047857] hover:bg-emerald-600'
+                                    ? isHalfPermit
+                                      ? 'bg-sky-500 text-white border-2 border-sky-700 shadow-[0_2px_0_0_#0369a1] hover:bg-sky-600'
+                                      : 'bg-emerald-500 text-white border-2 border-emerald-700 shadow-[0_2px_0_0_#047857] hover:bg-emerald-600'
                                     : 'bg-white text-slate-700 border-2 border-slate-300 shadow-[0_2px_0_0_#cbd5e1] hover:border-indigo-500 hover:text-indigo-700 hover:bg-indigo-50'
                                 }`}
                               >
-                                {hasAttended ? `✓ Hadir Tgl ${m.meeting_date.slice(8)}` : `+ Hadir Tgl ${m.meeting_date.slice(8)}`}
+                                {hasAttended
+                                  ? `${isHalfPermit ? 'H½ Setengah' : '✓ Hadir'} Tgl ${m.meeting_date.slice(8)}`
+                                  : `+ Hadir Tgl ${m.meeting_date.slice(8)}`}
                               </button>
                             );
                           }
                           return (
                             <span
                               key={m.id}
-                              title={`${m.title || 'Pertemuan'} (${m.meeting_date})`}
+                              title={`${m.title || 'Pertemuan'} (${m.meeting_date})${isHalfPermit ? ' • Izin Setengah Sesi' : ''}`}
                               className={`px-1.5 py-0.5 rounded-md text-[10px] font-black flex items-center gap-1 ${
                                 hasAttended
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                  ? isHalfPermit
+                                    ? 'bg-sky-100 text-sky-800 border border-sky-300'
+                                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                   : 'bg-slate-100 text-slate-400 border border-slate-200'
                               }`}
                             >
-                              {hasAttended ? '✓' : '✗'} {m.meeting_date.slice(8)}
+                              {hasAttended ? (isHalfPermit ? 'H½' : '✓') : '✗'} {m.meeting_date.slice(8)}
                             </span>
                           );
                         })
