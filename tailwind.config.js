@@ -32,9 +32,9 @@ export default {
         },
         tactile: {
           card: '#ffffff',
-          bg: '#f8fafc',
-          border: '#e2e8f0',
-          dark: '#1e293b',
+          bg: '#faf9f6',
+          border: '#e7e5e4',
+          dark: '#1c1917',
         },
       },
       boxShadow: {

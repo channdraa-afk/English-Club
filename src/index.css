@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-800 antialiased font-nunito;
+    @apply bg-[#FAF9F6] text-stone-800 antialiased font-nunito;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
@@ -14,23 +14,47 @@
   }
 }
 
-/* Duolingo style 3D Pushable buttons */
+/* Warm minimal flat card surface */
+.surface-card {
+  @apply bg-white border border-stone-200 rounded-2xl;
+}
+
+/* Duolingo-inspired 3D pushable CTA buttons (compositor-only motion) */
 .btn-tactile {
   transition: transform 100ms ease, box-shadow 100ms ease;
 }
 
 .btn-tactile:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow: 0 0 0 0 transparent !important;
 }
 
-/* Card hover tactile bump */
+/* Subtle card surface elevation */
 .card-tactile {
-  box-shadow: 0 4px 0 0 #e2e8f0;
+  box-shadow: 0 2px 0 0 #e7e5e4;
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
+@keyframes slideUpSheet {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: slideUpSheet 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   /* Hide scrollbar for Chrome, Safari and Opera */
   .scrollbar-none::-webkit-scrollbar,
   .no-scrollbar::-webkit-scrollbar {
