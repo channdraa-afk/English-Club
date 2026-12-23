@@ -894,6 +894,18 @@
     3. *Cleanup, CSV Security, & Test Suite (`src/lib/csv.ts`, `tests/core.test.mjs`, `package.json`, `MentorDashboard.tsx`, `ReportRecap.tsx`, `MentorDisciplineRadar.tsx`)*: Menghapus `HelperAttendanceA21.tsx` dan route `'helper_a21'`, memusatkan `sanitizeCSV` (menutup celah formula injection ekspor bulanan A20), serta menambah `npm test` (`node --test`).
     4. *Post-Audit Race & UX Harden (`ArenaPlayer.tsx`, `App.tsx`)*: Membatalkan timer lanjut soal saat diskualifikasi, memisahkan pemanggilan timeout dari state updater `React`, menghilangkan flash warna salah saat verifikasi server, serta membaca `payload.old` untuk event `DELETE` pada `realtime_app_settings`.
 
+- [x] Upgrade 2027 — Batch 1: Cleanup Legacy Easter Egg, Helper Tanggal WIB, Fix Toggle A20, & Izin Setengah A20:
+  - **Problem**:
+    1. Kode login rahasia & easter egg lama (`HananSecretModal`, `ec_is_bughunter`, `update_hanan_pin`) sudah tidak digunakan dan memperbanyak pintu autentikasi.
+    2. Pemanggilan `toISOString().slice/split` memakai jam UTC sehingga bergeser 1 hari/bulan pada pukul `00:00–06:59 WIB`.
+    3. `handleToggleMentorAttendance` di `MentorDisciplineRadar.tsx` masih memakai `DELETE` lalu `INSERT`, dan blok fallback lokal token di `MemberAttendance.tsx` menjadi kode mati setelah token disembunyikan via RPC.
+    4. Pengurus A20 belum bisa presensi izin setengah sesi memakai `half_token` yang sama dengan A21 sejak `15:40 WIB`, dan label tab `MentorDashboard.tsx` terlalu panjang menjelang penambahan menu 2027.
+  - **Solution / State**:
+    1. *Cleanup (`HananSecretModal.tsx` dihapus, `StructureView.tsx`, `MentorDashboard.tsx`, `MentorLogin.tsx`, `App.tsx`)*: Menghapus seluruh login rahasia & easter egg terkait (`-427` baris) serta membatasi kartu Token Pengurus A20 khusus Super Admin.
+    2. *WIB Helpers & Test (`src/lib/schedule.ts`, `sandbox.ts`, `ReportRecap.tsx`, `MentorDisciplineRadar.tsx`, `tests/core.test.mjs`)*: Menambahkan `getWibDateString()` dan `getWibMonthString()` berbasis `Asia/Jakarta` beserta uji batas pergantian tahun 2027.
+    3. *Update-in-Place A20 & Hapus Fallback Mati (`MentorDisciplineRadar.tsx`, `MemberAttendance.tsx`)*: Memakai `saveAttendanceStatus()` agar catatan evaluasi/timestamp pengurus aman, menampilkan badge `H½`, dan menghapus fallback lokal token mati di `MemberAttendance.tsx`.
+    4. *Izin Setengah A20 & Perampingan Tab (`supabase/batch1_a20_half_permit_and_cleanup.sql`, `MentorAttendance.tsx`, `MentorDashboard.tsx`)*: RPC `submit_mentor_attendance` menerima `half_token` sejak `15:40 WIB` s.d. `18:05 WIB` (`half_permit`), `mentor_token` sejak `16:10 WIB` s.d. `18:05 WIB` (`present`), serta merampingkan seluruh label tab dashboard.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
