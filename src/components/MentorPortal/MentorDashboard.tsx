@@ -12,7 +12,13 @@ import {
   ShieldAlert, 
   Lock, 
   ChevronLeft, 
-  ChevronRight, 
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  KeyRound,
+  LayoutGrid,
+  X,
   Radio, 
   Layers,
   HeartHandshake,
@@ -199,6 +205,8 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   const [roleModal, setRoleModal] = useState<{ role: RoleType; mode: 'login' | 'change_password' } | null>(null);
   const [headerTapCount, setHeaderTapCount] = useState(0);
   const [copiedTokenNotice, setCopiedTokenNotice] = useState<string | null>(null);
+  const [isTokenExpanded, setIsTokenExpanded] = useState(false);
+  const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
 
   const handleSecretHeaderTap = () => {
     if (isSuperAdmin) return;
@@ -333,16 +341,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-6 space-y-5 animate-fade-in">
-      {/* Top Bar with Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-3xl border-2 border-slate-200 shadow-sm">
+    <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 pb-24 md:pb-8 space-y-3 sm:space-y-4">
+      {/* Compact Top Bar */}
+      <div className="surface-card flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
         <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={() => {
               sound.playPop();
               onBackToStudent();
             }}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0 cursor-pointer"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors shrink-0 cursor-pointer"
             title="Kembali ke Presensi Siswa"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -352,28 +360,29 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             className="min-w-0 cursor-pointer select-none"
             title={isSuperAdmin ? undefined : 'Portal Pengurus EC SMEGA'}
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <h2 className="font-black text-slate-900 text-sm sm:text-base leading-tight">
-                {isSuperAdmin ? 'Pusat Komando Super Admin' : 'Portal Pengurus EC SMEGA'}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h2 className="font-extrabold text-stone-900 text-sm sm:text-base leading-tight truncate">
+                <span className="sm:hidden">{isSuperAdmin ? 'Super Admin' : 'Portal Pengurus'}</span>
+                <span className="hidden sm:inline">{isSuperAdmin ? 'Pusat Komando Super Admin' : 'Portal Pengurus EC SMEGA'}</span>
               </h2>
               {isSuperAdmin && (
-                <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black shrink-0">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-extrabold shrink-0">
                   <Crown className="w-3 h-3 text-amber-600" />
                   <span>Chandra</span>
                 </span>
               )}
               {!isSuperAdmin && isTreasurer && (
-                <span className="px-1.5 py-0.5 rounded-lg bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-black shrink-0">
+                <span className="px-1.5 py-0.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-extrabold shrink-0">
                   Bendahara
                 </span>
               )}
               {!isSuperAdmin && isSecretary && (
-                <span className="px-1.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 text-[10px] font-black shrink-0">
+                <span className="px-1.5 py-0.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-extrabold shrink-0">
                   Sekretaris
                 </span>
               )}
             </div>
-            <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 truncate">
+            <p className="hidden sm:block text-[11px] font-semibold text-stone-500 truncate">
               {isSuperAdmin
                 ? 'Kendali Penuh Seluruh Angkatan & Sistem'
                 : 'Menu Khusus Angkatan 20 (Presensi & Struktur)'}
@@ -381,15 +390,15 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           </div>
         </div>
 
-        {/* Action Controls - Kunci Admin (khusus Super Admin) & Logout */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
           {isSuperAdmin && (
             <button
               onClick={() => {
                 sound.playPop();
                 onSuperAdminLock();
               }}
-              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-black transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition-colors cursor-pointer"
               title="Kunci Akses Super Admin"
             >
               <Lock className="w-3.5 h-3.5 text-amber-600" />
@@ -404,16 +413,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   setRoleModal({ role: 'treasurer', mode: 'change_password' });
                 }}
-                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-xs font-black transition-colors cursor-pointer"
+                className="flex items-center px-2.5 min-h-[34px] rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition-colors cursor-pointer"
               >
-                <span>Sandi Kas</span>
+                Sandi Kas
               </button>
               <button
                 onClick={() => {
                   sound.playPop();
                   onRoleLock?.('treasurer');
                 }}
-                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-black transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-extrabold transition-colors cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Kunci Kas</span>
@@ -428,16 +437,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   setRoleModal({ role: 'secretary', mode: 'change_password' });
                 }}
-                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-black transition-colors cursor-pointer"
+                className="flex items-center px-2.5 min-h-[34px] rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold transition-colors cursor-pointer"
               >
-                <span>Sandi Sekre</span>
+                Sandi Sekre
               </button>
               <button
                 onClick={() => {
                   sound.playPop();
                   onRoleLock?.('secretary');
                 }}
-                className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-black transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-extrabold transition-colors cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Kunci Sekre</span>
@@ -450,380 +459,315 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
               sound.playPop();
               onLogout();
             }}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-black transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
           </button>
         </div>
+
+        {/* Mobile Compact Logout */}
+        <button
+          onClick={() => {
+            sound.playPop();
+            onLogout();
+          }}
+          className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 shrink-0 cursor-pointer"
+          aria-label="Logout"
+          title="Logout"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* 🔑 PANEL TOKEN ADIK KELAS HARI INI (READ-ONLY UNTUK SEMUA MENTOR) */}
+      {/* Collapsible 1-Line Token Strip (saves ~180px on mobile) */}
       {activeMeeting && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-2 border-indigo-500/70 shadow-[0_6px_0_0_#1e1b4b] space-y-3 animate-fade-in">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-800/60 pb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">🔑</span>
-              <div>
-                <h3 className="text-xs sm:text-sm font-black tracking-tight flex items-center gap-1.5 flex-wrap">
-                  <span>Token Adik Kelas Hari Ini</span>
-                  <span className="text-[10px] px-2 py-0.2 rounded bg-indigo-500/40 border border-indigo-400/50 text-indigo-200">
-                    Live SSOT
-                  </span>
-                </h3>
-                <p className="text-[10px] text-indigo-200/80 font-bold">
-                  Akses lihat &amp; salin token presensi adik kelas untuk seluruh mentor A20 (tidak dapat diubah)
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {isSuperAdmin ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playPop();
-                    setCurrentCategory('general');
-                    setActiveTab('session');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black border border-emerald-400 active:translate-y-0.5 transition-all cursor-pointer shadow-sm"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Ubah Token</span>
-                </button>
+        <div className="rounded-2xl bg-stone-900 text-stone-50 border border-stone-800 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                setIsTokenExpanded((v) => !v);
+              }}
+              className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="text-[11px] font-bold text-stone-400 shrink-0">Token A21</span>
+              <span className="font-mono font-black text-sm tracking-wider text-white truncate">
+                {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'BELUM'}
+              </span>
+              {isTokenExpanded ? (
+                <ChevronUp className="w-4 h-4 text-stone-400 shrink-0" />
               ) : (
-                <span className="text-[10px] font-black text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2.5 py-1 rounded-xl w-fit">
-                  🔒 Read-Only (Hanya Lihat)
-                </span>
+                <ChevronDown className="w-4 h-4 text-stone-400 shrink-0" />
               )}
-            </div>
-          </div>
+            </button>
 
-          <div className={`grid grid-cols-1 ${isSuperAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3 pt-1`}>
-            {/* 1. Token Hadir Penuh A21 */}
-            <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-indigo-700/60 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 block">
-                  1. Hadir Penuh (A21)
-                </span>
-                <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-white truncate block">
-                  {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'BELUM DIATUR'}
-                </span>
-              </div>
+            <div className="flex items-center gap-1.5 shrink-0">
               {!activeMeeting.is_holiday && activeMeeting.token && (
                 <button
                   type="button"
                   onClick={() => {
                     sound.playSuccess();
                     navigator.clipboard.writeText(activeMeeting.token || '');
-                    setCopiedTokenNotice('Token Hadir Penuh berhasil disalin!');
-                    setTimeout(() => setCopiedTokenNotice(null), 2500);
+                    setCopiedTokenNotice('Token Hadir Penuh disalin!');
+                    setTimeout(() => setCopiedTokenNotice(null), 2200);
                   }}
-                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black border border-emerald-400 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold active:translate-y-0.5 transition-[transform,background-color] duration-100 cursor-pointer"
                 >
-                  Salin 📋
+                  <Copy className="w-3 h-3" />
+                  <span>Salin</span>
                 </button>
               )}
             </div>
-
-            {/* 2. Token Izin Setengah A21 */}
-            <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-sky-700/60 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-wider text-sky-300 block">
-                  2. Izin Setengah (A21)
-                </span>
-                <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-sky-300 truncate block">
-                  {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.half_token || 'BELUM DIATUR'}
-                </span>
-              </div>
-              {!activeMeeting.is_holiday && activeMeeting.half_token && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playSuccess();
-                    navigator.clipboard.writeText(activeMeeting.half_token || '');
-                    setCopiedTokenNotice('Token Izin Setengah berhasil disalin!');
-                    setTimeout(() => setCopiedTokenNotice(null), 2500);
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black border border-sky-400 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
-                >
-                  Salin 📋
-                </button>
-              )}
-            </div>
-
-            {/* 3. Token Pengurus A20 (Khusus SuperAdmin) */}
-            {isSuperAdmin && (
-              <div className="p-3.5 rounded-2xl bg-indigo-950/80 border border-amber-700/60 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-                    3. Pengurus (A20)
-                  </span>
-                  <span className="text-lg sm:text-xl font-black font-mono tracking-wider text-amber-300 truncate block">
-                    {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.mentor_token || mentorToken || 'BELUM DIATUR'}
-                  </span>
-                </div>
-                {!activeMeeting.is_holiday && (activeMeeting.mentor_token || mentorToken) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playSuccess();
-                      const tok = activeMeeting.mentor_token || mentorToken || '';
-                      navigator.clipboard.writeText(tok);
-                      setCopiedTokenNotice('Token Pengurus A20 berhasil disalin!');
-                      setTimeout(() => setCopiedTokenNotice(null), 2500);
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black border border-amber-600 active:translate-y-0.5 transition-all cursor-pointer shrink-0"
-                  >
-                    Salin 📋
-                  </button>
-                )}
-              </div>
-            )}
           </div>
 
           {copiedTokenNotice && (
-            <p className="text-[11px] font-black text-emerald-300 text-center animate-fade-in">
-              ✓ {copiedTokenNotice}
+            <p className="px-3.5 pb-2 text-[11px] font-bold text-emerald-300">
+              {copiedTokenNotice}
             </p>
+          )}
+
+          {isTokenExpanded && (
+            <div className="px-3.5 pb-3.5 pt-2 border-t border-stone-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-bold text-stone-400">
+                  {isSuperAdmin ? 'Semua token aktif sesi hari ini' : 'Hanya lihat & salin (Read-Only)'}
+                </p>
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setCurrentCategory('general');
+                      setActiveTab('session');
+                      setIsTokenExpanded(false);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 text-[10px] font-extrabold cursor-pointer"
+                  >
+                    <Sliders className="w-3 h-3" />
+                    <span>Ubah Token</span>
+                  </button>
+                )}
+              </div>
+
+              <div className={`grid grid-cols-1 ${isSuperAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2`}>
+                {/* 1. Token Hadir Penuh A21 */}
+                <div className="p-2.5 rounded-xl bg-stone-800/80 border border-stone-700 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
+                      Hadir Penuh A21
+                    </span>
+                    <span className="text-base font-black font-mono tracking-wider text-white truncate block">
+                      {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'BELUM'}
+                    </span>
+                  </div>
+                  {!activeMeeting.is_holiday && activeMeeting.token && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playSuccess();
+                        navigator.clipboard.writeText(activeMeeting.token || '');
+                        setCopiedTokenNotice('Token Hadir Penuh disalin!');
+                        setTimeout(() => setCopiedTokenNotice(null), 2200);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                    >
+                      Salin
+                    </button>
+                  )}
+                </div>
+
+                {/* 2. Token Izin Setengah A21/A20 */}
+                <div className="p-2.5 rounded-xl bg-stone-800/80 border border-stone-700 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 block">
+                      Izin Setengah (15:40+)
+                    </span>
+                    <span className="text-base font-black font-mono tracking-wider text-sky-200 truncate block">
+                      {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.half_token || 'BELUM'}
+                    </span>
+                  </div>
+                  {!activeMeeting.is_holiday && activeMeeting.half_token && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playSuccess();
+                        navigator.clipboard.writeText(activeMeeting.half_token || '');
+                        setCopiedTokenNotice('Token Izin Setengah disalin!');
+                        setTimeout(() => setCopiedTokenNotice(null), 2200);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-extrabold cursor-pointer shrink-0"
+                    >
+                      Salin
+                    </button>
+                  )}
+                </div>
+
+                {/* 3. Token Pengurus A20 (Khusus SuperAdmin) */}
+                {isSuperAdmin && (
+                  <div className="p-2.5 rounded-xl bg-stone-800/80 border border-stone-700 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">
+                        Pengurus A20
+                      </span>
+                      <span className="text-base font-black font-mono tracking-wider text-amber-200 truncate block">
+                        {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.mentor_token || mentorToken || 'BELUM'}
+                      </span>
+                    </div>
+                    {!activeMeeting.is_holiday && (activeMeeting.mentor_token || mentorToken) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSuccess();
+                          navigator.clipboard.writeText(activeMeeting.mentor_token || mentorToken || '');
+                          setCopiedTokenNotice('Token Pengurus A20 disalin!');
+                          setTimeout(() => setCopiedTokenNotice(null), 2200);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-[10px] font-extrabold cursor-pointer shrink-0"
+                      >
+                        Salin
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
       )}
 
-      {/* 🚀 QUICK-ACTION HUB (3 AKSES UTAMA PENGURUS) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* 1. Presensi Pengurus */}
+      {/* Desktop Category Switcher */}
+      <div className="hidden md:flex items-center gap-1 bg-stone-100 p-1 rounded-2xl border border-stone-200">
+        {isSuperAdmin && (
+          <button
+            onClick={() => {
+              sound.playPop();
+              setCurrentCategory('general');
+              if (getTabCategory(activeTab) !== 'general') setActiveTab('session');
+            }}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
+              currentCategory === 'general' ? 'bg-blue-600 text-white' : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
+            }`}
+          >
+            Umum
+          </button>
+        )}
+
+        <button
+          onClick={() => {
+            sound.playPop();
+            setCurrentCategory('a21');
+            if (getTabCategory(activeTab) !== 'a21') setActiveTab('live_monitor');
+          }}
+          className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
+            currentCategory === 'a21' ? 'bg-emerald-600 text-white' : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
+          }`}
+        >
+          Adik Kelas (A21)
+        </button>
+
         <button
           onClick={() => {
             sound.playPop();
             setCurrentCategory('a20');
-            setActiveTab('mentor_attendance');
+            if (getTabCategory(activeTab) !== 'a20') setActiveTab('mentor_attendance');
           }}
-          className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-all active:translate-y-1 cursor-pointer ${
-            activeTab === 'mentor_attendance'
-              ? 'bg-indigo-50 border-indigo-500 shadow-[0_2px_0_0_#6366f1]'
-              : 'bg-white border-indigo-100 hover:border-indigo-300 shadow-[0_4px_0_0_#e0e7ff] hover:bg-indigo-50/40'
+          className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
+            currentCategory === 'a20' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
           }`}
         >
-          <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Users className="w-5 h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black text-slate-800">Presensi Pengurus</span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-100 text-indigo-700">Wajib</span>
-            </div>
-            <p className="text-[11px] font-bold text-slate-500 truncate">Absen kehadiranmu tiap eskul</p>
-          </div>
+          Pengurus (A20)
         </button>
 
-        {/* 2. Pantau & Bantu Absen Adik */}
-        <button
-          onClick={() => {
-            sound.playPop();
-            setCurrentCategory('a21');
-            setActiveTab('live_monitor');
-          }}
-          className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-all active:translate-y-1 cursor-pointer ${
-            activeTab === 'live_monitor'
-              ? 'bg-emerald-50 border-emerald-500 shadow-[0_2px_0_0_#10b981]'
-              : 'bg-white border-emerald-100 hover:border-emerald-300 shadow-[0_4px_0_0_#d1fae5] hover:bg-emerald-50/40'
-          }`}
-        >
-          <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Radio className="w-5 h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black text-slate-800">Pantau & Bantu Adik</span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-100 text-emerald-700">Aktif</span>
-            </div>
-            <p className="text-[11px] font-bold text-slate-500 truncate">Live presensi & input surat izin</p>
-          </div>
-        </button>
-
-        {/* 3. Kotak Saran Adik (Evaluasi) */}
-        <button
-          onClick={() => {
-            sound.playPop();
-            setCurrentCategory('a21');
-            setActiveTab('agenda_a21');
-          }}
-          className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-all active:translate-y-1 cursor-pointer ${
-            activeTab === 'agenda_a21'
-              ? 'bg-amber-50 border-amber-500 shadow-[0_2px_0_0_#f59e0b]'
-              : 'bg-white border-amber-100 hover:border-amber-300 shadow-[0_4px_0_0_#fef3c7] hover:bg-amber-50/40'
-          }`}
-        >
-          <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black text-slate-800">Kotak Saran Adik</span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-100 text-amber-800">Evaluasi</span>
-            </div>
-            <p className="text-[11px] font-bold text-slate-500 truncate">Cek respon & curhat materi eskul</p>
-          </div>
-        </button>
-      </div>
-
-      {/* Smart Category Switcher (Available to ALL Mentors & SuperAdmin) */}
-      <div className="flex items-center justify-between gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200 overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1 flex-1">
-          {/* 1. UMUM (SISTEM & PUSAT - KHUSUS SUPER ADMIN) */}
-          {isSuperAdmin && (
-            <button
-              onClick={() => {
-                sound.playPop();
-                setCurrentCategory('general');
-                if (getTabCategory(activeTab) !== 'general') {
-                  setActiveTab('session');
-                }
-              }}
-              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-                currentCategory === 'general'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              🌐 Umum
-            </button>
-          )}
-
-          {/* 2. OPERASIONAL A21 (ADIK KELAS) */}
+        {canAccessTreasury && (
           <button
             onClick={() => {
               sound.playPop();
-              setCurrentCategory('a21');
-              if (getTabCategory(activeTab) !== 'a21') {
-                setActiveTab('live_monitor');
-              }
+              setCurrentCategory('treasury');
+              setActiveTab('treasury');
             }}
-            className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              currentCategory === 'a21'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
+              currentCategory === 'treasury' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
             }`}
           >
-            <span className="hidden sm:inline">🎒 Operasional A21 (Adik Kelas)</span>
-            <span className="sm:hidden">🎒 A21 (Adik)</span>
-          </button>
-
-          {/* 3. INTERNAL A20 (PENGURUS) */}
-          <button
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('a20');
-              if (getTabCategory(activeTab) !== 'a20') {
-                setActiveTab('mentor_attendance');
-              }
-            }}
-            className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              currentCategory === 'a20'
-                ? 'bg-indigo-900 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-            }`}
-          >
-            <span className="hidden sm:inline">🛡️ Internal A20 (Pengurus)</span>
-            <span className="sm:hidden">🛡️ A20 (Pengurus)</span>
-          </button>
-
-          {/* 3.5. KAS (KHUSUS BENDAHARA & SUPER ADMIN) */}
-          {canAccessTreasury && (
-            <button
-              onClick={() => {
-                sound.playPop();
-                setCurrentCategory('treasury');
-                setActiveTab('treasury');
-              }}
-              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-                currentCategory === 'treasury'
-                  ? 'bg-teal-700 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              💰 Kas
-            </button>
-          )}
-
-          {/* 4. SEMUA */}
-          <button
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('all');
-            }}
-            className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all whitespace-nowrap ${
-              currentCategory === 'all'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-            }`}
-            title="Tampilkan Semua Tab"
-          >
-            <Layers className="w-3.5 h-3.5 inline mr-1" />
-            Semua
-          </button>
-        </div>
-      </div>
-
-      {/* Tabs Menu with Tactile Arrow Navigation Buttons */}
-      <div className="relative flex items-center gap-1.5">
-        {/* Left Arrow Button */}
-        {hasOverflow && (
-          <button
-            onClick={() => handleScrollTabs('left')}
-            className="p-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 shadow-[0_2px_0_0_#cbd5e1] shrink-0 active:translate-y-0.5 transition-all"
-            title="Geser Tab ke Kiri"
-          >
-            <ChevronLeft className="w-4 h-4" />
+            Kas
           </button>
         )}
 
-        {/* Scrollable / Grid Tabs Container */}
-        <div
-          ref={tabsScrollRef}
-          className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 justify-start px-0.5"
+        <button
+          onClick={() => {
+            sound.playPop();
+            setCurrentCategory('all');
+          }}
+          className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1 ${
+            currentCategory === 'all' ? 'bg-stone-800 text-white' : 'text-stone-500 hover:text-stone-900 hover:bg-white/70'
+          }`}
+          title="Tampilkan Semua Tab"
         >
-          {visibleTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  sound.playPop();
-                  setActiveTab(tab.id);
-                }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-75 select-none cursor-pointer border-2 ${
-                  isActive
-                    ? 'bg-blue-600 text-white border-blue-800 shadow-[0_3px_0_0_#1e3a8a] translate-y-0'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-[0_3px_0_0_#e2e8f0] active:translate-y-0.5'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-                {Boolean(tab.badge && tab.badge > 0) && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right Arrow Button */}
-        {hasOverflow && (
-          <button
-            onClick={() => handleScrollTabs('right')}
-            className="p-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 shadow-[0_2px_0_0_#cbd5e1] shrink-0 active:translate-y-0.5 transition-all"
-            title="Geser Tab ke Kanan"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        )}
+          <Layers className="w-3.5 h-3.5" />
+          <span>Semua</span>
+        </button>
       </div>
+
+      {/* Sub-Tab Strip (Desktop always; Mobile only when category has >1 tab) */}
+      {visibleTabs.length > 1 && (
+        <div className="relative flex items-center gap-1.5">
+          {hasOverflow && (
+            <button
+              onClick={() => handleScrollTabs('left')}
+              className="hidden md:flex p-2 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 shrink-0 cursor-pointer"
+              title="Geser Tab ke Kiri"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+
+          <div
+            ref={tabsScrollRef}
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none flex-1 justify-start"
+          >
+            {visibleTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    sound.playPop();
+                    setActiveTab(tab.id);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[36px] rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors select-none cursor-pointer border ${
+                    isActive
+                      ? 'bg-blue-600 text-white border-blue-700'
+                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50 hover:border-stone-300'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  {Boolean(tab.badge && tab.badge > 0) && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {hasOverflow && (
+            <button
+              onClick={() => handleScrollTabs('right')}
+              className="hidden md:flex p-2 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 shrink-0 cursor-pointer"
+              title="Geser Tab ke Kanan"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Active Tab Views */}
       {/* Live Monitor & Bantu Absen A21 (Unified Cockpit - Accessible by ALL Mentors & SuperAdmin) */}
@@ -1023,6 +967,276 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             attendances={attendances}
           />
         </React.Suspense>
+      )}
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi Portal Pengurus"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-stone-200 pb-safe"
+      >
+        <div className="flex items-stretch justify-around px-1 pt-1">
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                setCurrentCategory('general');
+                if (getTabCategory(activeTab) !== 'general') setActiveTab('session');
+              }}
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl transition-colors cursor-pointer ${
+                currentCategory === 'general' ? 'text-blue-600' : 'text-stone-500'
+              }`}
+            >
+              <Sliders className="w-5 h-5" />
+              <span className="text-[10px] font-extrabold">Umum</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPop();
+              setCurrentCategory('a21');
+              if (getTabCategory(activeTab) !== 'a21') setActiveTab('live_monitor');
+            }}
+            className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl transition-colors cursor-pointer ${
+              currentCategory === 'a21' ? 'text-emerald-700' : 'text-stone-500'
+            }`}
+          >
+            <Radio className="w-5 h-5" />
+            <span className="text-[10px] font-extrabold">A21</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPop();
+              setCurrentCategory('a20');
+              if (getTabCategory(activeTab) !== 'a20') setActiveTab('mentor_attendance');
+            }}
+            className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl transition-colors cursor-pointer ${
+              currentCategory === 'a20' ? 'text-stone-900' : 'text-stone-500'
+            }`}
+          >
+            <Users className="w-5 h-5" />
+            <span className="text-[10px] font-extrabold">A20</span>
+          </button>
+
+          {canAccessTreasury && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                setCurrentCategory('treasury');
+                setActiveTab('treasury');
+              }}
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl transition-colors cursor-pointer ${
+                currentCategory === 'treasury' ? 'text-teal-700' : 'text-stone-500'
+              }`}
+            >
+              <Wallet className="w-5 h-5" />
+              <span className="text-[10px] font-extrabold">Kas</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPop();
+              setIsMoreSheetOpen(true);
+            }}
+            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl transition-colors cursor-pointer ${
+              isMoreSheetOpen ? 'text-blue-600' : 'text-stone-500'
+            }`}
+          >
+            <LayoutGrid className="w-5 h-5" />
+            <span className="text-[10px] font-extrabold">Menu</span>
+            {isSuperAdmin && pendingRegsCount > 0 && (
+              <span className="absolute top-2 right-[calc(50%-16px)] w-2 h-2 rounded-full bg-rose-500" />
+            )}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Bottom Sheet: Full Navigation + Role/Account Actions */}
+      {isMoreSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex items-end bg-stone-950/50 backdrop-blur-[2px]"
+          onClick={() => setIsMoreSheetOpen(false)}
+        >
+          <div
+            className="w-full max-h-[82vh] overflow-y-auto bg-[#FAF9F6] rounded-t-3xl border-t border-stone-200 p-4 pb-safe space-y-4 animate-sheet-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-black text-stone-900">Semua Menu Portal</h3>
+                <p className="text-[11px] font-semibold text-stone-500">Pilih fitur atau atur akses akun</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMoreSheetOpen(false)}
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-stone-200/70 text-stone-700 cursor-pointer"
+                aria-label="Tutup Menu"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {([
+              { key: 'general', title: 'Umum' },
+              { key: 'a21', title: 'Adik Kelas (A21)' },
+              { key: 'a20', title: 'Pengurus (A20)' },
+              { key: 'treasury', title: 'Kas Bendahara' },
+            ] as const).map((grp) => {
+              const items = allTabs.filter((t) => {
+                if (t.category !== grp.key) return false;
+                if (!isSuperAdmin && t.superOnly) return false;
+                if (t.treasurerOnly && !canAccessTreasury) return false;
+                return true;
+              });
+              if (items.length === 0) return null;
+
+              return (
+                <div key={grp.key} className="space-y-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 px-1">
+                    {grp.title}
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {items.map((tab) => {
+                      const Icon = tab.icon;
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            sound.playPop();
+                            setCurrentCategory(tab.category);
+                            setActiveTab(tab.id);
+                            setIsMoreSheetOpen(false);
+                          }}
+                          className={`flex items-center gap-2 px-3 min-h-[44px] rounded-xl text-xs font-extrabold border text-left cursor-pointer ${
+                            isActive
+                              ? 'bg-blue-600 text-white border-blue-700'
+                              : 'bg-white text-stone-800 border-stone-200'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span className="truncate">{tab.label}</span>
+                          {Boolean(tab.badge && tab.badge > 0) && (
+                            <span className="ml-auto px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                              {tab.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="pt-2 border-t border-stone-200 grid grid-cols-2 gap-2">
+              {isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playPop();
+                    setIsMoreSheetOpen(false);
+                    onSuperAdminLock();
+                  }}
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Kunci Admin</span>
+                </button>
+              )}
+
+              {!isSuperAdmin && isTreasurer && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setIsMoreSheetOpen(false);
+                      setRoleModal({ role: 'treasurer', mode: 'change_password' });
+                    }}
+                    className="flex items-center justify-center min-h-[42px] rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold cursor-pointer"
+                  >
+                    Sandi Kas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setIsMoreSheetOpen(false);
+                      onRoleLock?.('treasurer');
+                    }}
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-stone-100 text-stone-700 border border-stone-200 text-xs font-extrabold cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Kunci Kas</span>
+                  </button>
+                </>
+              )}
+
+              {!isSuperAdmin && isSecretary && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setIsMoreSheetOpen(false);
+                      setRoleModal({ role: 'secretary', mode: 'change_password' });
+                    }}
+                    className="flex items-center justify-center min-h-[42px] rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-extrabold cursor-pointer"
+                  >
+                    Sandi Sekre
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setIsMoreSheetOpen(false);
+                      onRoleLock?.('secretary');
+                    }}
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-stone-100 text-stone-700 border border-stone-200 text-xs font-extrabold cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Kunci Sekre</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playPop();
+                  setIsMoreSheetOpen(false);
+                  onBackToStudent();
+                }}
+                className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-white text-stone-700 border border-stone-200 text-xs font-extrabold cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Ke Presensi</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playPop();
+                  setIsMoreSheetOpen(false);
+                  onLogout();
+                }}
+                className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Shared Secret Modal for Bendahara & Sekretaris */}
