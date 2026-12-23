@@ -954,6 +954,10 @@
   - **Problem**: Migrasi `batch1`–`batch4` belum terpasang di cloud; masih tersisa RPC/secret legacy Hanan, `get_admin_registrations`, `test_ping`, policy mati `members` (memicu 20 warning `multiple_permissive_policies`), fallback HMAC hardcoded di `get_session_hmac_secret()`, `DELETE`-lalu-`INSERT` pada `admin_toggle_attendance`, dan akses `EXECUTE` publik pada `verify_mentor_token`/`compute_role_hmac`.
   - **Solution / State**: Menjalankan 6 migrasi via Supabase MCP (`batch1`–`batch4`, `cleanup_legacy_and_harden_rpcs`, `polish_leave_requests_policies_and_fk_index`), menghapus seluruh artefak mati, mengunci `REVOKE EXECUTE` pada helper internal (`get_session_hmac_secret`, `compute_role_hmac`, `verify_mentor_token`), membuat validasi sesi fail-closed, memperbaiki `admin_toggle_attendance` (`ON CONFLICT DO NOTHING`), menambah validasi input `update_mentor_pin`/`update_registration_status_admin`, serta memecah policy `leave_requests` + index FK `member_id` (0 warning `multiple_permissive_policies`, 0 `unindexed_foreign_keys`). Sandi awal Bendahara & Sekretaris diset langsung di cloud (tidak disimpan di Git).
 
+- [x] Penetapan Roster Final Angkatan 21 Semester Berikutnya (Soft-Deactivate):
+  - **Problem**: Perlu menonaktifkan seluruh siswa A21 di luar daftar final 65 siswa tanpa menghapus nama maupun riwayat presensi/kuis semester sebelumnya.
+  - **Solution / State**: Mencocokkan 65/65 nama dari daftar final A21 terhadap `public.members`, lalu mengubah 34 siswa A21 lainnya menjadi `status = 'inactive'` (total A21: `65` aktif, `41` nonaktif termasuk 7 sebelumnya; A20 tetap `59` aktif; `165` baris `members`, `773` `attendances`, dan `50` `quiz_submissions` utuh). Label kelas 4 siswa tetap dipertahankan sesuai DB (`X PM 1`/`X PM 2`).
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
