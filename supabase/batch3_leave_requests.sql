@@ -29,6 +29,9 @@ ALTER TABLE public.leave_requests
 CREATE INDEX IF NOT EXISTS idx_leave_requests_meeting_status
     ON public.leave_requests (meeting_id, status);
 
+CREATE INDEX IF NOT EXISTS idx_leave_requests_member_id
+    ON public.leave_requests (member_id);
+
 ALTER TABLE public.leave_requests ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Leave requests select staff" ON public.leave_requests;
@@ -37,10 +40,21 @@ CREATE POLICY "Leave requests select staff"
     USING (is_authenticated_admin() OR is_secretary_or_superadmin());
 
 DROP POLICY IF EXISTS "Leave requests write secretary" ON public.leave_requests;
-CREATE POLICY "Leave requests write secretary"
-    ON public.leave_requests FOR ALL
+DROP POLICY IF EXISTS "Leave requests insert secretary" ON public.leave_requests;
+CREATE POLICY "Leave requests insert secretary"
+    ON public.leave_requests FOR INSERT
+    WITH CHECK (is_secretary_or_superadmin());
+
+DROP POLICY IF EXISTS "Leave requests update secretary" ON public.leave_requests;
+CREATE POLICY "Leave requests update secretary"
+    ON public.leave_requests FOR UPDATE
     USING (is_secretary_or_superadmin())
     WITH CHECK (is_secretary_or_superadmin());
+
+DROP POLICY IF EXISTS "Leave requests delete secretary" ON public.leave_requests;
+CREATE POLICY "Leave requests delete secretary"
+    ON public.leave_requests FOR DELETE
+    USING (is_secretary_or_superadmin());
 
 -- 2. Private storage bucket 'permit-letters' (maks 500 KB, khusus gambar)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

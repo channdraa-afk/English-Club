@@ -950,6 +950,10 @@
     2. *RPC & Storage Cleanup (`batch1`, `batch2`, `batch3`, `src/lib/leave.ts`, `LeaveRequestForm.tsx`, `LeaveRequestsPanel.tsx`, `database.ts`)*: Validasi `generation = 20 AND status = 'active'` di `submit_mentor_attendance`; fail-closed `v_sig IS NULL` sebelum mutasi di `update_role_password`; guard `status <> 'pending'` + `ON CONFLICT DO NOTHING` (`critique = 'IZIN_ONLINE'`) di `review_leave_request`; pra-cek `can_submit_leave_request` sebelum upload; antrean `replaced_photo_paths` dibersihkan bersama foto kedaluwarsa.
     3. *UX Auth (`RoleSecretModal.tsx`, `MentorDashboard.tsx`)*: Tambah tombol `Eye`/`EyeOff` pada sandi baru dan cegah `onRoleUnlock` saat Super Admin mereset sandi peran.
 
+- [x] Sinkronisasi Live Supabase, Cleanup Legacy, & Hardening RPC (`hqsbmomlubeasmpnwkcb`):
+  - **Problem**: Migrasi `batch1`–`batch4` belum terpasang di cloud; masih tersisa RPC/secret legacy Hanan, `get_admin_registrations`, `test_ping`, policy mati `members` (memicu 20 warning `multiple_permissive_policies`), fallback HMAC hardcoded di `get_session_hmac_secret()`, `DELETE`-lalu-`INSERT` pada `admin_toggle_attendance`, dan akses `EXECUTE` publik pada `verify_mentor_token`/`compute_role_hmac`.
+  - **Solution / State**: Menjalankan 6 migrasi via Supabase MCP (`batch1`–`batch4`, `cleanup_legacy_and_harden_rpcs`, `polish_leave_requests_policies_and_fk_index`), menghapus seluruh artefak mati, mengunci `REVOKE EXECUTE` pada helper internal (`get_session_hmac_secret`, `compute_role_hmac`, `verify_mentor_token`), membuat validasi sesi fail-closed, memperbaiki `admin_toggle_attendance` (`ON CONFLICT DO NOTHING`), menambah validasi input `update_mentor_pin`/`update_registration_status_admin`, serta memecah policy `leave_requests` + index FK `member_id` (0 warning `multiple_permissive_policies`, 0 `unindexed_foreign_keys`). Sandi awal Bendahara & Sekretaris diset langsung di cloud (tidak disimpan di Git).
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
