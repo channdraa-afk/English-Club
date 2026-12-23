@@ -10,6 +10,8 @@ import {
   X,
   Receipt,
   Coins,
+  Copy,
+  MessageSquare,
 } from 'lucide-react';
 import { Member, Meeting, TreasuryExpense, TreasuryMethod, TreasuryPayment } from '../../types/database';
 import { supabase } from '../../lib/supabase';
@@ -17,6 +19,11 @@ import { sound } from '../../lib/audio';
 import { TactileButton } from '../TactileButton';
 import { getWibDateString, getWibMonthString } from '../../lib/schedule';
 import { sanitizeCSV } from '../../lib/csv';
+import {
+  buildTreasurySummaryWA,
+  buildPersonalTreasuryReminderWA,
+  copyTextToClipboard,
+} from '../../lib/whatsapp';
 import {
   DUES_AMOUNT,
   formatRupiah,
@@ -360,6 +367,45 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyTreasuryWA = async () => {
+    sound.playPop();
+    const classAgg = new Map<string, { count: number; owed: number }>();
+    for (const m of rosterForGen) {
+      const arr = computeMemberArrears(m.id, allBillingKeysForGen, paymentByMemberKey, DUES_AMOUNT);
+      if (arr.owedAmount > 0) {
+        const cur = classAgg.get(m.class_name) || { count: 0, owed: 0 };
+        classAgg.set(m.class_name, { count: cur.count + 1, owed: cur.owed + arr.owedAmount });
+      }
+    }
+    const unpaidByClass = Array.from(classAgg.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([className, val]) => ({ className, ...val }));
+
+    const text = buildTreasurySummaryWA({
+      label: activeGen === 21 ? 'Angkatan 21 (Per Pertemuan)' : 'Angkatan 20 (Per Bulan)',
+      totalIncome: summary.totalIncome,
+      totalExpense: summary.totalExpense,
+      balance: summary.balance,
+      unpaidByClass,
+    });
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      sound.playSuccess();
+      setNotice({ type: 'success', text: 'Laporan kas siap diteruskan ke WhatsApp (1x salin)!' });
+    }
+  };
+
+  const handleCopyReminderWA = async (member: Member, unpaidCount: number, owedAmount: number) => {
+    sound.playPop();
+    const ok = await copyTextToClipboard(
+      buildPersonalTreasuryReminderWA(member, unpaidCount, owedAmount)
+    );
+    if (ok) {
+      sound.playSuccess();
+      setNotice({ type: 'success', text: `Pengingat kas untuk ${member.name} berhasil disalin!` });
+    }
+  };
+
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Header & Summary Strip */}
@@ -602,6 +648,15 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
 
               <button
                 type="button"
+                onClick={handleCopyTreasuryWA}
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Laporan WA</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleExportCsv}
                 className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
               >
@@ -741,6 +796,18 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
                             Dispen
                           </button>
                         </>
+                      )}
+
+                      {arrears.owedAmount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyReminderWA(member, arrears.unpaidKeys.length, arrears.owedAmount)}
+                          className="px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-black inline-flex items-center gap-1 cursor-pointer"
+                          title="Salin pengingat kas sopan ke WhatsApp"
+                        >
+                          <MessageSquare className="w-3 h-3" />
+                          <span>WA</span>
+                        </button>
                       )}
 
                       {arrears.unpaidKeys.length > 1 && (

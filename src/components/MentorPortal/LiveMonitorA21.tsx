@@ -23,6 +23,12 @@ import {
   applyOptimisticAttendance,
   saveAttendanceStatus,
 } from '../../lib/attendance';
+import {
+  buildHolidayWA,
+  buildAbsentListWA,
+  buildSessionSummaryWA,
+  copyTextToClipboard,
+} from '../../lib/whatsapp';
 import { LeaveRequestsPanel } from './LeaveRequestsPanel';
 
 interface LiveMonitorA21Props {
@@ -295,25 +301,17 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
     });
   }, [activeSubTab, presentStudents, permitStudents, absentStudents, a21Students, selectedClass, searchQuery, targetMeeting?.is_holiday]);
 
-  // 1-Click Copy Absent List to WhatsApp
-  const handleCopyAbsentWA = () => {
+  // 1-Click Copy Absent / Holiday / Full Summary to WhatsApp
+  const handleCopyAbsentWA = async () => {
     sound.playPop();
 
     if (targetMeeting?.is_holiday) {
-      sound.playSuccess();
-      const reason = targetMeeting.holiday_reason || 'Libur Kegiatan / Ujian Sekolah';
-      const meetingTitle = targetMeeting.title || 'Sesi Pertemuan English Club';
-      const meetingDate = targetMeeting.meeting_date 
-        ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-        : 'Hari Ini';
-
-      const text = `📢 *PEMBERITAHUAN LIBUR — ENGLISH CLUB SMEGA*\n📅 *Sesi:* ${meetingTitle} (${meetingDate})\n🏖️ *Keterangan:* Sesi ini resmi diliburkan (${reason}).\n\n✨ Seluruh adik kelas Angkatan 21 tercatat LIBUR (0 Alpa). Selamat beristirahat! 🙏`;
-
-      navigator.clipboard.writeText(text).then(() => {
+      const ok = await copyTextToClipboard(buildHolidayWA(targetMeeting));
+      if (ok) {
         sound.playSuccess();
         setCopiedWA(true);
         setTimeout(() => setCopiedWA(false), 3000);
-      });
+      }
       return;
     }
 
@@ -324,27 +322,32 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
       return;
     }
 
-    const meetingTitle = targetMeeting ? targetMeeting.title : 'Sesi Pertemuan English Club';
-    const meetingDate = targetMeeting?.meeting_date 
-      ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-      : 'Hari Ini';
-
-    let text = `📢 *DAFTAR SISWA BELUM HADIR / ALPA — ENGLISH CLUB SMEGA*\n`;
-    text += `📅 *Sesi:* ${meetingTitle} (${meetingDate})\n`;
-    text += `👥 *Total Alpa:* ${absentStudents.length} Siswa\n\n`;
-    text += `Berikut adik kelas Angkatan 21 yang tercatat *Tanpa Keterangan*:\n`;
-
-    absentStudents.forEach((st, idx) => {
-      text += `${idx + 1}. ${st.name} — *${st.class_name}*\n`;
-    });
-
-    text += `\n⚠️ *Perhatian:* Bagi adik kelas yang berhalangan hadir karena sakit/izin keperluan, wajib segera menyerahkan *Surat Izin Fisik resmi* langsung ke Kakak Kelas agar status tercatat Izin resmi di rapor. Terima kasih! 🙏✨`;
-
-    navigator.clipboard.writeText(text).then(() => {
+    const ok = await copyTextToClipboard(buildAbsentListWA(targetMeeting, absentStudents));
+    if (ok) {
       sound.playSuccess();
       setCopiedWA(true);
       setTimeout(() => setCopiedWA(false), 3000);
-    });
+    }
+  };
+
+  const handleCopyFullSummaryWA = async () => {
+    sound.playPop();
+    const text = targetMeeting?.is_holiday
+      ? buildHolidayWA(targetMeeting)
+      : buildSessionSummaryWA({
+          meeting: targetMeeting,
+          totalStudents: a21Students.length,
+          presentCount: presentStudents.length,
+          halfPermitCount,
+          permitCount: permitStudents.length,
+          absentMembers: absentStudents,
+        });
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      sound.playSuccess();
+      setWaNotice('✓ Laporan lengkap sesi berhasil disalin! Siap paste ke WhatsApp.');
+      setTimeout(() => setWaNotice(null), 3000);
+    }
   };
 
   return (
@@ -688,15 +691,26 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
             </div>
           </div>
 
-          <TactileButton
-            variant="emerald"
-            size="sm"
-            onClick={handleCopyAbsentWA}
-            className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-2 px-4"
-          >
-            {copiedWA ? <Check className="w-4 h-4 text-amber-300" /> : <Copy className="w-4 h-4" />}
-            <span>{copiedWA ? '✓ Berhasil Disalin!' : '📋 Salin Daftar Alpa (WA)'}</span>
-          </TactileButton>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+            <TactileButton
+              variant="emerald"
+              size="sm"
+              onClick={handleCopyAbsentWA}
+              className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-2 px-4"
+            >
+              {copiedWA ? <Check className="w-4 h-4 text-amber-300" /> : <Copy className="w-4 h-4" />}
+              <span>{copiedWA ? '✓ Berhasil Disalin!' : 'Salin Alpa (WA)'}</span>
+            </TactileButton>
+            <TactileButton
+              variant="white"
+              size="sm"
+              onClick={handleCopyFullSummaryWA}
+              className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-2 px-4"
+            >
+              <MessageSquare className="w-4 h-4 text-emerald-700" />
+              <span>Laporan Lengkap (WA)</span>
+            </TactileButton>
+          </div>
         </div>
       )}
 

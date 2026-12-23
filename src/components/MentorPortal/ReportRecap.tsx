@@ -29,6 +29,12 @@ import {
 } from '../../lib/attendance';
 import { sanitizeCSV } from '../../lib/csv';
 import { getWibDateString, getWibMonthString } from '../../lib/schedule';
+import {
+  buildHolidayWA,
+  buildAbsentListWA,
+  buildSessionSummaryWA,
+  copyTextToClipboard,
+} from '../../lib/whatsapp';
 
 interface ReportRecapProps {
   members: Member[];
@@ -169,30 +175,21 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
     ? Math.round((singleEffectiveCount / singleReportRows.length) * 100) 
     : 0;
 
-  // 1-Click Copy Absent List to WhatsApp (Per Sesi Terpilih)
-  const handleCopySingleAbsentWA = () => {
+  // 1-Click Copy Absent / Holiday / Full Summary to WhatsApp (Per Sesi Terpilih)
+  const handleCopySingleAbsentWA = async () => {
     sound.playPop();
 
     if (isCurrentMeetingHoliday) {
-      sound.playSuccess();
-      const reason = currentMeeting?.holiday_reason || 'Libur Kegiatan / Ujian Sekolah';
-      const meetingTitle = currentMeeting?.title || 'Sesi Pertemuan English Club';
-      const meetingDate = currentMeeting?.meeting_date 
-        ? new Date(currentMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-        : 'Hari Ini';
-
-      const text = `📢 *PEMBERITAHUAN LIBUR — ENGLISH CLUB SMEGA*\n📅 *Sesi:* ${meetingTitle} (${meetingDate})\n🏖️ *Keterangan:* Sesi ini resmi diliburkan (${reason}).\n\n✨ Seluruh adik kelas Angkatan 21 tercatat LIBUR (0 Alpa). Selamat beristirahat! 🙏`;
-
-      navigator.clipboard.writeText(text).then(() => {
+      const ok = await copyTextToClipboard(buildHolidayWA(currentMeeting));
+      if (ok) {
         sound.playSuccess();
         setCopiedWA(true);
         setTimeout(() => setCopiedWA(false), 3000);
-      });
+      }
       return;
     }
 
     const absentRows = singleReportRows.filter((r) => r.isAbsent);
-
     if (absentRows.length === 0) {
       sound.playSuccess();
       setRecapNotice('Alhamdulillah, semua adik kelas pada sesi ini tercatat Hadir atau Izin resmi! 🎉');
@@ -200,27 +197,37 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
       return;
     }
 
-    const meetingTitle = currentMeeting ? currentMeeting.title : 'Sesi Pertemuan English Club';
-    const meetingDate = currentMeeting?.meeting_date 
-      ? new Date(currentMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-      : 'Hari Ini';
-
-    let text = `📢 *DAFTAR SISWA BELUM HADIR / ALPA — ENGLISH CLUB SMEGA*\n`;
-    text += `📅 *Sesi:* ${meetingTitle} (${meetingDate})\n`;
-    text += `👥 *Total Alpa:* ${absentRows.length} Siswa\n\n`;
-    text += `Berikut adik kelas Angkatan 21 yang tercatat *Tanpa Keterangan*:\n`;
-
-    absentRows.forEach((r, idx) => {
-      text += `${idx + 1}. ${r.member.name} — *${r.member.class_name}*\n`;
-    });
-
-    text += `\n⚠️ *Perhatian:* Bagi adik kelas yang berhalangan hadir karena sakit/izin keperluan, wajib segera menyerahkan *Surat Izin Fisik resmi* langsung ke Kakak Kelas agar status tercatat Izin resmi di rapor. Terima kasih! 🙏✨`;
-
-    navigator.clipboard.writeText(text).then(() => {
+    const ok = await copyTextToClipboard(
+      buildAbsentListWA(
+        currentMeeting,
+        absentRows.map((r) => r.member)
+      )
+    );
+    if (ok) {
       sound.playSuccess();
       setCopiedWA(true);
       setTimeout(() => setCopiedWA(false), 3000);
-    });
+    }
+  };
+
+  const handleCopySingleSummaryWA = async () => {
+    sound.playPop();
+    const text = isCurrentMeetingHoliday
+      ? buildHolidayWA(currentMeeting)
+      : buildSessionSummaryWA({
+          meeting: currentMeeting,
+          totalStudents: singleReportRows.length,
+          presentCount: singlePresentCount,
+          halfPermitCount: singleHalfCount,
+          permitCount: singlePermitCount,
+          absentMembers: singleReportRows.filter((r) => r.isAbsent).map((r) => r.member),
+        });
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      sound.playSuccess();
+      setRecapNotice('✓ Laporan lengkap sesi berhasil disalin! Siap paste ke WhatsApp.');
+      setTimeout(() => setRecapNotice(null), 3000);
+    }
   };
 
   // Handler: Atur status presensi (Hadir / Setengah / Izin Surat Fisik / Alpa) - 0ms Optimistic UI + Preserve Feedback
@@ -794,15 +801,26 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
                   </div>
                 </div>
 
-                <TactileButton
-                  variant="emerald"
-                  size="sm"
-                  onClick={handleCopySingleAbsentWA}
-                  className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-1.5 px-3.5"
-                >
-                  {copiedWA ? <Check className="w-3.5 h-3.5 text-amber-300" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedWA ? '✓ Berhasil Disalin!' : '📋 Salin Daftar Alpa (WA)'}</span>
-                </TactileButton>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+                  <TactileButton
+                    variant="emerald"
+                    size="sm"
+                    onClick={handleCopySingleAbsentWA}
+                    className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-1.5 px-3.5"
+                  >
+                    {copiedWA ? <Check className="w-3.5 h-3.5 text-amber-300" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedWA ? '✓ Berhasil Disalin!' : 'Salin Alpa (WA)'}</span>
+                  </TactileButton>
+                  <TactileButton
+                    variant="white"
+                    size="sm"
+                    onClick={handleCopySingleSummaryWA}
+                    className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-1.5 px-3.5"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>Laporan Lengkap (WA)</span>
+                  </TactileButton>
+                </div>
               </div>
             )}
 
