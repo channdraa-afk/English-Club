@@ -100,8 +100,7 @@ export const StructureView: React.FC<StructureViewProps> = ({
     },
     {
       title: 'Sie PDD',
-      filter: (m: Member) => m.position.includes('PDD') && !m.position.includes('Pengajar'),
-      note: 'Sie PDD turut diperkuat oleh Reisya Saumi Agatha (merangkap Sie Pengajar).',
+      filter: (m: Member) => m.position.includes('PDD'),
       badgeColor: 'bg-slate-100 text-slate-700 border-slate-200',
     },
     {
@@ -181,12 +180,6 @@ export const StructureView: React.FC<StructureViewProps> = ({
                   {list.length} Orang
                 </span>
               </div>
-
-              {sec.note && (
-                <p className="text-[11px] font-bold text-slate-500 italic">
-                  * {sec.note}
-                </p>
-              )}
 
               <div
                 className={
