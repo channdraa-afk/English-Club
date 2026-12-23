@@ -25,6 +25,7 @@ const registration = await loadTsModule('src/lib/registration.ts');
 const csv = await loadTsModule('src/lib/csv.ts');
 const leave = await loadTsModule('src/lib/leave.ts');
 const treasury = await loadTsModule('src/lib/treasury.ts');
+const whatsapp = await loadTsModule('src/lib/whatsapp.ts');
 
 describe('schedule.ts', () => {
   it('resolves target Wednesday before and after 18:00 WIB', () => {
@@ -236,5 +237,32 @@ describe('treasury.ts', () => {
       treasury.computeMemberArrears('u1', ['month:2027-01', 'month:2027-02', 'month:2027-03'], pMap, 2000),
       { paidCount: 1, exemptCount: 1, unpaidKeys: ['month:2027-03'], owedAmount: 2000 }
     );
+  });
+});
+
+describe('whatsapp.ts', () => {
+  it('formats full session summary and treasury report with Rupiah values', () => {
+    const summaryText = whatsapp.buildSessionSummaryWA({
+      meeting: { title: 'Weekly #10', meeting_date: '2027-01-06' },
+      totalStudents: 100,
+      presentCount: 90,
+      halfPermitCount: 5,
+      permitCount: 6,
+      absentMembers: [{ name: 'Budi', class_name: 'X TJKT 1' }],
+    });
+    assert.match(summaryText, /Hadir Penuh: 85/);
+    assert.match(summaryText, /Hadir Setengah \(H½\): 5/);
+    assert.match(summaryText, /Partisipasi Efektif: \*96%\*/);
+    assert.match(summaryText, /Budi \(X TJKT 1\)/);
+
+    const kasText = whatsapp.buildTreasurySummaryWA({
+      label: 'Angkatan 21',
+      totalIncome: 180000,
+      totalExpense: 30000,
+      balance: 150000,
+      unpaidByClass: [{ className: 'X TJKT 1', count: 2, owed: 4000 }],
+    });
+    assert.match(kasText, /Rp150\.000/);
+    assert.match(kasText, /X TJKT 1: 2 anak \(Rp4\.000\)/);
   });
 });
