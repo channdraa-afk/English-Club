@@ -939,6 +939,17 @@
     2. *Integrasi UI (`LiveMonitorA21.tsx`, `ReportRecap.tsx`, `TreasuryPanel.tsx`)*: Menambah tombol **`Laporan Lengkap (WA)`** di monitor/rapor dan **`Laporan WA`** + pengingat sopan personal **`WA`** di `TreasuryPanel`.
     3. *Dokumentasi & Test (`README.md`, `tests/core.test.mjs`)*: Menyinkronkan urutan skrip migrasi SQL 2027 di `README.md` dan menambah uji otomatis formatter WhatsApp.
 
+- [x] Upgrade 2027 — Post-Audit Hardening (8 Temuan Kritis & UX):
+  - **Problem**:
+    1. Kas berisiko menagih sesi/bulan 2026 secara retroaktif dan laporan WA mencampur pemasukan A20+A21 tanpa label terpisah.
+    2. `review_leave_request` tidak mengunci `status = 'pending'` serta menimpa `present`/`half_permit`; upload ulang pasca-tolak dan submit duplikat meninggalkan file yatim di Storage.
+    3. `update_role_password` menulis `system_secrets` sebelum validasi `compute_role_hmac`, `submit_mentor_attendance` tidak memvalidasi `generation = 20`, reset sandi oleh Super Admin membocorkan role token ke `localStorage`, dan input sandi baru belum memiliki toggle lihat/sembunyi.
+    4. `formatMeetingDate` di `whatsapp.ts` bergantung pada timezone lokal perangkat.
+  - **Solution / State**:
+    1. *Kas & WA (`src/lib/treasury.ts`, `TreasuryPanel.tsx`, `src/lib/whatsapp.ts`)*: Menetapkan `TREASURY_START_MONTH = '2027-01'`, memecah `incomeA21`/`incomeA20` + label `Kas Gabungan (A20 & A21)` / `Tunggakan A21|A20`, serta mengunci tanggal WA ke `Asia/Jakarta` WIB (`+07:00`).
+    2. *RPC & Storage Cleanup (`batch1`, `batch2`, `batch3`, `src/lib/leave.ts`, `LeaveRequestForm.tsx`, `LeaveRequestsPanel.tsx`, `database.ts`)*: Validasi `generation = 20 AND status = 'active'` di `submit_mentor_attendance`; fail-closed `v_sig IS NULL` sebelum mutasi di `update_role_password`; guard `status <> 'pending'` + `ON CONFLICT DO NOTHING` (`critique = 'IZIN_ONLINE'`) di `review_leave_request`; pra-cek `can_submit_leave_request` sebelum upload; antrean `replaced_photo_paths` dibersihkan bersama foto kedaluwarsa.
+    3. *UX Auth (`RoleSecretModal.tsx`, `MentorDashboard.tsx`)*: Tambah tombol `Eye`/`EyeOff` pada sandi baru dan cegah `onRoleUnlock` saat Super Admin mereset sandi peran.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.

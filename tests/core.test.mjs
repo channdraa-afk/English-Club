@@ -198,6 +198,48 @@ describe('leave.ts', () => {
     );
     assert.match(p, uuidRegex);
   });
+
+  it('removes both expired and replaced permit photos via Storage and RPC', async () => {
+    let removedPaths = [];
+    let rpcPayload = null;
+    const result = await leave.cleanupExpiredLeavePhotos(
+      {
+        storage: {
+          from: () => ({
+            remove: async (paths) => ((removedPaths = paths), { error: null }),
+          }),
+        },
+        rpc: async (_fn, payload) => ((rpcPayload = payload), { error: null }),
+      },
+      [
+        {
+          id: 'r1',
+          meeting_id: 'm1',
+          member_id: 'u1',
+          reason_type: 'sakit',
+          status: 'approved',
+          photo_path: 'm1/old-exp.jpg',
+          photo_expires_at: '2027-01-01T00:00:00Z',
+          created_at: '2026-12-20T00:00:00Z',
+        },
+        {
+          id: 'r2',
+          meeting_id: 'm1',
+          member_id: 'u2',
+          reason_type: 'izin',
+          status: 'pending',
+          photo_path: 'm1/active.jpg',
+          replaced_photo_paths: ['m1/rejected-1.jpg'],
+          photo_expires_at: null,
+          created_at: '2027-01-09T00:00:00Z',
+        },
+      ],
+      new Date('2027-01-10T00:00:00Z').getTime()
+    );
+    assert.deepEqual(removedPaths, ['m1/old-exp.jpg', 'm1/rejected-1.jpg']);
+    assert.deepEqual(rpcPayload, { p_request_ids: ['r1'], p_replaced_ids: ['r2'] });
+    assert.deepEqual(result, { expiredIds: ['r1'], replacedIds: ['r2'] });
+  });
 });
 
 describe('treasury.ts', () => {
@@ -215,19 +257,33 @@ describe('treasury.ts', () => {
 
     const sum = treasury.computeTreasurySummary(
       [
-        { amount: 2000, method: 'cash' },
-        { amount: 2000, method: 'qris' },
-        { amount: 2000, method: 'exempt' }, // dispensation must never count as cash income
+        { amount: 2000, method: 'cash', generation: 21 },
+        { amount: 2000, method: 'qris', generation: 20 },
+        { amount: 2000, method: 'exempt', generation: 21 }, // dispensation must never count as cash income
       ],
       [{ amount: 1500 }]
     );
     assert.deepEqual(sum, {
       totalIncome: 4000,
+      incomeA21: 2000,
+      incomeA20: 2000,
       totalExpense: 1500,
       balance: 2500,
       paidCount: 2,
       exemptCount: 1,
     });
+
+    assert.deepEqual(
+      treasury.buildMonthOptions(
+        [
+          { id: 'old', title: '2026', meeting_date: '2026-11-18', token: 'X', is_active: false },
+          { id: 'new', title: '2027', meeting_date: '2027-01-06', token: 'X', is_active: false },
+          { id: 'feb', title: '2027', meeting_date: '2027-02-03', token: 'X', is_active: false },
+        ],
+        '2026-12'
+      ),
+      ['2027-01', '2027-02']
+    );
 
     const pMap = new Map([
       ['u1|month:2027-01', { id: 'p1', member_id: 'u1', generation: 20, billing_key: 'month:2027-01', amount: 2000, method: 'cash', recorded_by: 'B', paid_at: '' }],
@@ -250,18 +306,25 @@ describe('whatsapp.ts', () => {
       permitCount: 6,
       absentMembers: [{ name: 'Budi', class_name: 'X TJKT 1' }],
     });
+    assert.match(summaryText, /Tanggal: Rabu, 6 Januari 2027/);
     assert.match(summaryText, /Hadir Penuh: 85/);
     assert.match(summaryText, /Hadir Setengah \(H½\): 5/);
     assert.match(summaryText, /Partisipasi Efektif: \*96%\*/);
     assert.match(summaryText, /Budi \(X TJKT 1\)/);
 
     const kasText = whatsapp.buildTreasurySummaryWA({
-      label: 'Angkatan 21',
+      label: 'Kas Gabungan (A20 & A21)',
+      incomeA21: 120000,
+      incomeA20: 60000,
       totalIncome: 180000,
       totalExpense: 30000,
       balance: 150000,
+      arrearsLabel: 'Tunggakan A21',
       unpaidByClass: [{ className: 'X TJKT 1', count: 2, owed: 4000 }],
     });
+    assert.match(kasText, /Pemasukan A21: Rp120\.000/);
+    assert.match(kasText, /Pemasukan A20: Rp60\.000/);
+    assert.match(kasText, /Ringkasan Tunggakan A21 per Kelas:/);
     assert.match(kasText, /Rp150\.000/);
     assert.match(kasText, /X TJKT 1: 2 anak \(Rp4\.000\)/);
   });
