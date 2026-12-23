@@ -915,6 +915,16 @@
     2. *Header Terpisah & Modal Bersama (`src/lib/supabase.ts`, `RoleSecretModal.tsx`)*: Mengirim `x-treasurer-token` dan `x-secretary-token` terpisah dari `x-session-token`, serta menyatukan login stealth (zero hint, lockout per peran) dan ganti sandi dalam satu `RoleSecretModal.tsx`.
     3. *Wiring (`StructureView.tsx`, `App.tsx`, `MentorDashboard.tsx`)*: Sensor 3-tap rahasia di kartu Bendahara dan Sekretaris, persistensi sesi di perangkat (`ec_treasurer_sig` / `ec_secretary_sig`), validasi server saat muat, pembersihan saat logout, serta pewarisan otomatis akses untuk Super Admin.
 
+- [x] Upgrade 2027 — Batch 3: Izin Online + Foto Surat (Wajib Download Sekretaris + Auto-Expire 7 Hari):
+  - **Problem**:
+    1. Siswa yang sakit atau berhalangan sebelumnya tidak dapat mengirim bukti surat izin secara online sebelum atau saat sesi berlangsung.
+    2. Foto surat mentah dari HP berisiko memenuhi kuota Storage Supabase dan bocor bila disimpan di bucket publik.
+  - **Solution / State**:
+    1. *Skema & Private Storage (`supabase/batch3_leave_requests.sql`)*: Tabel `leave_requests` (`UNIQUE(meeting_id, member_id)`), private bucket `permit-letters` (maks. 500 KB, MIME gambar), policy upload berbasis UUID, serta RPC `submit_leave_request`, `mark_leave_downloaded`, `review_leave_request` (ACC wajib sudah diunduh + `photo_expires_at = NOW() + 7 days`), dan `clear_expired_leave_photos`.
+    2. *Kompresi Client & Cleanup (`src/lib/leave.ts`, `LeaveRequestForm.tsx`, `MemberAttendance.tsx`)*: Kompresi native `<canvas>` (max 1200px, JPEG q=0.65 -> 0.35), toggle `Izin Online (Foto Surat)` yang tetap aktif di luar jendela token, dan pembersihan otomatis file lewat 7 hari saat panel dibuka.
+    3. *Panel ACC Terintegrasi (`LeaveRequestsPanel.tsx`, `LiveMonitorA21.tsx`, `MentorDashboard.tsx`)*: Sub-tab `ACC Izin Online` dengan badge pending di dalam `Pantau & Izin` (tanpa menambah tab utama), pratinjau signed URL 60 detik, dan kunci tombol `ACC` khusus Sekretaris / Super Admin setelah `Download Surat`.
+    4. *Unit Test (`tests/core.test.mjs`)*: Uji `canApproveLeave`, `isPhotoExpired`, dan format path `buildLeavePhotoPath`.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
