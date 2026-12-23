@@ -68,31 +68,46 @@ export async function compressPermitImage(file: File): Promise<Blob> {
 }
 
 /**
- * Deletes expired permit photos from private Storage (> 7 days post-review) and clears DB photo_path.
+ * Deletes expired permit photos (> 7 days post-review) and replaced rejected-upload photos from private Storage.
  */
 export async function cleanupExpiredLeavePhotos(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client: any,
   requests: LeaveRequest[],
   nowMs: number = Date.now()
-): Promise<string[]> {
+): Promise<{ expiredIds: string[]; replacedIds: string[] }> {
   const expired = requests.filter((r) => r.photo_path && isPhotoExpired(r.photo_expires_at, nowMs));
-  if (expired.length === 0) return [];
+  const withReplaced = requests.filter(
+    (r) => Array.isArray(r.replaced_photo_paths) && r.replaced_photo_paths.length > 0
+  );
 
-  const paths = expired.map((r) => r.photo_path as string);
-  const ids = expired.map((r) => r.id);
+  if (expired.length === 0 && withReplaced.length === 0) {
+    return { expiredIds: [], replacedIds: [] };
+  }
+
+  const paths = Array.from(
+    new Set([
+      ...expired.map((r) => r.photo_path as string),
+      ...withReplaced.flatMap((r) => r.replaced_photo_paths || []),
+    ])
+  );
+  const expiredIds = expired.map((r) => r.id);
+  const replacedIds = withReplaced.map((r) => r.id);
 
   const { error: rmErr } = await client.storage.from(PERMIT_BUCKET).remove(paths);
   if (rmErr) {
     console.warn('Could not delete expired permit photos:', rmErr);
-    return [];
+    return { expiredIds: [], replacedIds: [] };
   }
 
-  const { error: rpcErr } = await client.rpc('clear_expired_leave_photos', { p_request_ids: ids });
+  const { error: rpcErr } = await client.rpc('clear_expired_leave_photos', {
+    p_request_ids: expiredIds,
+    p_replaced_ids: replacedIds,
+  });
   if (rpcErr) {
     console.warn('Could not clear expired photo references:', rpcErr);
-    return [];
+    return { expiredIds: [], replacedIds: [] };
   }
 
-  return ids;
+  return { expiredIds, replacedIds };
 }

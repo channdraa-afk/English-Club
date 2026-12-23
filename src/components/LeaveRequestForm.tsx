@@ -79,6 +79,15 @@ export const LeaveRequestForm: React.FC<LeaveRequestFormProps> = ({ members, act
 
     setIsSubmitting(true);
     try {
+      const { data: checkRes, error: checkErr } = await supabase.rpc('can_submit_leave_request', {
+        p_meeting_id: activeMeeting.id,
+        p_member_id: selectedMember.id,
+      });
+      if (checkErr) throw checkErr;
+      if (!checkRes?.allowed) {
+        throw new Error(checkRes?.message || 'Tidak dapat mengirim pengajuan izin saat ini.');
+      }
+
       const photoPath = buildLeavePhotoPath(activeMeeting.id, crypto.randomUUID(), 'jpg');
       const { error: upErr } = await supabase.storage
         .from(PERMIT_BUCKET)

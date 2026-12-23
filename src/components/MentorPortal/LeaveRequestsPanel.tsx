@@ -72,9 +72,13 @@ export const LeaveRequestsPanel: React.FC<LeaveRequestsPanelProps> = ({
       let rows = (data as LeaveRequest[]) || [];
 
       if (canReview) {
-        const cleanedIds = await cleanupExpiredLeavePhotos(supabase, rows);
-        if (cleanedIds.length > 0) {
-          rows = rows.map((r) => (cleanedIds.includes(r.id) ? { ...r, photo_path: null } : r));
+        const { expiredIds, replacedIds } = await cleanupExpiredLeavePhotos(supabase, rows);
+        if (expiredIds.length > 0 || replacedIds.length > 0) {
+          rows = rows.map((r) => ({
+            ...r,
+            photo_path: expiredIds.includes(r.id) ? null : r.photo_path,
+            replaced_photo_paths: replacedIds.includes(r.id) ? [] : r.replaced_photo_paths,
+          }));
         }
       }
 
