@@ -26,6 +26,7 @@ import {
 } from '../../lib/whatsapp';
 import {
   DUES_AMOUNT,
+  TREASURY_START_MONTH,
   formatRupiah,
   meetingBillingKey,
   monthBillingKey,
@@ -68,17 +69,22 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
   const [selectedClass, setSelectedClass] = useState('all');
   const [onlyUnpaid, setOnlyUnpaid] = useState(false);
 
-  // Active billing targets
+  // Active billing targets (start from TREASURY_START_MONTH so 2026 sessions aren't billed retroactively)
   const activeMeetings = useMemo(
     () =>
       meetings
-        .filter((m) => !m.is_holiday && m.meeting_date)
+        .filter(
+          (m) =>
+            !m.is_holiday &&
+            m.meeting_date &&
+            m.meeting_date.slice(0, 7) >= TREASURY_START_MONTH
+        )
         .sort((a, b) => a.meeting_date.localeCompare(b.meeting_date)),
     [meetings]
   );
 
   const monthOptions = useMemo(
-    () => buildMonthOptions(activeMeetings, currentMonthWib),
+    () => buildMonthOptions(activeMeetings, currentMonthWib, TREASURY_START_MONTH),
     [activeMeetings, currentMonthWib]
   );
 
@@ -86,7 +92,9 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
     const latest = activeMeetings[activeMeetings.length - 1];
     return latest?.id || '';
   });
-  const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthWib);
+  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
+    currentMonthWib >= TREASURY_START_MONTH ? currentMonthWib : TREASURY_START_MONTH
+  );
 
   useEffect(() => {
     if (!selectedMeetingId && activeMeetings.length > 0) {
@@ -382,10 +390,13 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
       .map(([className, val]) => ({ className, ...val }));
 
     const text = buildTreasurySummaryWA({
-      label: activeGen === 21 ? 'Angkatan 21 (Per Pertemuan)' : 'Angkatan 20 (Per Bulan)',
+      label: 'Kas Gabungan (A20 & A21)',
+      incomeA21: summary.incomeA21,
+      incomeA20: summary.incomeA20,
       totalIncome: summary.totalIncome,
       totalExpense: summary.totalExpense,
       balance: summary.balance,
+      arrearsLabel: activeGen === 21 ? 'Tunggakan A21' : 'Tunggakan A20',
       unpaidByClass,
     });
     const ok = await copyTextToClipboard(text);
@@ -628,11 +639,15 @@ export const TreasuryPanel: React.FC<TreasuryPanelProps> = ({
                   onChange={(e) => setSelectedMeetingId(e.target.value)}
                   className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-black bg-white"
                 >
-                  {activeMeetings.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.meeting_date} — {m.title}
-                    </option>
-                  ))}
+                  {activeMeetings.length === 0 ? (
+                    <option value="">Belum ada pertemuan mulai Jan 2027</option>
+                  ) : (
+                    activeMeetings.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.meeting_date} — {m.title}
+                      </option>
+                    ))
+                  )}
                 </select>
               ) : (
                 <select

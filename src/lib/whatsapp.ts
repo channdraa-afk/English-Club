@@ -3,7 +3,8 @@ import { formatRupiah } from './treasury';
 
 function formatMeetingDate(meeting?: Pick<Meeting, 'meeting_date'> | null): string {
   if (!meeting?.meeting_date) return 'Hari Ini';
-  return new Date(`${meeting.meeting_date}T00:00:00`).toLocaleDateString('id-ID', {
+  return new Date(`${meeting.meeting_date}T00:00:00+07:00`).toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -109,22 +110,34 @@ export function buildSessionSummaryWA(params: {
 export function buildTreasurySummaryWA(params: {
   label: string;
   totalIncome: number;
+  incomeA21?: number;
+  incomeA20?: number;
   totalExpense: number;
   balance: number;
+  arrearsLabel?: string;
   unpaidByClass: { className: string; count: number; owed: number }[];
 }): string {
-  const { label, totalIncome, totalExpense, balance, unpaidByClass } = params;
+  const { label, totalIncome, incomeA21, incomeA20, totalExpense, balance, arrearsLabel, unpaidByClass } = params;
   const lines = [
     '*LAPORAN KAS — ENGLISH CLUB SMEGA*',
     `Cakupan: ${label}`,
     '',
-    `- Total Pemasukan: ${formatRupiah(totalIncome)}`,
-    `- Total Pengeluaran: ${formatRupiah(totalExpense)}`,
-    `- *Saldo Kas Saat Ini: ${formatRupiah(balance)}*`,
   ];
 
+  if (incomeA21 !== undefined && incomeA20 !== undefined) {
+    lines.push(`- Pemasukan A21: ${formatRupiah(incomeA21)}`);
+    lines.push(`- Pemasukan A20: ${formatRupiah(incomeA20)}`);
+  }
+
+  lines.push(
+    `- Total Pemasukan: ${formatRupiah(totalIncome)}`,
+    `- Total Pengeluaran: ${formatRupiah(totalExpense)}`,
+    `- *Saldo Kas Saat Ini: ${formatRupiah(balance)}*`
+  );
+
   if (unpaidByClass.length > 0) {
-    lines.push('', '*Ringkasan Tunggakan per Kelas:*');
+    const header = arrearsLabel ? `*Ringkasan ${arrearsLabel} per Kelas:*` : '*Ringkasan Tunggakan per Kelas:*';
+    lines.push('', header);
     for (const c of unpaidByClass) {
       lines.push(`- ${c.className}: ${c.count} anak (${formatRupiah(c.owed)})`);
     }

@@ -1,6 +1,7 @@
 import { Meeting, TreasuryExpense, TreasuryPayment } from '../types/database';
 
 export const DUES_AMOUNT = 2000;
+export const TREASURY_START_MONTH = '2027-01';
 
 export const meetingBillingKey = (meetingId: string): string => `meeting:${meetingId}`;
 export const monthBillingKey = (monthStr: string): string => `month:${monthStr}`;
@@ -41,10 +42,12 @@ export function allocateRapelSlots(
  * Computes real-time income, expenses, and cash balance (exempt/dispensation contributes Rp0).
  */
 export function computeTreasurySummary(
-  payments: Pick<TreasuryPayment, 'amount' | 'method'>[],
+  payments: (Pick<TreasuryPayment, 'amount' | 'method'> & { generation?: 20 | 21 })[],
   expenses: Pick<TreasuryExpense, 'amount'>[]
 ) {
   let totalIncome = 0;
+  let incomeA21 = 0;
+  let incomeA20 = 0;
   let paidCount = 0;
   let exemptCount = 0;
 
@@ -52,8 +55,11 @@ export function computeTreasurySummary(
     if (p.method === 'exempt') {
       exemptCount += 1;
     } else {
+      const amt = Math.max(0, Math.round(p.amount || 0));
       paidCount += 1;
-      totalIncome += Math.max(0, Math.round(p.amount || 0));
+      totalIncome += amt;
+      if (p.generation === 21) incomeA21 += amt;
+      else if (p.generation === 20) incomeA20 += amt;
     }
   }
 
@@ -64,6 +70,8 @@ export function computeTreasurySummary(
 
   return {
     totalIncome,
+    incomeA21,
+    incomeA20,
     totalExpense,
     balance: totalIncome - totalExpense,
     paidCount,
@@ -104,15 +112,25 @@ export function computeMemberArrears(
 }
 
 /**
- * Builds distinct YYYY-MM month options from official meetings plus the current WIB month.
+ * Builds distinct YYYY-MM month options from official meetings on or after startMonth (default 2027-01).
  */
-export function buildMonthOptions(meetings: Meeting[], currentMonthWib: string): string[] {
+export function buildMonthOptions(
+  meetings: Meeting[],
+  currentMonthWib: string,
+  startMonth: string = TREASURY_START_MONTH
+): string[] {
   const set = new Set<string>();
-  set.add(currentMonthWib);
+  if (currentMonthWib >= startMonth) {
+    set.add(currentMonthWib);
+  }
   for (const m of meetings) {
     if (m.meeting_date && /^\d{4}-\d{2}/.test(m.meeting_date)) {
-      set.add(m.meeting_date.slice(0, 7));
+      const month = m.meeting_date.slice(0, 7);
+      if (month >= startMonth) set.add(month);
     }
+  }
+  if (set.size === 0) {
+    set.add(startMonth);
   }
   return Array.from(set).sort();
 }
