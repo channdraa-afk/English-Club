@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#FAF9F6] text-stone-800 antialiased font-nunito;
+    @apply bg-[#F6F9FF] text-slate-700 antialiased font-nunito;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
@@ -14,12 +14,12 @@
   }
 }
 
-/* Warm minimal flat card surface */
+/* Soft minimal bright card surface */
 .surface-card {
-  @apply bg-white border border-stone-200 rounded-2xl;
+  @apply bg-white border border-slate-200/80 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.03)];
 }
 
-/* Duolingo-inspired 3D pushable CTA buttons (compositor-only motion) */
+/* Soft 3D pushable CTA buttons (compositor-only motion) */
 .btn-tactile {
   transition: transform 100ms ease, box-shadow 100ms ease;
 }
@@ -31,7 +31,7 @@
 
 /* Subtle card surface elevation */
 .card-tactile {
-  box-shadow: 0 2px 0 0 #e7e5e4;
+  box-shadow: 0 2px 0 0 #e2e8f0;
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
