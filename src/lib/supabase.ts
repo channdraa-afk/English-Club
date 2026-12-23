@@ -9,11 +9,19 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     fetch: (url, options = {}) => {
       const superToken = safeStorage.get('ec_superadmin_sig', 'session') || safeStorage.get('ec_superadmin_sig');
       const mentorToken = safeStorage.get('ec_mentor_session_v2');
+      const treasurerToken = safeStorage.get('ec_treasurer_sig');
+      const secretaryToken = safeStorage.get('ec_secretary_sig');
       const activeToken = superToken || mentorToken;
 
       const headers = new Headers(options.headers);
       if (activeToken) {
         headers.set('x-session-token', activeToken);
+      }
+      if (treasurerToken) {
+        headers.set('x-treasurer-token', treasurerToken);
+      }
+      if (secretaryToken) {
+        headers.set('x-secretary-token', secretaryToken);
       }
 
       return fetch(url, {
