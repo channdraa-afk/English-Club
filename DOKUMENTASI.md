@@ -906,6 +906,15 @@
     3. *Update-in-Place A20 & Hapus Fallback Mati (`MentorDisciplineRadar.tsx`, `MemberAttendance.tsx`)*: Memakai `saveAttendanceStatus()` agar catatan evaluasi/timestamp pengurus aman, menampilkan badge `H½`, dan menghapus fallback lokal token mati di `MemberAttendance.tsx`.
     4. *Izin Setengah A20 & Perampingan Tab (`supabase/batch1_a20_half_permit_and_cleanup.sql`, `MentorAttendance.tsx`, `MentorDashboard.tsx`)*: RPC `submit_mentor_attendance` menerima `half_token` sejak `15:40 WIB` s.d. `18:05 WIB` (`half_permit`), `mentor_token` sejak `16:10 WIB` s.d. `18:05 WIB` (`present`), serta merampingkan seluruh label tab dashboard.
 
+- [x] Upgrade 2027 — Batch 2: Auth Rahasia Bersama Bendahara & Sekretaris (`session_version` + Header Terpisah):
+  - **Problem**:
+    1. Fitur Kas Bendahara dan ACC/Download Surat Izin Sekretaris membutuhkan pemisahan hak akses rahasia di atas login Mentor standar tanpa menduplikasi komponen modal autentikasi atau menimpa `x-session-token`.
+    2. Sesi persisten di perangkat anggota harus tetap bisa dicabut otomatis ketika pengurus berganti atau password diputar.
+  - **Solution / State**:
+    1. *RPC Berbasis `session_version` (`supabase/batch2_role_auth_treasurer_secretary.sql`)*: Menambahkan `verify_role_password`, `validate_role_session`, `update_role_password` (meningkatkan `session_version + 1` untuk memutus sesi perangkat lama), `is_treasurer_or_superadmin()`, dan `is_secretary_or_superadmin()` tanpa string fallback HMAC serta hanya memakai placeholder di SQL repo (zero credential leak).
+    2. *Header Terpisah & Modal Bersama (`src/lib/supabase.ts`, `RoleSecretModal.tsx`)*: Mengirim `x-treasurer-token` dan `x-secretary-token` terpisah dari `x-session-token`, serta menyatukan login stealth (zero hint, lockout per peran) dan ganti sandi dalam satu `RoleSecretModal.tsx`.
+    3. *Wiring (`StructureView.tsx`, `App.tsx`, `MentorDashboard.tsx`)*: Sensor 3-tap rahasia di kartu Bendahara dan Sekretaris, persistensi sesi di perangkat (`ec_treasurer_sig` / `ec_secretary_sig`), validasi server saat muat, pembersihan saat logout, serta pewarisan otomatis akses untuk Super Admin.
+
 ### 3.2. Roadmap Selanjutnya
 - [x] Peluncuran perdana sistem presensi pada hari Rabu eskul (15:40 - 17:30 WIB).
 - [x] Pelaksanaan kuis live interaktif EC Arena bersama adik-adik kelas A21 di ruang kelas.
