@@ -435,39 +435,39 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in font-nunito pb-12">
-      {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-md border-2 border-blue-900">
+      {/* Top Header Card (Bright Duolingo 2.0 + EC Logo Palette) */}
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border-2 border-blue-200 shadow-[0_3px_0_0_#bfdbfe]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/40 text-[11px] font-black tracking-wider uppercase">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">
                 Sekretariat & Dokumen Resmi
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-lg bg-green-50 text-green-700 border border-green-200 text-[11px] font-bold">
                 {activeA21Members.length} Anggota A21
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
-              <FileText className="w-6 h-6 text-yellow-400 shrink-0" />
+            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#262626] flex items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600 shrink-0" />
               Generator Administrasi & Surat Resmi (.docx)
             </h2>
-            <p className="text-xs sm:text-sm text-blue-100/90 font-medium mt-1 max-w-2xl leading-relaxed">
-              Buat Surat Peminjaman Ruang & Alat serta Laporan Bulanan resmi format Word (Kop, tabel, dan tanda tangan 100% presisi sesuai standar sekolah).
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 max-w-2xl leading-relaxed">
+              Buat Surat Peminjaman Ruang & Alat serta Laporan Bulanan resmi format Word sesuai standar sekolah.
             </p>
           </div>
 
           {/* Quick Doc Selector Tabs */}
-          <div className="flex items-center bg-blue-950/60 p-1.5 rounded-2xl border border-blue-400/30 shrink-0">
+          <div className="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-200 shrink-0 gap-1">
             <button
               onClick={() => {
                 sound.playPop();
                 setDocType('surat');
                 setStatusMessage(null);
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 min-h-[38px] rounded-xl text-xs font-bold transition-[transform,background-color,color] duration-100 flex items-center gap-1.5 cursor-pointer ${
                 docType === 'surat'
-                  ? 'bg-blue-500 text-white shadow-sm'
-                  : 'text-blue-200 hover:text-white hover:bg-blue-800/40'
+                  ? 'bg-blue-600 text-white shadow-[0_2px_0_0_#1e3a8a]'
+                  : 'text-slate-600 hover:bg-white'
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -479,10 +479,10 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                 setDocType('lb');
                 setStatusMessage(null);
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 min-h-[38px] rounded-xl text-xs font-bold transition-[transform,background-color,color] duration-100 flex items-center gap-1.5 cursor-pointer ${
                 docType === 'lb'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-blue-200 hover:text-white hover:bg-blue-800/40'
+                  ? 'bg-green-600 text-white shadow-[0_2px_0_0_#15803d]'
+                  : 'text-slate-600 hover:bg-white'
               }`}
             >
               <FileSpreadsheet className="w-4 h-4" />
@@ -497,14 +497,14 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
         <div
           className={`p-4 rounded-2xl border-2 flex items-start gap-3 animate-fade-in ${
             statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-              : 'bg-rose-50 border-rose-300 text-rose-900'
+              ? 'bg-green-50 border-green-300 text-green-900'
+              : 'bg-red-50 border-red-300 text-red-900'
           }`}
         >
           {statusMessage.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
           )}
           <div className="text-xs sm:text-sm font-bold flex-1 leading-relaxed">
             {statusMessage.text}
@@ -531,7 +531,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={nomorSurat}
                   onChange={(e) => setNomorSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="24/EC/SMKN1/X/26"
                 />
               </div>
@@ -542,7 +542,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={tanggalSurat}
                   onChange={(e) => setTanggalSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="23 September 2026"
                 />
               </div>
@@ -553,7 +553,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={lampiranSurat}
                   onChange={(e) => setLampiranSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="1 (satu) lembar"
                 />
               </div>
@@ -564,7 +564,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={perihalSurat}
                   onChange={(e) => setPerihalSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="Permohonan Izin Peminjaman Ruang dan Alat"
                 />
               </div>
@@ -575,7 +575,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={tujuanSurat}
                   onChange={(e) => setTujuanSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="Waka Bidang Sarana dan Prasarana"
                 />
               </div>
@@ -586,7 +586,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={hariTanggalSurat}
                   onChange={(e) => setHariTanggalSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="Rabu, 23 September 2026"
                 />
               </div>
@@ -597,7 +597,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={pukulSurat}
                   onChange={(e) => setPukulSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="15:30 - 17:00 WIB"
                 />
               </div>
@@ -608,7 +608,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={tempatSurat}
                   onChange={(e) => setTempatSurat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="Aula Baru Jendral Sudirman SMKN 1 Purbalingga"
                 />
               </div>
@@ -619,7 +619,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
           <div className="bg-white p-5 sm:p-6 rounded-3xl border-2 border-slate-200 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
-                <Users className="w-5 h-5 text-indigo-600" />
+                <Users className="w-5 h-5 text-blue-600" />
                 Penandatangan Surat (Ketua, Sekretaris & Pembina)
               </h3>
               <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200 self-start sm:self-auto">
@@ -629,9 +629,9 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     sound.playPop();
                     setPembinaMode('single');
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                     pembinaMode === 'single'
-                      ? 'bg-white text-indigo-700 shadow-sm border border-slate-200'
+                      ? 'bg-white text-blue-700 shadow-sm border border-slate-200'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -643,9 +643,9 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     sound.playPop();
                     setPembinaMode('dual');
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                     pembinaMode === 'dual'
-                      ? 'bg-white text-indigo-700 shadow-sm border border-slate-200'
+                      ? 'bg-white text-blue-700 shadow-sm border border-slate-200'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -666,7 +666,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     type="text"
                     value={namaKetua}
                     onChange={(e) => setNamaKetua(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   />
                 </div>
                 <div>
@@ -675,7 +675,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     type="text"
                     value={nisKetua}
                     onChange={(e) => setNisKetua(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   />
                 </div>
                 <div>
@@ -684,7 +684,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     type="text"
                     value={namaSekre}
                     onChange={(e) => setNamaSekre(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   />
                 </div>
                 <div>
@@ -693,7 +693,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     type="text"
                     value={nisSekre}
                     onChange={(e) => setNisSekre(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   />
                 </div>
               </div>
@@ -717,7 +717,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       setNipPembina1('19860317 202321 1 003');
                       setJabatanPembina1('Pembina ENGLISH CLUB');
                     }}
-                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-all cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
                     👨‍🏫 Pak Nanang
                   </button>
@@ -734,7 +734,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                         setNipPembina2('-');
                       }
                     }}
-                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition-all cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
                     👩‍🏫 Bu Rita
                   </button>
@@ -747,7 +747,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       setNamaPembina2('Rita Puspitasari, S.Pd');
                       setNipPembina2('-');
                     }}
-                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-all cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
                     🔄 Reset Default (Keduanya)
                   </button>
@@ -755,7 +755,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
               </div>
 
               {pembinaMode === 'single' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
                   <div>
                     <label className="block text-xs font-black text-slate-600 mb-1">
                       Nama Pembina yang Mengetahui
@@ -765,7 +765,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       value={namaPembina1}
                       onChange={(e) => setNamaPembina1(e.target.value)}
                       placeholder="Contoh: Nanang Cahyana, S.Pd.Ing"
-                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 outline-none transition-all"
+                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                     />
                   </div>
                   <div>
@@ -777,7 +777,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       value={nipPembina1}
                       onChange={(e) => setNipPembina1(e.target.value)}
                       placeholder="Contoh: 19860317 202321 1 003 (atau - jika belum ber-NIP)"
-                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 outline-none transition-all"
+                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                     />
                   </div>
                   <div>
@@ -789,17 +789,17 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       value={jabatanPembina1}
                       onChange={(e) => setJabatanPembina1(e.target.value)}
                       placeholder="Pembina ENGLISH CLUB"
-                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 outline-none transition-all"
+                      className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 rounded-xl focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                     />
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
                   {/* Pembina 1 */}
                   <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-indigo-900 flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-indigo-600" />
+                      <span className="text-xs font-black text-blue-900 flex items-center gap-1.5">
+                        <Users className="w-4 h-4 text-blue-600" />
                         Pembina I (Kiri)
                       </span>
                       <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">Kolom 1</span>
@@ -812,7 +812,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                           value={namaPembina1}
                           onChange={(e) => setNamaPembina1(e.target.value)}
                           placeholder="Nanang Cahyana, S.Pd.Ing"
-                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 outline-none transition-all"
+                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                         />
                       </div>
                       <div>
@@ -822,7 +822,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                           value={nipPembina1}
                           onChange={(e) => setNipPembina1(e.target.value)}
                           placeholder="19860317 202321 1 003"
-                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 outline-none transition-all"
+                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                         />
                       </div>
                     </div>
@@ -831,8 +831,8 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   {/* Pembina 2 */}
                   <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-purple-900 flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-purple-600" />
+                      <span className="text-xs font-black text-sky-900 flex items-center gap-1.5">
+                        <Users className="w-4 h-4 text-sky-600" />
                         Pembina II (Kanan)
                       </span>
                       <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">Kolom 2</span>
@@ -845,7 +845,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                           value={namaPembina2}
                           onChange={(e) => setNamaPembina2(e.target.value)}
                           placeholder="Rita Puspitasari, S.Pd"
-                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-purple-500 outline-none transition-all"
+                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                         />
                       </div>
                       <div>
@@ -855,7 +855,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                           value={nipPembina2}
                           onChange={(e) => setNipPembina2(e.target.value)}
                           placeholder="NIP / NUPTK / - (kosongkan bila tidak ada)"
-                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-purple-500 outline-none transition-all"
+                          className="w-full px-3 py-1.5 text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-sky-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                         />
                       </div>
                     </div>
@@ -876,7 +876,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-emerald-600" />
+                  <Building2 className="w-5 h-5 text-green-600" />
                   Daftar Ruangan yang Dipinjam
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -988,7 +988,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                             setRuangList(ruangList.filter((_, i) => i !== idx));
                           }}
                           disabled={ruangList.length <= 1}
-                          className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-30 cursor-pointer"
                           title="Hapus baris"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1006,7 +1006,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
-                  <Cpu className="w-5 h-5 text-amber-600" />
+                  <Cpu className="w-5 h-5 text-yellow-700" />
                   Daftar Alat yang Dipinjam
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -1103,7 +1103,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                             setAlatList(alatList.filter((_, i) => i !== idx));
                           }}
                           disabled={alatList.length <= 1}
-                          className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-30 cursor-pointer"
                           title="Hapus baris"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1143,7 +1143,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
           {/* Card 1: Periode Laporan & Pengesahan */}
           <div className="bg-white p-5 sm:p-6 rounded-3xl border-2 border-slate-200 shadow-sm space-y-4">
             <h3 className="text-base font-black text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Calendar className="w-5 h-5 text-emerald-600" />
+              <Calendar className="w-5 h-5 text-green-600" />
               Periode Laporan & Tanggal Pengesahan
             </h3>
 
@@ -1157,7 +1157,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     setBulanLB(b);
                     setTglPengesahan(`31 ${b} ${tahunLB}`);
                   }}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all cursor-pointer"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
                 >
                   {BULAN_OPTIONS.map((b) => (
                     <option key={b} value={b}>
@@ -1173,7 +1173,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={tahunLB}
                   onChange={(e) => setTahunLB(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="2026"
                 />
               </div>
@@ -1184,7 +1184,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={tglPengesahan}
                   onChange={(e) => setTglPengesahan(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="31 Agustus 2026"
                 />
               </div>
@@ -1195,7 +1195,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={waktuPelaksanaanKegiatan}
                   onChange={(e) => setWaktuPelaksanaanKegiatan(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="05, 19 Agustus 2026"
                 />
               </div>
@@ -1206,7 +1206,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   type="text"
                   value={catatanDokumentasi}
                   onChange={(e) => setCatatanDokumentasi(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-all"
+                  className="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none transition-[transform,box-shadow,background-color,border-color,color]"
                   placeholder="Kegiatan pertemuan perdana, agenda rutin"
                 />
               </div>
@@ -1363,7 +1363,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                             setJurnalList(jurnalList.filter((_, i) => i !== idx));
                           }}
                           disabled={jurnalList.length <= 1}
-                          className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg disabled:opacity-30 cursor-pointer"
+                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-30 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1380,7 +1380,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-indigo-600" />
+                  <Sparkles className="w-5 h-5 text-blue-600" />
                   Rekapitulasi Kehadiran & Evaluasi Materi
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -1394,7 +1394,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   <span className="text-[11px] font-black text-slate-400">Tarik Sesi:</span>
                   <select
                     onChange={(e) => handleAutoCalcMeeting(e.target.value, 1)}
-                    className="px-2.5 py-1 text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-lg outline-none cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-bold bg-blue-50 border border-blue-200 text-blue-900 rounded-lg outline-none cursor-pointer"
                   >
                     <option value="">-- Pilih Sesi M1 --</option>
                     {officialMeetings.map((m) => (
@@ -1405,7 +1405,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                   </select>
                   <select
                     onChange={(e) => handleAutoCalcMeeting(e.target.value, 2)}
-                    className="px-2.5 py-1 text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-lg outline-none cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-bold bg-blue-50 border border-blue-200 text-blue-900 rounded-lg outline-none cursor-pointer"
                   >
                     <option value="">-- Pilih Sesi M2 --</option>
                     {officialMeetings.map((m) => (
@@ -1492,12 +1492,12 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
               </div>
 
               {/* Minggu 2 */}
-              <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-3">
+              <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-black text-xs text-indigo-900 uppercase tracking-wider">
+                  <span className="font-black text-xs text-blue-900 uppercase tracking-wider">
                     Pertemuan Minggu ke-2
                   </span>
-                  <span className="text-[11px] font-bold text-indigo-600">
+                  <span className="text-[11px] font-bold text-blue-600">
                     Total Anggota: {activeA21Members.length || 99}
                   </span>
                 </div>
@@ -1569,7 +1569,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-emerald-600" />
+                  <Users className="w-5 h-5 text-green-600" />
                   Format Presensi {activeA21Members.length} Siswa Angkatan 21
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -1584,9 +1584,9 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     sound.playPop();
                     setAttendanceMode('full');
                   }}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                     attendanceMode === 'full'
-                      ? 'bg-white text-emerald-700 shadow-sm'
+                      ? 'bg-white text-green-700 shadow-sm'
                       : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
@@ -1597,7 +1597,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     sound.playPop();
                     setAttendanceMode('auto');
                   }}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                     attendanceMode === 'auto'
                       ? 'bg-white text-blue-700 shadow-sm'
                       : 'text-slate-500 hover:text-slate-800'
@@ -1608,22 +1608,22 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold">
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-4 h-4 text-green-600" />
                 <span>Terverifikasi: Tepat <strong>{activeA21Members.length} Siswa Angkatan 21</strong> siap diexport.</span>
               </div>
-              <span className="text-[11px] font-black text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+              <span className="text-[11px] font-black text-green-700 bg-green-100/80 px-2 py-0.5 rounded-md">
                 100% Cocok Dokumen Sekolah
               </span>
             </div>
           </div>
 
           {/* Card 5: Panduan Foto Dokumentasi */}
-          <div className="bg-amber-50 p-4 sm:p-5 rounded-3xl border-2 border-amber-200 flex items-start gap-3">
-            <Camera className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1 text-xs leading-relaxed text-amber-950 font-medium">
-              <p className="font-black text-amber-900">
+          <div className="bg-yellow-50 p-4 sm:p-5 rounded-3xl border-2 border-yellow-200 flex items-start gap-3">
+            <Camera className="w-5 h-5 text-yellow-800 shrink-0 mt-0.5" />
+            <div className="space-y-1 text-xs leading-relaxed text-yellow-950 font-medium">
+              <p className="font-black text-yellow-900">
                 Panduan Foto Dokumentasi:
               </p>
               <p>
