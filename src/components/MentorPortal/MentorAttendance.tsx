@@ -302,7 +302,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
         particleCount: 75,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#2563eb', '#dc2626', '#f59e0b', '#10b981'],
+        colors: ['#2563eb', '#dc2626', '#eab308', '#22c55e'],
       });
 
       onAttendanceChanged();
@@ -317,59 +317,57 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-2 border-indigo-700 shadow-[0_6px_0_0_#312e81] space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="p-2 rounded-2xl bg-indigo-500/30 text-indigo-300 border border-indigo-400/40">
+      {/* Top Banner (Bright Duolingo 2.0 + EC Logo Palette) */}
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-sky-200 shadow-[0_3px_0_0_#bae6fd] space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="p-2.5 rounded-2xl bg-sky-50 text-sky-600 border-2 border-sky-200 shrink-0">
             <HeartHandshake className="w-5 h-5" />
           </span>
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300">
+            <span className="text-[11px] font-bold text-sky-700 block">
               Presensi Mandiri Pengurus
             </span>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#262626]">
               Presensi & Curhat Sesi — Angkatan 20
             </h2>
           </div>
         </div>
 
-        <p className="text-xs font-bold text-indigo-100/90 leading-relaxed max-w-xl">
-          Sesi ini khusus untuk 59 pengurus Angkatan 20. Masukkan <strong>Token Khusus Pengurus</strong> yang dibagikan Ketua/BPH, 
-          dan bagikan evaluasi/unek-unek riil eskul hari ini secara jujur!
+        <p className="text-xs font-semibold text-slate-600 leading-relaxed max-w-xl">
+          Khusus pengurus Angkatan 20. Masukkan <strong className="text-[#262626]">Token Pengurus</strong> atau <strong className="text-[#262626]">Token Izin Setengah</strong>, lalu bagikan evaluasi eskul hari ini secara jujur.
         </p>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold text-indigo-200">
-          <span>Sesi: <strong>{activeMeeting ? activeMeeting.title : 'Pertemuan Aktif'}</strong></span>
+        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-bold text-slate-600">
+          <span>Sesi: <strong className="text-[#262626]">{activeMeeting ? activeMeeting.title : 'Pertemuan Aktif'}</strong></span>
           <span>•</span>
-          <span>Pengurus Hadir: <strong>{attendedMentorSet.size} / {a20Mentors.length}</strong></span>
-          <span>•</span>
-          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
-            scheduleStatus.badgeColor === 'emerald' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' :
-            scheduleStatus.badgeColor === 'amber' ? 'bg-amber-500/20 text-amber-300 border-amber-400/40' :
-            scheduleStatus.badgeColor === 'rose' ? 'bg-rose-500/20 text-rose-300 border-rose-400/40' :
-            'bg-slate-700/50 text-slate-300 border-slate-600'
+          <span>Hadir: <strong className="text-blue-700">{attendedMentorSet.size} / {a20Mentors.length}</strong></span>
+          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+            scheduleStatus.badgeColor === 'emerald' ? 'bg-green-50 text-green-700 border-green-200' :
+            scheduleStatus.badgeColor === 'amber' ? 'bg-yellow-50 text-yellow-800 border-yellow-300' :
+            scheduleStatus.badgeColor === 'rose' ? 'bg-red-50 text-red-700 border-red-200' :
+            'bg-slate-100 text-slate-600 border-slate-200'
           }`}>
             {scheduleStatus.statusText}
           </span>
         </div>
 
         {/* 18:00 WIB Extension Info Card */}
-        <div className="p-3 rounded-2xl bg-indigo-900/60 border border-indigo-400/30 text-xs text-indigo-100 flex items-center gap-2.5">
-          <Clock className="w-4 h-4 text-amber-300 shrink-0" />
+        <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-slate-700 font-semibold flex items-center gap-2.5">
+          <Clock className="w-4 h-4 text-sky-600 shrink-0" />
           <span>
-            <strong>Jadwal Pengurus:</strong> Izin setengah (<code>half_token</code>) dibuka <strong>15:40 WIB</strong> • Hadir penuh dibuka <strong>16:10 WIB</strong> • Tutup <strong>18:00 WIB</strong>.
+            <strong className="text-[#262626]">Jadwal Pengurus:</strong> Izin setengah (<code>half_token</code>) dibuka <strong>15:40 WIB</strong> • Hadir penuh <strong>16:10 WIB</strong> • Tutup <strong>18:00 WIB</strong>.
           </span>
         </div>
       </div>
 
       {/* Main Attendance Card */}
       {scheduleStatus.isHoliday ? (
-        <div className="bg-white rounded-3xl border-2 border-amber-300 shadow-[0_6px_0_0_#fcd34d] p-8 text-center space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-100 text-amber-600 border-2 border-amber-300 flex items-center justify-center text-3xl">
+        <div className="bg-white rounded-3xl border-2 border-yellow-300 shadow-[0_6px_0_0_#fde047] p-8 text-center space-y-4">
+          <div className="w-16 h-16 mx-auto rounded-3xl bg-yellow-100 text-yellow-700 border-2 border-yellow-300 flex items-center justify-center text-3xl">
             🏖️
           </div>
           <div>
-            <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-black uppercase tracking-wider mb-2">
               Pertemuan Pengurus Hari Ini Libur
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -389,15 +387,15 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
           </label>
 
           {selectedMentor ? (
-            <div className="flex items-center justify-between p-3.5 bg-indigo-50 border-2 border-indigo-300 rounded-2xl shadow-sm">
+            <div className="flex items-center justify-between p-3.5 bg-blue-50 border-2 border-blue-300 rounded-2xl shadow-sm">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <h3 className="font-black text-sm text-slate-900">{selectedMentor.name}</h3>
-                  <span className="px-2 py-0.2 rounded-md bg-indigo-200 text-indigo-950 text-[10px] font-black">
+                  <span className="px-2 py-0.2 rounded-md bg-blue-200 text-blue-950 text-[10px] font-black">
                     {selectedMentor.class_name}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-indigo-700">{selectedMentor.position}</p>
+                <p className="text-xs font-bold text-blue-700">{selectedMentor.position}</p>
               </div>
 
               <button
@@ -416,7 +414,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Ketik minimal 2 huruf namamu (misal: Chandra, Kevin, Prisa)..."
-                className="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none transition-colors"
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-xs font-bold text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition-colors"
               />
 
               {searchResults.length > 0 && (
@@ -426,7 +424,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => handleSelectMentor(m)}
-                      className="w-full px-4 py-2.5 text-left flex items-center justify-between hover:bg-indigo-50/70 border-b border-slate-100 last:border-b-0 transition-colors"
+                      className="w-full px-4 py-2.5 text-left flex items-center justify-between hover:bg-blue-50/70 border-b border-slate-100 last:border-b-0 transition-colors"
                     >
                       <div>
                         <span className="text-xs font-black text-slate-900">{m.name}</span>
@@ -445,11 +443,11 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
         {/* If already attended message */}
         {isSelectedAlreadyAttended && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <div className="p-4 rounded-2xl bg-green-50 border-2 border-green-300 text-green-950 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
             <div className="text-xs">
-              <strong className="block font-black text-emerald-900">Kamu Sudah Tercatat Hadir!</strong>
-              <span className="font-bold text-emerald-800">
+              <strong className="block font-black text-green-900">Kamu Sudah Tercatat Hadir!</strong>
+              <span className="font-bold text-green-800">
                 Terima kasih sudah bertugas di eskul hari ini. Presensimu sudah aman di kuota bulanan.
               </span>
             </div>
@@ -461,7 +459,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
           <div className={`p-4 rounded-2xl text-white flex items-center gap-3 animate-fade-in ${
             recordedType === 'half_permit'
               ? 'bg-sky-500 shadow-[0_4px_0_0_#0369a1]'
-              : 'bg-emerald-500 shadow-[0_4px_0_0_#047857]'
+              : 'bg-green-500 shadow-[0_4px_0_0_#15803d]'
           }`}>
             <CheckCircle2 className="w-6 h-6 text-white shrink-0" />
             <div>
@@ -488,8 +486,8 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                 2. Token Pengurus / Izin Setengah
               </label>
               {isSuperAdmin ? (
-                <div className="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-indigo-950 text-xs font-bold flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-indigo-600 shrink-0" />
+                <div className="p-3 rounded-2xl bg-blue-50 border-2 border-blue-300 text-blue-950 text-xs font-bold flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>
                     <strong>Akses Super Admin (Ketua) Aktif:</strong> Bebas batas jam 18:00 WIB &amp; otomatis melewati Token Pengurus.
                   </span>
@@ -503,7 +501,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
                       placeholder="Token rahasia pengurus..."
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-black tracking-widest text-slate-900 uppercase focus:bg-white focus:border-indigo-500 focus:outline-none transition-colors"
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-black tracking-widest text-slate-900 uppercase focus:bg-white focus:border-blue-500 focus:outline-none transition-colors"
                     />
                   </div>
                   <p className="text-[11px] text-slate-400 font-bold mt-1">
@@ -517,7 +515,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
             <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border-2 border-slate-200">
               <div>
                 <label className="block text-xs font-black text-slate-800 mb-1.5 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <Sparkles className="w-4 h-4 text-yellow-500" />
                   <span>3. Gimana Kondisi &amp; Kelancaran Eskul Hari Ini?</span>
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -527,9 +525,9 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                       sound.playPop();
                       setMood('super_fun');
                     }}
-                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-all ${
+                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-[transform,box-shadow,background-color,border-color,color] ${
                       mood === 'super_fun'
-                        ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-[0_2px_0_0_#f59e0b]'
+                        ? 'bg-yellow-100 border-yellow-400 text-yellow-950 shadow-[0_2px_0_0_#eab308]'
                         : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
@@ -543,7 +541,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                       sound.playPop();
                       setMood('okay');
                     }}
-                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-all ${
+                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-[transform,box-shadow,background-color,border-color,color] ${
                       mood === 'okay'
                         ? 'bg-blue-100 border-blue-400 text-blue-950 shadow-[0_2px_0_0_#3b82f6]'
                         : 'bg-white border-slate-200 text-slate-600'
@@ -559,9 +557,9 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                       sound.playPop();
                       setMood('boring');
                     }}
-                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-all ${
+                    className={`p-2.5 rounded-xl border-2 text-xs font-black flex flex-col items-center gap-1 transition-[transform,box-shadow,background-color,border-color,color] ${
                       mood === 'boring'
-                        ? 'bg-rose-100 border-rose-400 text-rose-950 shadow-[0_2px_0_0_#ef4444]'
+                        ? 'bg-red-100 border-red-400 text-red-950 shadow-[0_2px_0_0_#ef4444]'
                         : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
@@ -581,7 +579,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                   onChange={(e) => setIssues(e.target.value)}
                   rows={2}
                   placeholder="Jujur aja, apa yang bikin ribet tadi? (Adik kelas susah diatur, mic mati, rundown molor, anggota sie kurang orang)..."
-                  className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -595,7 +593,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                   value={suggestions}
                   onChange={(e) => setSuggestions(e.target.value)}
                   placeholder="Misal: minggu depan bawa speaker cadangan, games diubah..."
-                  className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -605,7 +603,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                   type="checkbox"
                   checked={isAnonymous}
                   onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
                 />
                 <span className="text-xs font-bold text-slate-600 select-none">
                   Kirim unek-unek secara anonim (Nama dirahasiakan dari kotak curhat)
@@ -615,8 +613,8 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
             {/* Error banner */}
             {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -645,9 +643,9 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
       {/* Super Admin Quick-Assist Panel for Angkatan 20 */}
       {isSuperAdmin && selectedAssistMeeting && (
-        <div className="bg-white rounded-3xl border-2 border-indigo-300 shadow-[0_6px_0_0_#a5b4fc] p-5 space-y-4">
+        <div className="bg-white rounded-3xl border-2 border-blue-300 shadow-[0_6px_0_0_#bfdbfe] p-5 space-y-4">
           {selectedAssistMeeting.is_holiday && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-2">
+            <div className="p-3.5 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-yellow-950 text-xs font-bold flex items-center gap-2">
               <span className="text-base">🏖️</span>
               <span>
                 <strong>Sesi {selectedAssistMeeting.title} Resmi Diliburkan ({selectedAssistMeeting.holiday_reason || 'PJJ / Libur Sekolah'}).</strong> Seluruh pengurus tidak dihitung alpa di radar kedisiplinan.
@@ -657,12 +655,12 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-2xl bg-indigo-100 text-indigo-700 border border-indigo-300 shrink-0">
+              <span className="p-2 rounded-2xl bg-blue-100 text-blue-700 border border-blue-300 shrink-0">
                 <Zap className="w-5 h-5" />
               </span>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-900 text-amber-300">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-700 text-yellow-300">
                     Khusus Ketua / Super Admin
                   </span>
                 </div>
@@ -673,7 +671,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
             </div>
 
             {assistToast && (
-              <span className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-black shrink-0 animate-fade-in">
+              <span className="px-3 py-1.5 rounded-xl bg-green-500 text-white text-xs font-black shrink-0 animate-fade-in">
                 {assistToast}
               </span>
             )}
@@ -683,7 +681,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
             {/* Session Selector */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                <Calendar className="w-3.5 h-3.5 text-blue-600" />
                 <span>Pilih Sesi Pertemuan:</span>
               </label>
               <select
@@ -692,7 +690,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                   sound.playPop();
                   setAssistMeetingId(e.target.value);
                 }}
-                className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-black text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-black text-slate-900 focus:border-blue-500 focus:outline-none"
               >
                 {availableAssistMeetings.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -705,7 +703,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
             {/* Quick Search Mentor */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1">
-                <Search className="w-3.5 h-3.5 text-indigo-600" />
+                <Search className="w-3.5 h-3.5 text-blue-600" />
                 <span>Cari Nama Pengurus A20:</span>
               </label>
               <input
@@ -713,7 +711,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                 value={assistSearch}
                 onChange={(e) => setAssistSearch(e.target.value)}
                 placeholder="Ketik nama pengurus (misal: Chandra, Kevin, Prisa)..."
-                className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
@@ -727,8 +725,8 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                   key={mentor.id}
                   className={`p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 transition-colors ${
                     isPresent
-                      ? 'bg-emerald-50/80 border-emerald-300'
-                      : 'bg-slate-50 border-slate-200 hover:border-indigo-300'
+                      ? 'bg-green-50/80 border-green-300'
+                      : 'bg-slate-50 border-slate-200 hover:border-blue-300'
                   }`}
                 >
                   <div className="min-w-0">
@@ -745,8 +743,8 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                     onClick={() => handleSuperAdminToggle(mentor, selectedAssistMeeting)}
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 border-2 transition-transform active:translate-y-[1px] cursor-pointer ${
                       isPresent
-                        ? 'bg-emerald-500 text-white border-emerald-700 shadow-[0_2px_0_0_#047857] hover:bg-rose-500 hover:border-rose-700'
-                        : 'bg-indigo-600 text-white border-indigo-800 shadow-[0_2px_0_0_#312e81] hover:bg-indigo-700'
+                        ? 'bg-green-500 text-white border-green-700 shadow-[0_2px_0_0_#15803d] hover:bg-red-500 hover:border-red-700'
+                        : 'bg-blue-600 text-white border-blue-800 shadow-[0_2px_0_0_#1e3a8a] hover:bg-blue-700'
                     }`}
                     title={isPresent ? 'Klik untuk batalkan hadir' : 'Klik untuk bantu hadirkan'}
                   >
@@ -763,10 +761,10 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] p-5 space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-indigo-600" />
+            <Users className="w-4 h-4 text-blue-600" />
             <span>Pengurus yang Sudah Hadir Hari Ini</span>
           </h3>
-          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">
+          <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
             {attendedMentorSet.size} Orang
           </span>
         </div>
@@ -782,17 +780,17 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
               .map((mentor) => (
                 <div
                   key={mentor.id}
-                  className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between"
+                  className="p-2.5 rounded-xl bg-green-50/70 border border-green-200 flex items-center justify-between"
                 >
                   <div className="truncate">
                     <span className="text-xs font-black text-slate-900 block truncate">
                       {mentor.name}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-800 truncate">
+                    <span className="text-[10px] font-bold text-green-800 truncate">
                       {mentor.position}
                     </span>
                   </div>
-                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 shrink-0 ml-1">
+                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-green-200 text-green-900 shrink-0 ml-1">
                     ✓ Hadir
                   </span>
                 </div>
@@ -804,7 +802,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       {/* ================= EASTER EGG POPUP (< 16:10 WIB) ================= */}
       {showEasterEggModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-md bg-white rounded-3xl border-2 border-indigo-400 shadow-[0_8px_0_0_#4338ca] p-6 space-y-4">
+          <div className="relative w-full max-w-md bg-white rounded-3xl border-2 border-blue-400 shadow-[0_8px_0_0_#1e3a8a] p-6 space-y-4">
             <button
               type="button"
               onClick={() => {
@@ -817,13 +815,13 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
             </button>
 
             <div className="text-center space-y-3 pt-2">
-              <div className="w-16 h-16 mx-auto rounded-3xl bg-indigo-100 text-indigo-700 border-2 border-indigo-300 flex items-center justify-center shadow-md">
+              <div className="w-16 h-16 mx-auto rounded-3xl bg-blue-100 text-blue-700 border-2 border-blue-300 flex items-center justify-center shadow-md">
                 <span className="text-3xl">🕵️‍♂️</span>
               </div>
               <h3 className="text-lg font-black text-slate-900 leading-tight">
                 Oops! Terlalu Cepat...
               </h3>
-              <div className="p-4 rounded-2xl bg-indigo-50/90 border-2 border-indigo-200 text-slate-800 text-xs sm:text-sm font-bold leading-relaxed text-left space-y-2">
+              <div className="p-4 rounded-2xl bg-blue-50/90 border-2 border-blue-200 text-slate-800 text-xs sm:text-sm font-bold leading-relaxed text-left space-y-2">
                 <p>
                   HIII, kamuu dapet tokenn darimanaa??, mungkinn ngejeboll? atauu emangg kebetulann nebakk, hmm mohonn bantuanya agar lebih menghargaiiii teman-temann yangg lainnya yaaa, karenaa mereka harus menunggu sampaii agenda selesaii lhoo agar bisaa dapat tokenn :)
                 </p>
@@ -839,7 +837,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                 sound.playPop();
                 setShowEasterEggModal(false);
               }}
-              className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black border-2 border-indigo-800 shadow-[0_4px_0_0_#312e81] active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
               Oke, Aku Paham 🙏
             </button>
