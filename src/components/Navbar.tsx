@@ -45,123 +45,115 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/90">
-      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-        {/* Bilingual Brand Wordmark */}
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-slate-200/80">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+        {/* Friendly Rounded Brand Logo & Title */}
         <div
           onClick={handleLogoTap}
-          className="flex items-center gap-2.5 cursor-pointer select-none group min-w-0"
+          className="flex items-center gap-2 cursor-pointer select-none group min-w-0"
           title="English Club SMEGA"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center p-0.5 overflow-hidden shrink-0 transition-transform duration-150 group-active:scale-95">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border-2 border-blue-200 shadow-[0_2px_0_0_#bfdbfe] flex items-center justify-center p-0.5 group-active:translate-y-0.5 transition-transform overflow-hidden shrink-0">
             <img src="/logo.png" alt="EC SMEGA Logo" className="w-full h-full object-contain" />
           </div>
-          <div className="min-w-0 leading-none">
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-display font-bold text-[#262626] text-sm sm:text-base tracking-wide whitespace-nowrap">
-                ENGLISH CLUB
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold text-[#262626] text-xs sm:text-base leading-tight whitespace-nowrap">
+                English Club
               </span>
-              <span className="hidden sm:inline font-display font-semibold text-blue-700 text-[10px] tracking-widest uppercase">
+              <span className="hidden sm:inline bg-blue-50 text-blue-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-lg border border-blue-200 shrink-0">
                 SMEGA
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 font-semibold truncate mt-0.5 hidden min-[420px]:block">
-              SMKN 1 Purbalingga
+            <p className="text-[10px] text-slate-500 font-semibold truncate hidden min-[440px]:block">
+              SMK Negeri 1 Purbalingga
             </p>
           </div>
         </div>
 
-        {/* Navigation with Editorial Tilted Slash Dividers */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Session Live Status (Desktop) */}
+        {/* Navigation & Actions (Friendly Duolingo 2.0 Pills, EC Logo Colors) */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* Status Sesi Badge (Desktop) */}
           <div
-            className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-slate-600 shrink-0"
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-600 shrink-0"
             title={activeMeetingTitle ? `Sesi: ${activeMeetingTitle}` : 'Status Sesi English Club'}
           >
             <span className={`w-2 h-2 rounded-full ${isMeetingActive ? 'bg-green-500' : 'bg-slate-300'}`} />
-            <span>{isMeetingActive ? 'Open' : 'Closed'}</span>
+            <span>{isMeetingActive ? 'Sesi Dibuka' : 'Sesi Ditutup'}</span>
           </div>
 
           {onGoHome && (
-            <>
-              <span className="hidden md:inline-block nav-slash" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPop();
-                  onGoHome();
-                }}
-                title="Kembali ke Beranda Website Resmi EC SMEGA"
-                className="link-sweep flex items-center gap-1.5 px-2 sm:px-1 min-h-[36px] text-xs font-semibold text-[#262626] hover:text-blue-700 transition-colors cursor-pointer"
-              >
-                <Home className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-                <span className="hidden min-[390px]:inline font-display tracking-wide">HOME</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                onGoHome();
+              }}
+              title="Kembali ke Beranda Website Resmi EC SMEGA"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[36px] rounded-xl bg-white hover:bg-blue-50/70 text-[#262626] border-2 border-slate-200 shadow-[0_2px_0_0_#e2e8f0] text-xs font-bold active:translate-y-0.5 active:shadow-none transition-[transform,background-color] duration-100 shrink-0 cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span className="hidden min-[390px]:inline">Beranda</span>
+            </button>
           )}
 
           {(hasActiveQuiz || currentView === 'arena') && onOpenArena && (
-            <>
-              <span className="hidden md:inline-block nav-slash" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPop();
-                  if (currentView === 'arena') onSwitchView('student');
-                  else onOpenArena();
-                }}
-                title={currentView === 'arena' ? 'Kembali ke Presensi' : 'Masuk Kuis EC Arena'}
-                data-active={currentView === 'arena'}
-                className="link-sweep flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg bg-yellow-50 border border-yellow-300 text-xs font-bold text-[#262626] hover:bg-yellow-100 transition-colors cursor-pointer"
-              >
-                <span className="font-display tracking-wide">
-                  {currentView === 'arena' ? 'ABSEN' : 'ARENA'}
-                </span>
-                {hasActiveQuiz && currentView !== 'arena' && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                )}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                if (currentView === 'arena') onSwitchView('student');
+                else onOpenArena();
+              }}
+              title={currentView === 'arena' ? 'Kembali ke Presensi' : 'Masuk Kuis EC Arena'}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[36px] rounded-xl text-xs font-bold border-2 active:translate-y-0.5 active:shadow-none transition-[transform,background-color] duration-100 shrink-0 cursor-pointer ${
+                currentView === 'arena'
+                  ? 'bg-yellow-100 text-[#262626] border-yellow-300 shadow-[0_2px_0_0_#eab308]'
+                  : 'bg-yellow-400 hover:bg-yellow-300 text-[#262626] border-yellow-500 shadow-[0_2px_0_0_#ca8a04]'
+              }`}
+            >
+              <span className="text-xs">🎮</span>
+              <span className="hidden min-[400px]:inline">
+                {currentView === 'arena' ? 'Presensi' : 'Arena'}
+              </span>
+              {hasActiveQuiz && currentView !== 'arena' && (
+                <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+              )}
+            </button>
           )}
 
           {isRegistrationOpen && currentView === 'student' && (
-            <>
-              <span className="hidden md:inline-block nav-slash" aria-hidden="true" />
-              <button
-                onClick={() => {
-                  sound.playPop();
-                  onOpenRegister();
-                }}
-                title="Pendaftaran Anggota Baru"
-                className="flex items-center gap-1 px-2.5 sm:px-3 min-h-[34px] rounded-lg bg-yellow-100/90 hover:bg-yellow-200/90 text-[#262626] border border-yellow-300 text-xs font-bold transition-colors cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden min-[460px]:inline font-display tracking-wide">JOIN</span>
-              </button>
-            </>
+            <button
+              onClick={() => {
+                sound.playPop();
+                onOpenRegister();
+              }}
+              title="Pendaftaran Anggota Baru"
+              className="flex items-center gap-1 px-2.5 sm:px-3 min-h-[36px] rounded-xl bg-yellow-50 hover:bg-yellow-100 text-[#262626] border-2 border-yellow-300 shadow-[0_2px_0_0_#eab308] text-xs font-bold active:translate-y-0.5 active:shadow-none transition-[transform,background-color] duration-100 shrink-0 cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden min-[460px]:inline">Daftar</span>
+            </button>
           )}
 
           {isMentorLoggedIn && (
-            <>
-              <span className="hidden md:inline-block nav-slash" aria-hidden="true" />
-              <button
-                onClick={() => {
-                  sound.playPop();
-                  onSwitchView(currentView === 'mentor' ? 'student' : 'mentor');
-                }}
-                title={currentView === 'mentor' ? 'Pindah ke Presensi Siswa' : 'Masuk Dashboard Mentor'}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                  currentView === 'mentor'
-                    ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
-                    : 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden min-[420px]:inline font-display tracking-wide">
-                  {currentView === 'mentor' ? 'ABSEN' : 'PORTAL'}
-                </span>
-              </button>
-            </>
+            <button
+              onClick={() => {
+                sound.playPop();
+                onSwitchView(currentView === 'mentor' ? 'student' : 'mentor');
+              }}
+              title={currentView === 'mentor' ? 'Pindah ke Presensi Siswa' : 'Masuk Dashboard Mentor'}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[36px] rounded-xl text-xs font-bold border-2 active:translate-y-0.5 active:shadow-none transition-[transform,background-color] duration-100 shrink-0 cursor-pointer ${
+                currentView === 'mentor'
+                  ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 shadow-[0_2px_0_0_#bfdbfe]'
+                  : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-700 shadow-[0_2px_0_0_#1e3a8a]'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden min-[420px]:inline">
+                {currentView === 'mentor' ? 'Ke Presensi' : 'Dashboard'}
+              </span>
+            </button>
           )}
         </div>
       </div>

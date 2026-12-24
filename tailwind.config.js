@@ -8,7 +8,6 @@ export default {
     extend: {
       fontFamily: {
         nunito: ['Nunito', 'sans-serif'],
-        display: ['Outfit', 'Nunito', 'sans-serif'],
       },
       colors: {
         ec: {
