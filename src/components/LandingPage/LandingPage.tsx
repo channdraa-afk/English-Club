@@ -189,7 +189,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.7 },
-        colors: ['#2563eb', '#10b981', '#f59e0b', '#dc2626'],
+        colors: ['#2563eb', '#22c55e', '#eab308', '#dc2626'],
       });
 
       setSubmitSuccess(true);
@@ -579,7 +579,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-200 selection:text-blue-900 font-sans">
       {/* ================= 1. TOP NAVBAR ================= */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm transition-all">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm transition-[transform,box-shadow,background-color,border-color,color]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Brand (Secret 5-Tap to Mentor Portal) */}
           <div 
@@ -659,23 +659,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     sound.playPop();
                     onGoToMentorPortal?.();
                   }}
-                  className="sm:hidden p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-xs active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                  className="sm:hidden p-2 rounded-xl bg-yellow-100 hover:bg-yellow-200 text-yellow-900 border border-yellow-300 shadow-xs active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer shrink-0"
                   title="Pusat Komando Super Admin"
                 >
-                  <Crown className="w-4 h-4 text-amber-600" />
+                  <Crown className="w-4 h-4 text-yellow-700" />
                 </button>
 
                 {/* Desktop Full Super Admin Badge */}
-                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 shadow-[0_2px_0_0_#fcd34d] animate-fade-in">
-                  <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span className="text-[11px] font-black text-amber-950">Chandra</span>
+                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-yellow-900 shadow-[0_2px_0_0_#fde047] animate-fade-in">
+                  <Crown className="w-3.5 h-3.5 text-yellow-700 shrink-0" />
+                  <span className="text-[11px] font-black text-yellow-950">Chandra</span>
                   <button
                     type="button"
                     onClick={() => {
                       sound.playPop();
                       onGoToMentorPortal?.();
                     }}
-                    className="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer shadow-xs active:translate-y-0.5 transition-all"
+                    className="px-2 py-0.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-[10px] font-black cursor-pointer shadow-xs active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color]"
                     title="Masuk ke Pusat Komando Admin"
                   >
                     Portal
@@ -686,7 +686,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       sound.playPop();
                       onSuperAdminLock?.();
                     }}
-                    className="p-1 rounded-lg text-amber-700 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                    className="p-1 rounded-lg text-yellow-800 hover:text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
                     title="Kunci / Keluar Super Admin"
                   >
                     <Lock className="w-3 h-3" />
@@ -702,7 +702,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 sound.playPop();
                 onOpenAttendance();
               }}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black border-2 border-emerald-800 shadow-[0_3px_0_0_#065f46] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-green-600 hover:bg-green-700 text-white text-xs font-black border-2 border-green-800 shadow-[0_3px_0_0_#166534] active:translate-y-0.5 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer shrink-0"
               title="Buka Form Presensi Eskul"
             >
               <Sparkles className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300 animate-pulse shrink-0" />
@@ -720,7 +720,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   onOpenArena();
                 }}
-                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-2xl text-xs font-black border-2 transition-all cursor-pointer shrink-0 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border-blue-800 shadow-[0_3px_0_0_#1e3a8a] animate-pulse active:translate-y-0.5"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-2xl text-xs font-black border-2 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer shrink-0 bg-blue-600 hover:bg-blue-500 text-white border-blue-800 shadow-[0_3px_0_0_#1e3a8a] animate-pulse active:translate-y-0.5"
                 title="Buka Kuis Live EC Arena"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-blue-200 shrink-0" />
@@ -728,7 +728,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <span className="min-[440px]:hidden">Arena</span>
                   <span className="hidden min-[440px]:inline">EC Arena</span>
                 </span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-ping" />
               </button>
             )}
           </div>
@@ -737,7 +737,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* ================= 2. LIVE ESKUL RADAR ALERT ================= */}
       {scheduleStatus.isActive ? (
-        <div className="bg-emerald-600 text-white border-b-2 border-emerald-800 py-2.5 px-4 shadow-sm animate-fade-in">
+        <div className="bg-green-600 text-white border-b-2 border-green-800 py-2.5 px-4 shadow-sm animate-fade-in">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-yellow-300 animate-ping shrink-0" />
@@ -751,29 +751,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 sound.playPop();
                 onOpenAttendance();
               }}
-              className="px-3 py-1 rounded-xl bg-white text-emerald-800 text-[11px] font-black shadow-sm hover:bg-emerald-50 active:translate-y-0.5 transition-all cursor-pointer"
+              className="px-3 py-1 rounded-xl bg-white text-green-800 text-[11px] font-black shadow-sm hover:bg-green-50 active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
               Langsung Absen Sekarang ➔
             </button>
           </div>
         </div>
       ) : (
-        <div className="bg-slate-900 text-slate-300 border-b border-slate-800 py-2 px-4 text-center text-xs font-bold">
+        <div className="bg-blue-50 text-[#262626] border-b border-blue-200 py-2 px-4 text-center text-xs font-bold">
           <span>📅 Agenda Rutin: </span>
-          <strong className="text-amber-400">Setiap Rabu, 15:40 – 17:30 WIB</strong>
-          <span className="text-slate-400"> di SMKN 1 Purbalingga.</span>
+          <strong className="text-blue-700">Setiap Rabu, 15:40 – 17:30 WIB</strong>
+          <span className="text-slate-600"> di SMKN 1 Purbalingga.</span>
         </div>
       )}
 
       {/* ================= 3. HERO SECTION ================= */}
       <section id="beranda" className="relative pt-6 pb-12 md:pt-16 md:pb-24 overflow-hidden">
         {/* Subtle Decorative Background Blobs */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-100/60 via-indigo-50/40 to-transparent -z-10 pointer-events-none rounded-b-[4rem]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-100/60 via-sky-50/40 to-transparent -z-10 pointer-events-none rounded-b-[4rem]" />
         
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6">
           {/* Badge Kebanggaan Sejak 2006 */}
           <div className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl bg-blue-50 border-2 border-blue-200 text-blue-700 text-[11px] sm:text-xs font-black shadow-[0_2px_0_0_#bfdbfe] animate-fade-in whitespace-nowrap">
-            <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+            <Flame className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500 shrink-0" />
             <span>EST. 2006 • SMKN 1 PURBALINGGA</span>
           </div>
 
@@ -781,11 +781,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-1.5 sm:space-y-2 max-w-3xl mx-auto">
             <h1 className="text-2xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-tight">
               Spirit of{' '}
-              <span className="inline-block text-blue-600 underline decoration-amber-400 decoration-wavy decoration-2 underline-offset-4 sm:underline-offset-8">
+              <span className="inline-block text-blue-600 underline decoration-yellow-400 decoration-wavy decoration-2 underline-offset-4 sm:underline-offset-8">
                 English Club!
               </span>
             </h1>
-            <p className="text-xl sm:text-4xl md:text-5xl font-black text-emerald-600 tracking-tight pt-0.5">
+            <p className="text-xl sm:text-4xl md:text-5xl font-black text-green-600 tracking-tight pt-0.5">
               Improve Your English Skill!
             </p>
           </div>
@@ -805,7 +805,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 sound.playPop();
                 onOpenAttendance();
               }}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black border-2 border-emerald-800 shadow-[0_4px_0_0_#065f46] active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-black border-2 border-green-800 shadow-[0_4px_0_0_#166534] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-yellow-300 fill-yellow-300 shrink-0" />
               <span>PRESENSI ESKUL</span>
@@ -819,7 +819,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   onOpenArena();
                 }}
-                className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-black border-2 transition-all cursor-pointer bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 animate-pulse"
+                className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-black border-2 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer bg-blue-600 hover:bg-blue-500 text-white border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 animate-pulse"
               >
                 <Gamepad2 className="w-4 h-4 shrink-0 text-blue-200" />
                 <span>KUIS EC ARENA (LIVE)</span>
@@ -830,7 +830,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection('daftar')}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-black border-2 border-slate-300 shadow-[0_4px_0_0_#cbd5e1] active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-black border-2 border-slate-300 shadow-[0_4px_0_0_#cbd5e1] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
               <Users className="w-4 h-4 shrink-0 text-slate-600" />
               <span>GABUNG EC</span>
@@ -846,13 +846,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
             <div className="p-2 sm:p-4 rounded-2xl bg-white border-2 border-slate-200 shadow-[0_3px_0_0_#e2e8f0] text-center">
-              <span className="text-xl sm:text-3xl font-black text-emerald-600">{membersCount.a20}</span>
+              <span className="text-xl sm:text-3xl font-black text-green-600">{membersCount.a20}</span>
               <p className="text-[9px] sm:text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mt-0.5">
                 Pengurus A20
               </p>
             </div>
             <div className="p-2 sm:p-4 rounded-2xl bg-white border-2 border-slate-200 shadow-[0_3px_0_0_#e2e8f0] text-center">
-              <span className="text-xl sm:text-3xl font-black text-amber-500">20+</span>
+              <span className="text-xl sm:text-3xl font-black text-yellow-600">20+</span>
               <p className="text-[9px] sm:text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mt-0.5">
                 Tahun Sejarah
               </p>
@@ -862,14 +862,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* ================= 3B. DYNAMIC TWIN SPOTLIGHT: UPCOMING GATHERING & WORD OF THE DAY ================= */}
           <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-4xl mx-auto">
             {/* Card 1: Upcoming Gathering Card */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-indigo-200 hover:border-indigo-300 shadow-[0_4px_0_0_#c7d2fe] space-y-4 flex flex-col justify-between transition-all">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-blue-200 hover:border-blue-300 shadow-[0_4px_0_0_#bfdbfe] space-y-4 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-black uppercase">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-black uppercase">
+                    <Calendar className="w-3.5 h-3.5 text-blue-600" />
                     <span>Jadwal Pertemuan Eskul</span>
                   </span>
-                  <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                  <span className="text-[10px] font-black text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-lg">
                     Rabu • 15:40 - 17:30 WIB
                   </span>
                 </div>
@@ -879,7 +879,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {activeMeeting?.title || 'Speaking & Communicative Practice'}
                   </h3>
                   <p className="text-xs font-bold text-slate-500 flex items-center gap-1.5 pt-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
                     <span>SMK Negeri 1 Purbalingga (Ruang Kelas &amp; Teori)</span>
                   </p>
                 </div>
@@ -889,15 +889,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Yang Perlu Disiapkan Adik Kelas:</p>
                   <ul className="text-xs font-bold text-slate-700 space-y-1">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
                       <span>Bawa smartphone untuk presensi online &amp; kuis live</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
                       <span>Buku catatan &amp; alat tulis pendukung</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
                       <span>Keberanian bicara tanpa rasa takut salah grammar!</span>
                     </li>
                   </ul>
@@ -910,7 +910,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   onOpenAttendance();
                 }}
-                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black border-2 border-indigo-800 shadow-[0_3px_0_0_#3730a3] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
                 <span>Buka Petunjuk &amp; Presensi Sesi</span>
@@ -918,37 +918,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Card 2: Word & Idiom of the Day */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-amber-50/90 via-orange-50/60 to-amber-100/50 border-2 border-amber-300 hover:border-amber-400 shadow-[0_4px_0_0_#fcd34d] space-y-4 flex flex-col justify-between transition-all">
+            <div className="p-5 sm:p-6 rounded-3xl bg-yellow-50 border-2 border-yellow-300 hover:border-yellow-400 shadow-[0_4px_0_0_#fde047] space-y-4 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/80 border border-amber-400 text-amber-950 text-[10px] font-black uppercase">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-200/80 border border-yellow-400 text-yellow-950 text-[10px] font-black uppercase">
+                    <Sparkles className="w-3.5 h-3.5 text-yellow-800" />
                     <span>Word &amp; Idiom of the Day</span>
                   </span>
 
                   <button
                     type="button"
                     onClick={handleShuffleIdiom}
-                    className="p-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 shadow-xs transition-all active:translate-y-0.5 cursor-pointer flex items-center gap-1 text-[10px] font-black"
+                    className="p-1.5 rounded-xl bg-white hover:bg-yellow-100 text-yellow-900 border border-yellow-300 shadow-xs transition-[transform,box-shadow,background-color,border-color,color] active:translate-y-0.5 cursor-pointer flex items-center gap-1 text-[10px] font-black"
                     title="Acak kata lain"
                   >
-                    <Shuffle className="w-3 h-3 text-amber-700" />
+                    <Shuffle className="w-3 h-3 text-yellow-800" />
                     <span>Acak</span>
                   </button>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xl sm:text-2xl font-black text-amber-950 italic tracking-tight">
+                    <h3 className="text-xl sm:text-2xl font-black text-yellow-950 italic tracking-tight">
                       "{currentIdiom.word}"
                     </h3>
                     <button
                       type="button"
                       onClick={handleSpeakIdiom}
-                      className={`p-1.5 rounded-xl border transition-all active:translate-y-0.5 cursor-pointer flex items-center gap-1 ${
+                      className={`p-1.5 rounded-xl border transition-[transform,box-shadow,background-color,border-color,color] active:translate-y-0.5 cursor-pointer flex items-center gap-1 ${
                         isPlayingAudio
-                          ? 'bg-emerald-500 text-white border-emerald-600 animate-pulse'
-                          : 'bg-white hover:bg-amber-100 text-amber-800 border-amber-300 shadow-xs'
+                          ? 'bg-green-500 text-white border-green-600 animate-pulse'
+                          : 'bg-white hover:bg-yellow-100 text-yellow-800 border-yellow-300 shadow-xs'
                       }`}
                       title="Dengarkan pengucapan native speaker"
                     >
@@ -957,23 +957,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </button>
                   </div>
 
-                  <p className="text-xs font-bold text-amber-900 leading-relaxed">
+                  <p className="text-xs font-bold text-yellow-900 leading-relaxed">
                     {currentIdiom.meaning}
                   </p>
                 </div>
 
                 {/* Example sentence */}
-                <div className="p-3 rounded-2xl bg-white/80 border border-amber-200/80 space-y-1">
-                  <span className="text-[10px] font-black text-amber-800 uppercase tracking-wider block">Contoh Kalimat:</span>
+                <div className="p-3 rounded-2xl bg-white/80 border border-yellow-200/80 space-y-1">
+                  <span className="text-[10px] font-black text-yellow-800 uppercase tracking-wider block">Contoh Kalimat:</span>
                   <p className="text-xs font-bold italic text-slate-800 leading-relaxed">
                     "{currentIdiom.example}"
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-bold text-amber-800/80 pt-1">
-                <span>Kategori: <strong className="capitalize text-amber-950">{currentIdiom.category}</strong></span>
-                <span className="text-[10px] font-extrabold text-amber-700">Otomatis Berganti Tiap Hari ☀️</span>
+              <div className="flex items-center justify-between text-[11px] font-bold text-yellow-800/80 pt-1">
+                <span>Kategori: <strong className="capitalize text-yellow-950">{currentIdiom.category}</strong></span>
+                <span className="text-[10px] font-extrabold text-yellow-800">Otomatis Berganti Tiap Hari ☀️</span>
               </div>
             </div>
           </div>
@@ -1006,8 +1006,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Pillar 2 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-emerald-200 shadow-[0_4px_0_0_#a7f3d0] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-green-200 shadow-[0_4px_0_0_#bbf7d0] space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-md">
                 <Trophy className="w-6 h-6" />
               </div>
               <h3 className="text-base font-black text-slate-900">Championship Spirit</h3>
@@ -1018,8 +1018,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Pillar 3 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-amber-200 shadow-[0_4px_0_0_#fde68a] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md">
+            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-yellow-200 shadow-[0_4px_0_0_#fde047] space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-yellow-400 text-white flex items-center justify-center shadow-md">
                 <Users className="w-6 h-6" />
               </div>
               <h3 className="text-base font-black text-slate-900">Solid Generation</h3>
@@ -1082,18 +1082,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Writing Division */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-emerald-300 shadow-[0_6px_0_0_#059669] space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-green-300 shadow-[0_6px_0_0_#16a34a] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-md shrink-0">
                     <PenTool className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">Writing Division</h3>
-                    <p className="text-xs font-bold text-emerald-600">Dipimpin: Amirah Nur Fairuza</p>
+                    <p className="text-xs font-bold text-green-600">Dipimpin: Amirah Nur Fairuza</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase w-fit">
+                <span className="px-2.5 py-1 rounded-xl bg-green-100 text-green-800 text-[10px] font-black uppercase w-fit">
                   Literasi & Word Games
                 </span>
               </div>
@@ -1140,8 +1140,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="py-14 bg-gradient-to-b from-slate-50 to-white border-t-2 border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black">
-              <Star className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 border border-yellow-300 text-yellow-950 text-xs font-black">
+              <Star className="w-3.5 h-3.5 text-yellow-700 fill-yellow-500" />
               <span>Hall of Fame &amp; Apresiasi Angkatan 21</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -1166,30 +1166,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 title: 'Word Quiz Master',
                 role: 'Ketangkasan Kuis Tertinggi',
                 desc: 'Peraih skor tertinggi dan ketelitian vocabulary terbaik di kuis EC Arena.',
-                badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+                badgeColor: 'bg-yellow-100 text-yellow-900 border-yellow-300',
                 icon: '⚡',
-                accent: 'border-amber-300 shadow-[0_4px_0_0_#fde68a]',
+                accent: 'border-yellow-300 shadow-[0_4px_0_0_#fde047]',
               },
               {
                 title: 'Full Attendance Hero',
                 role: '100% Kehadiran Konsisten',
                 desc: 'Selalu hadir tepat waktu dan tidak pernah melewatkan satu sesi eskul pun.',
-                badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                badgeColor: 'bg-green-100 text-green-800 border-green-300',
                 icon: '🛡️',
-                accent: 'border-emerald-300 shadow-[0_4px_0_0_#a7f3d0]',
+                accent: 'border-green-300 shadow-[0_4px_0_0_#bbf7d0]',
               },
               {
                 title: 'Best Team Player',
                 role: 'Kolaborasi & Icebreaker',
                 desc: 'Mencairkan suasana kelompok dan membantu teman sekelas lebih percaya diri.',
-                badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+                badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
                 icon: '🤝',
-                accent: 'border-purple-300 shadow-[0_4px_0_0_#d8b4fe]',
+                accent: 'border-sky-300 shadow-[0_4px_0_0_#bae6fd]',
               },
             ].map((card, idx) => (
               <div
                 key={idx}
-                className={`p-5 rounded-3xl bg-white border-2 ${card.accent} space-y-3 flex flex-col justify-between transition-all`}
+                className={`p-5 rounded-3xl bg-white border-2 ${card.accent} space-y-3 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -1204,7 +1204,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-black text-slate-400">
                   <span>Dinilai Oleh: Kakak Mentor A20</span>
-                  <span className="text-amber-500 font-extrabold">⭐ Active</span>
+                  <span className="text-yellow-500 font-extrabold">⭐ Active</span>
                 </div>
               </div>
             ))}
@@ -1232,7 +1232,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   handleOpenAddEvent();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black border-2 border-amber-600 shadow-[0_3px_0_0_#b45309] active:translate-y-0.5 transition-all cursor-pointer w-fit shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-black border-2 border-yellow-600 shadow-[0_3px_0_0_#a16207] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer w-fit shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Agenda Baru</span>
@@ -1243,21 +1243,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {eventsList.map((ev) => {
               const theme = ev.accentColor === 'emerald'
-                ? { hoverBorder: 'hover:border-emerald-400', tagBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                ? { hoverBorder: 'hover:border-green-400', tagBadge: 'bg-green-50 text-green-700 border-green-200' }
                 : ev.accentColor === 'indigo'
-                ? { hoverBorder: 'hover:border-indigo-400', tagBadge: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+                ? { hoverBorder: 'hover:border-blue-400', tagBadge: 'bg-blue-50 text-blue-700 border-blue-200' }
                 : ev.accentColor === 'amber'
-                ? { hoverBorder: 'hover:border-amber-400', tagBadge: 'bg-amber-50 text-amber-700 border-amber-200' }
+                ? { hoverBorder: 'hover:border-yellow-400', tagBadge: 'bg-yellow-50 text-yellow-800 border-yellow-200' }
                 : ev.accentColor === 'rose'
-                ? { hoverBorder: 'hover:border-rose-400', tagBadge: 'bg-rose-50 text-rose-700 border-rose-200' }
+                ? { hoverBorder: 'hover:border-red-400', tagBadge: 'bg-red-50 text-red-700 border-red-200' }
                 : ev.accentColor === 'purple'
-                ? { hoverBorder: 'hover:border-purple-400', tagBadge: 'bg-purple-50 text-purple-700 border-purple-200' }
+                ? { hoverBorder: 'hover:border-sky-400', tagBadge: 'bg-sky-50 text-sky-700 border-sky-200' }
                 : { hoverBorder: 'hover:border-blue-400', tagBadge: 'bg-blue-50 text-blue-700 border-blue-200' };
 
               return (
                 <div 
                   key={ev.id} 
-                  className={`relative p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 ${theme.hoverBorder} shadow-[0_4px_0_0_#e2e8f0] transition-all flex flex-col justify-between space-y-4 group`}
+                  className={`relative p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 ${theme.hoverBorder} shadow-[0_4px_0_0_#e2e8f0] transition-[transform,box-shadow,background-color,border-color,color] flex flex-col justify-between space-y-4 group`}
                 >
                   {/* Super Admin Control Buttons */}
                   {isSuperAdmin && (
@@ -1279,7 +1279,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           sound.playPop();
                           handleDeleteEvent(ev.id);
                         }}
-                        className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                         title="Hapus Agenda"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1311,8 +1311,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 via-pink-100 to-amber-100 border border-pink-200 text-pink-900 text-xs font-black">
-                <Instagram className="w-3.5 h-3.5 text-pink-600" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-black">
+                <Instagram className="w-3.5 h-3.5 text-red-600" />
                 <span>Instagram Feed @englishclubsvhs1pbg</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -1331,7 +1331,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     sound.playPop();
                     handleOpenAddGallery();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1d4ed8] active:translate-y-0.5 transition-all cursor-pointer min-h-[44px]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1d4ed8] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer min-h-[44px]"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Postingan / Momen</span>
@@ -1343,7 +1343,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => sound.playPop()}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white text-xs font-black border-2 border-rose-800 shadow-[0_3px_0_0_#9f1239] active:translate-y-0.5 transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-xs font-black border-2 border-red-700 shadow-[0_3px_0_0_#b91c1c] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer min-h-[44px]"
               >
                 <Instagram className="w-4 h-4" />
                 <span>Follow @englishclubsvhs1pbg</span>
@@ -1359,7 +1359,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               return (
                 <div 
                   key={item.id} 
-                  className="relative flex flex-col bg-white rounded-3xl border-2 border-slate-200 hover:border-slate-300 shadow-[0_4px_0_0_#e2e8f0] overflow-hidden group transition-all"
+                  className="relative flex flex-col bg-white rounded-3xl border-2 border-slate-200 hover:border-slate-300 shadow-[0_4px_0_0_#e2e8f0] overflow-hidden group transition-[transform,box-shadow,background-color,border-color,color]"
                 >
                   {/* Super Admin Edit Controls */}
                   {isSuperAdmin && (
@@ -1381,7 +1381,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           sound.playPop();
                           handleDeleteGallery(item.id);
                         }}
-                        className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                         title="Hapus Momen"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1391,7 +1391,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                   {/* Instagram-Style Post Header */}
                   <div className="p-3 flex items-center gap-2 border-b border-slate-100 bg-slate-50/50">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 p-[1.5px] shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-blue-600 p-[1.5px] shrink-0">
                       <div className="w-full h-full rounded-full bg-white p-[1px] overflow-hidden">
                         <img src="/logo.png" alt="EC Logo" className="w-full h-full object-contain" />
                       </div>
@@ -1409,7 +1409,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         SMK Negeri 1 Purbalingga
                       </span>
                     </div>
-                    <Instagram className="w-3.5 h-3.5 text-pink-500 shrink-0" />
+                    <Instagram className="w-3.5 h-3.5 text-red-500 shrink-0" />
                   </div>
 
                   {/* Photo Canvas */}
@@ -1433,7 +1433,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     />
                     <div className="absolute inset-0 bg-slate-900/10 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
                       <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-[10px] font-black backdrop-blur-sm flex items-center gap-1">
-                        <Instagram className="w-3 h-3 text-pink-400" />
+                        <Instagram className="w-3 h-3 text-red-400" />
                         <span>Lihat di IG ↗</span>
                       </span>
                     </div>
@@ -1459,11 +1459,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => sound.playPop()}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-50 hover:bg-pink-50 hover:text-pink-700 text-slate-700 border-2 border-slate-200 hover:border-pink-300 text-[11px] font-black transition-all active:translate-y-0.5 cursor-pointer"
+                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 text-slate-700 border-2 border-slate-200 hover:border-red-300 text-[11px] font-black transition-[transform,box-shadow,background-color,border-color,color] active:translate-y-0.5 cursor-pointer"
                     >
-                      <Instagram className="w-3.5 h-3.5 text-pink-600" />
+                      <Instagram className="w-3.5 h-3.5 text-red-600" />
                       <span>Buka di Instagram</span>
-                      <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-pink-600" />
+                      <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-red-600" />
                     </a>
                   </div>
                 </div>
@@ -1495,7 +1495,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`rounded-2xl border-2 transition-all overflow-hidden ${
+                  className={`rounded-2xl border-2 transition-[transform,box-shadow,background-color,border-color,color] overflow-hidden ${
                     isOpen
                       ? 'bg-slate-50 border-blue-400 shadow-[0_3px_0_0_#93c5fd]'
                       : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
@@ -1547,7 +1547,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="p-6 sm:p-8 rounded-3xl bg-slate-50 border-2 border-blue-300 shadow-[0_6px_0_0_#2563eb] space-y-4">
             {submitSuccess ? (
               <div className="text-center py-8 space-y-4 animate-scale-up">
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-100 text-emerald-600 border-2 border-emerald-300 flex items-center justify-center shadow-md">
+                <div className="w-16 h-16 mx-auto rounded-3xl bg-green-100 text-green-600 border-2 border-green-300 flex items-center justify-center shadow-md">
                   <PartyPopper className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
@@ -1562,7 +1562,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     sound.playPop();
                     setSubmitSuccess(false);
                   }}
-                  className="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
                 >
                   Kirim Pendaftaran Lain
                 </button>
@@ -1578,7 +1578,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             ) : (
               <form onSubmit={handleRegisterSubmit} className="space-y-4">
                 {submitError && (
-                  <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+                  <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold">
                     {submitError}
                   </div>
                 )}
@@ -1643,7 +1643,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -1663,19 +1663,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ================= 9. FOOTER RESMI ================= */}
-      <footer className="py-10 bg-slate-900 text-white border-t-2 border-slate-800">
+      {/* ================= 9. FOOTER RESMI (EC Royal Blue) ================= */}
+      <footer className="py-10 bg-blue-700 text-white border-t-2 border-blue-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white border-2 border-blue-600 p-1 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white border-2 border-blue-200 p-1 flex items-center justify-center shrink-0">
                 <img src="/logo.png" alt="EC SMEGA Logo" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h4 className="font-black text-base text-white tracking-tight">
+                <h4 className="font-extrabold text-base text-white tracking-tight">
                   English Club SMK Negeri 1 Purbalingga
                 </h4>
-                <p className="text-xs font-bold text-slate-400">
+                <p className="text-xs font-semibold text-blue-100">
                   Jl. Mayjen Sungkono, Selabaya, Kalimanah, Purbalingga 53371
                 </p>
               </div>
@@ -1686,7 +1686,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href="https://www.instagram.com/englishclubsvhs1pbg/"
                 target="_blank"
                 rel="noreferrer"
-                className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 transition-colors"
+                className="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors"
                 title="Instagram Resmi"
               >
                 <Instagram className="w-5 h-5" />
@@ -1697,14 +1697,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   onOpenAttendance();
                 }}
-                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black border border-emerald-500 transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-green-500 hover:bg-green-400 text-white text-xs font-extrabold border-2 border-green-600 shadow-[0_2px_0_0_#15803d] active:translate-y-0.5 active:shadow-none transition-[transform,background-color] duration-100 cursor-pointer"
               >
                 Presensi Eskul
               </button>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+          <div className="pt-6 border-t border-blue-600 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-semibold text-blue-100">
             <p>© 2006 – 2026 English Club SMEGA. All Rights Reserved.</p>
             <p>
               Dikembangkan oleh{' '}
@@ -1728,7 +1728,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="w-full max-w-md bg-white rounded-3xl border-2 border-slate-300 shadow-[0_8px_0_0_#94a3b8] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-amber-500" />
+                <Calendar className="w-5 h-5 text-yellow-500" />
                 <h3 className="font-black text-base text-slate-900">
                   {editingEvent ? 'Edit Agenda Besar' : 'Tambah Agenda Besar'}
                 </h3>
@@ -1751,7 +1751,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={eventForm.title}
                   onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
                   placeholder="Contoh: English Camp & Outbond"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
               </div>
 
@@ -1763,7 +1763,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={eventForm.tag}
                   onChange={(e) => setEventForm({ ...eventForm, tag: e.target.value })}
                   placeholder="Contoh: Outbond & Keakraban Alam"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
               </div>
 
@@ -1775,7 +1775,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={eventForm.description}
                   onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
                   placeholder="Contoh: Kemah seru di alam terbuka untuk melatih kepemimpinan, team building, dan praktik percakapan bahasa Inggris dalam suasana santai."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color] resize-none"
                 />
               </div>
 
@@ -1805,7 +1805,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-[0_2px_0_0_#b45309] active:translate-y-0.5 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-black shadow-[0_2px_0_0_#a16207] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
                 >
                   Simpan Agenda
                 </button>
@@ -1844,7 +1844,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={galleryForm.title}
                   onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })}
                   placeholder="Contoh: Speaking & Speech"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
               </div>
 
@@ -1856,7 +1856,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={galleryForm.subtitle}
                   onChange={(e) => setGalleryForm({ ...galleryForm, subtitle: e.target.value })}
                   placeholder="Contoh: Agenda Rutin Rabu"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
               </div>
 
@@ -1867,7 +1867,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={galleryForm.imageUrl}
                   onChange={(e) => setGalleryForm({ ...galleryForm, imageUrl: e.target.value })}
                   placeholder="https://... (Link foto Google Drive / Imgur / Supabase)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
                 <p className="text-[10px] font-bold text-slate-400">
                   Kosongkan jika ingin menggunakan ikon placeholder gradien.
@@ -1881,7 +1881,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={galleryForm.postUrl || ''}
                   onChange={(e) => setGalleryForm({ ...galleryForm, postUrl: e.target.value })}
                   placeholder="https://www.instagram.com/p/... (Opsional)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-500 font-bold text-xs outline-hidden transition-[transform,box-shadow,background-color,border-color,color]"
                 />
                 <p className="text-[10px] font-bold text-slate-400">
                   Pengunjung yang mengklik tombol akan langsung diarahkan ke postingan Instagram ini.
@@ -1914,7 +1914,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black shadow-[0_2px_0_0_#1d4ed8] active:translate-y-0.5 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black shadow-[0_2px_0_0_#1d4ed8] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
                 >
                   Simpan Foto
                 </button>
@@ -1944,11 +1944,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
               <p className="font-bold">
                 Apakah kamu yakin ingin menghapus <span className="font-black">"{deleteTarget.title}"</span>?
               </p>
-              <p className="text-[11px] text-rose-800/80">
+              <p className="text-[11px] text-red-800/80">
                 Tindakan ini permanen dan akan langsung diperbarui di portal publik.
               </p>
             </div>
@@ -1964,7 +1964,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white shadow-[0_3px_0_0_#9f1239] active:translate-y-0.5 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-black bg-red-600 hover:bg-red-700 text-white shadow-[0_3px_0_0_#991b1b] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
               >
                 Ya, Hapus Sekarang
               </button>
