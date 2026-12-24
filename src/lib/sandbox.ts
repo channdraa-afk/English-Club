@@ -17,7 +17,7 @@ export interface SandboxStats {
   testStars: number;
 }
 
-export const SANDBOX_MEETING_TITLE = '🧪 [UJI COBA] Simulasi Eskul English Club';
+export const SANDBOX_MEETING_TITLE = '[UJI COBA] Simulasi Eskul English Club';
 export const SANDBOX_TOKEN = 'COBA';
 
 /**

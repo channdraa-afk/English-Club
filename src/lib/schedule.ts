@@ -126,7 +126,7 @@ export function getScheduleStatus(
       isWednesday: false,
       isHoliday: true,
       isManualBypass: false,
-      statusText: `🏖️ Eskul Libur: ${meeting.holiday_reason || 'Pertemuan Diliburkan'}`,
+      statusText: `Eskul Libur: ${meeting.holiday_reason || 'Pertemuan Diliburkan'}`,
       badgeColor: 'rose',
       currentTimeWIB: getCurrentWIBString(),
     };
@@ -179,19 +179,19 @@ export function getScheduleStatus(
       isWednesday: isMeetingDay,
       isHoliday: false,
       isManualBypass: true,
-      statusText: '⚡ Pintu Presensi Dibuka Manual oleh Pengurus (Override Jadwal)',
+      statusText: 'Pintu Presensi Dibuka Manual oleh Pengurus (Override Jadwal)',
       badgeColor: 'amber',
       currentTimeWIB,
     };
   }
 
   if (isWithinWindow) {
-    let statusText = '🟢 Sesi Eskul Berlangsung (Token Aktif s.d. 17:30 WIB)';
+    let statusText = 'Sesi Eskul Berlangsung (Token Aktif s.d. 17:30 WIB)';
     if (isMentor) {
       if (totalMinutes > 17 * 60 + 30) {
-        statusText = '🟢 Presensi Pengurus Aktif (Perpanjangan Evaluasi & Bersih-bersih s.d. 18:00 WIB)';
+        statusText = 'Presensi Pengurus Aktif (Perpanjangan Evaluasi & Bersih-bersih s.d. 18:00 WIB)';
       } else {
-        statusText = '🟢 Presensi Pengurus Aktif (Batas Jam 18:00 WIB)';
+        statusText = 'Presensi Pengurus Aktif (Batas Jam 18:00 WIB)';
       }
     }
 
@@ -216,8 +216,8 @@ export function getScheduleStatus(
       isHoliday: false,
       isManualBypass: false,
       statusText: isMentor
-        ? '🔒 Presensi Pengurus Selesai (Batas 18:00 WIB Lewat)'
-        : '🔒 Sesi Selesai (Token Kedaluwarsa Otomatis)',
+        ? 'Presensi Pengurus Selesai (Batas 18:00 WIB Lewat)'
+        : 'Sesi Selesai (Token Kedaluwarsa Otomatis)',
       badgeColor: 'slate',
       currentTimeWIB,
     };
@@ -230,7 +230,7 @@ export function getScheduleStatus(
       isWednesday: isMeetingDay,
       isHoliday: false,
       isManualBypass: false,
-      statusText: '⏳ Menunggu Jam Eskul (Mulai pukul 15:40 WIB)',
+      statusText: 'Menunggu Jam Eskul (Mulai pukul 15:40 WIB)',
       badgeColor: 'amber',
       currentTimeWIB,
     };
@@ -243,8 +243,8 @@ export function getScheduleStatus(
     isHoliday: false,
     isManualBypass: false,
     statusText: isMentor
-      ? '⏸️ Di Luar Jadwal (Presensi Pengurus Dibuka Saat Hari & Jam Sesi Aktif)'
-      : '⏸️ Di Luar Jadwal (Eskul Beroperasi Saat Hari & Jam Sesi Aktif)',
+      ? 'Di Luar Jadwal (Presensi Pengurus Dibuka Saat Hari & Jam Sesi Aktif)'
+      : 'Di Luar Jadwal (Eskul Beroperasi Saat Hari & Jam Sesi Aktif)',
     badgeColor: 'slate',
     currentTimeWIB,
   };

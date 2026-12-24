@@ -62,7 +62,7 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
           className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-amber-500 text-slate-950 font-black text-xs border-2 border-amber-700 shadow-[0_4px_0_0_#b45309] active:translate-y-1 transition-all cursor-pointer"
         >
           <FlaskConical className="w-4 h-4 animate-spin" />
-          <span>🧪 Mode Uji Coba Aktif</span>
+          <span>Mode Uji Coba Aktif</span>
         </button>
       </div>
     );
@@ -81,7 +81,7 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
             <div>
               <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider bg-slate-950 text-amber-300 px-2 py-0.5 rounded-md shadow-xs">
-                  🧪 MODE UJI COBA & PEMELIHARAAN SISTEM
+MODE UJI COBA & PEMELIHARAAN SISTEM
                 </span>
                 <span className="font-mono text-[10px] font-black bg-white/70 px-2 py-0.5 rounded-md border border-amber-600 text-slate-900">
                   Token: COBA
@@ -160,7 +160,7 @@ export const SandboxBanner: React.FC<SandboxBannerProps> = ({
             </div>
 
             <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-[11px] font-bold text-emerald-800 text-center">
-              🛡️ Master data 165 siswa dan rekap rapor resmi tetap 100% aman dan utuh.
+Master data 165 siswa dan rekap rapor resmi tetap 100% aman dan utuh.
             </div>
 
             {purgeError && (

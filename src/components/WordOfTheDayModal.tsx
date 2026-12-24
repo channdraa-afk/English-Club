@@ -67,7 +67,7 @@ export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
             )}
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            {isHalfPermit ? 'Izin Setengah Tercatat! 🕒' : 'Presensi Berhasil! 🎉'}
+            {isHalfPermit ? 'Izin Setengah Tercatat! ': 'Presensi Berhasil! '}
           </h2>
           <p className={`text-xs font-bold ${isHalfPermit ? 'text-sky-100' : 'text-emerald-100'} mt-0.5`}>
             {isHalfPermit
@@ -118,7 +118,7 @@ export const WordOfTheDayModal: React.FC<WordOfTheDayModalProps> = ({
 
             <div className="mt-3 pt-2 border-t border-amber-200 flex items-center justify-center gap-1 text-[11px] font-extrabold text-amber-700">
               <Share2 className="w-3.5 h-3.5" />
-              <span>Bagus buat quote status WhatsApp kamu! 📸</span>
+              <span>Bagus buat quote status WhatsApp kamu!</span>
             </div>
           </div>
 

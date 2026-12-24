@@ -93,7 +93,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, on
               <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 border-2 border-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 className="text-xl font-black text-slate-900">Formulir Terkirim! 🎉</h4>
+              <h4 className="text-xl font-black text-slate-900">Formulir Terkirim!</h4>
               <p className="text-xs font-bold text-slate-600 leading-relaxed max-w-xs mx-auto">
                 Pendaftaranmu atas nama <span className="text-slate-900 font-extrabold">{fullName}</span> sudah diterima dan sedang menunggu persetujuan (ACC) dari kakak kelas pengurus.
               </p>

@@ -19,7 +19,7 @@ const MentorDashboard = React.lazy(() =>
   }))
 );
 import { sound } from './lib/audio';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw, AlertCircle, Gamepad2 } from 'lucide-react';
 import { isSessionActiveNow } from './lib/schedule';
 import { safeStorage } from './lib/storage';
 
@@ -836,10 +836,10 @@ export const App: React.FC = () => {
               <div className="space-y-6">
                 {activeQuizSession && (
                   <div className="max-w-md mx-auto px-4 pt-4">
-                    <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 sm:p-5 rounded-3xl border-2 border-blue-800 shadow-[0_6px_0_0_#1e3a8a] text-white flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in">
+                    <div className="bg-blue-600 p-4 sm:p-5 rounded-3xl border-2 border-blue-800 shadow-[0_6px_0_0_#1e3a8a] text-white flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center font-black text-2xl shrink-0 shadow-inner">
-                          🎮
+                        <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                          <Gamepad2 className="w-6 h-6 text-white" />
                         </div>
                         <div>
                           <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full text-blue-100 inline-block mb-0.5">

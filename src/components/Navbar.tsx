@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, UserPlus, Home } from 'lucide-react';
+import { Shield, UserPlus, Home, Gamepad2 } from 'lucide-react';
 import { sound } from '../lib/audio';
 
 interface NavbarProps {
@@ -112,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'bg-yellow-400 hover:bg-yellow-300 text-[#262626] border-yellow-500 shadow-[0_2px_0_0_#ca8a04]'
               }`}
             >
-              <span className="text-xs">🎮</span>
+              <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden min-[400px]:inline">
                 {currentView === 'arena' ? 'Presensi' : 'Arena'}
               </span>
