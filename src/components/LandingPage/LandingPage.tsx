@@ -37,7 +37,17 @@ import { getScheduleStatus } from '../../lib/schedule';
 import { supabase } from '../../lib/supabase';
 import { submitMemberRegistration } from '../../lib/registration';
 import { IDIOMS_BANK } from '../../data/idioms';
-import { EcDivider, EcFeatureIcon, EcFeatureKind, EcHeroBackdrop, EcStarMark } from '../EcVectors';
+import {
+  EcDivider,
+  EcEmblemShowcase,
+  EcEventBadge,
+  EcEventKind,
+  EcFeatureIcon,
+  EcFeatureKind,
+  EcHeroBackdrop,
+  EcStarMark,
+  EcWaveDivider,
+} from '../EcVectors';
 import { NewYearBanner } from '../NewYearBanner';
 import confetti from 'canvas-confetti';
 
@@ -76,7 +86,7 @@ export const DEFAULT_GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'gal-1',
     title: 'First Gathering 2026',
-    subtitle: 'Pertemuan perdana perkenalan dan fun icebreaker bersama 99 adik kelas A21.',
+    subtitle: 'Pertemuan perdana perkenalan dan fun icebreaker bersama angkatan baru A21.',
     imageUrl: '/logo.png',
     postUrl: 'https://www.instagram.com/englishclubsvhs1pbg/',
     accentColor: 'blue',
@@ -167,6 +177,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -580,9 +598,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-200 selection:text-blue-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F7FC] text-[#262626] selection:bg-blue-200 selection:text-blue-900 font-nunito">
       {/* ================= 1. TOP NAVBAR ================= */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm transition-[transform,box-shadow,background-color,border-color,color]">
+      <header
+        className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 transition-[box-shadow,border-color,background-color] duration-200 ${
+          isScrolled
+            ? 'border-blue-200/90 shadow-[0_6px_22px_-8px_rgba(29,78,216,0.20)]'
+            : 'border-slate-200/70 shadow-none'
+        }`}
+      >
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Brand (Secret 5-Tap to Mentor Portal) */}
           <div 
@@ -773,12 +797,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       )}
 
       {/* ================= 3. HERO SECTION ================= */}
-      <section id="beranda" className="relative pt-6 pb-12 md:pt-16 md:pb-24 overflow-hidden">
-        {/* Subtle Decorative Background Blobs */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-100/60 via-sky-50/40 to-transparent -z-10 pointer-events-none rounded-b-[4rem]" />
+      <section id="beranda" className="relative pt-8 pb-12 md:pt-14 md:pb-20 overflow-hidden bg-[#F4F7FC]">
+        {/* Subtle Decorative Dot-Grid & Soft Sky Tint (0 KB image cost) */}
+        <div className="absolute inset-0 bg-ec-dots opacity-50 -z-10 pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-100/70 via-sky-50/40 to-transparent -z-10 pointer-events-none rounded-b-[4rem]" />
         <EcHeroBackdrop />
-        
+
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6">
+          {/* Flagship Emblem Medallion */}
+          <EcEmblemShowcase className="animate-fade-rise" />
+
           {/* Badge Kebanggaan Sejak 2006 */}
           <div className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl bg-blue-50 border-2 border-blue-200 text-blue-700 text-[11px] sm:text-xs font-black shadow-[0_2px_0_0_#bfdbfe] animate-fade-in whitespace-nowrap">
             <Flame className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500 shrink-0" />
@@ -994,8 +1022,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#F4F7FC" bottom="#FFFFFF" />
+
       {/* ================= 4. ABOUT SECTION ================= */}
-      <section id="tentang" className="py-14 bg-white border-y-2 border-slate-200">
+      <section id="tentang" className="py-14 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -1047,13 +1077,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#FFFFFF" bottom="#F4F7FC" flip />
+
       {/* ================= 5. DIVISIONS SHOWCASE ================= */}
-      <section id="divisi" className="py-14 bg-slate-50">
+      <section id="divisi" className="py-14 bg-[#F4F7FC]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
               Divisi di English Club SMEGA
             </h2>
+            <EcDivider className="pt-1" />
             <p className="text-xs sm:text-sm font-bold text-slate-500 max-w-xl mx-auto">
               Pilih bidang yang paling kamu minati: vokal panggung atau karya tulis.
             </p>
@@ -1152,7 +1185,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ================= 5B. HALL OF FAME: BINTANG KEAKTIFAN A21 ================= */}
-      <section className="py-14 bg-gradient-to-b from-slate-50 to-white border-t-2 border-slate-200">
+      <section className="py-14 bg-gradient-to-b from-[#F4F7FC] to-white border-t border-blue-100/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 border border-yellow-300 text-yellow-950 text-xs font-black">
@@ -1204,7 +1237,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             ].map((card, idx) => (
               <div
                 key={idx}
-                className={`p-5 rounded-3xl bg-white border-2 ${card.accent} space-y-3 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]`}
+                className={`p-5 rounded-3xl bg-white border-2 ${card.accent} card-lift space-y-3 flex flex-col justify-between`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -1231,7 +1264,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ================= 6. BIG EVENTS CALENDAR ================= */}
-      <section id="agenda" className="py-14 bg-white border-y-2 border-slate-200">
+      <section id="agenda" className="py-14 bg-white border-t border-blue-100/70">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
@@ -1272,10 +1305,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? { hoverBorder: 'hover:border-sky-400', tagBadge: 'bg-sky-50 text-sky-700 border-sky-200' }
                 : { hoverBorder: 'hover:border-blue-400', tagBadge: 'bg-blue-50 text-blue-700 border-blue-200' };
 
+              const badgeKind: EcEventKind =
+                ev.id === 'ee' ? 'stage'
+                : ev.id === 'ea' ? 'camp'
+                : ev.id === 'pp' ? 'award'
+                : ev.id === 'ultah' ? 'cake'
+                : ev.accentColor === 'emerald' ? 'camp'
+                : ev.accentColor === 'amber' ? 'cake'
+                : ev.accentColor === 'indigo' || ev.accentColor === 'purple' ? 'award'
+                : 'stage';
+
               return (
-                <div 
-                  key={ev.id} 
-                  className={`relative p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 ${theme.hoverBorder} shadow-[0_4px_0_0_#e2e8f0] transition-[transform,box-shadow,background-color,border-color,color] flex flex-col justify-between space-y-4 group`}
+                <div
+                  key={ev.id}
+                  className={`relative p-5 rounded-3xl bg-[#F4F7FC]/70 border-2 border-slate-200 ${theme.hoverBorder} shadow-[0_4px_0_0_#e2e8f0] card-lift flex flex-col justify-between space-y-4 group`}
                 >
                   {/* Super Admin Control Buttons */}
                   {isSuperAdmin && (
@@ -1305,7 +1348,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </div>
                   )}
 
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
+                    <EcEventBadge kind={badgeKind} className="w-11 h-11" />
                     <h3 className={`font-black text-base text-slate-900 leading-snug ${isSuperAdmin ? 'pr-14' : ''}`}>
                       {ev.title}
                     </h3>
@@ -1324,8 +1368,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#FFFFFF" bottom="#F4F7FC" flip />
+
       {/* ================= 7. GALLERY & INSTAGRAM SHOWCASE ================= */}
-      <section id="galeri" className="py-14 bg-slate-50 border-t-2 border-slate-200">
+      <section id="galeri" className="py-14 bg-[#F4F7FC]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
@@ -1492,8 +1538,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#F4F7FC" bottom="#FFFFFF" />
+
       {/* ================= 7B. FAQ ACCORDION TAKTIL ================= */}
-      <section id="faq" className="py-14 bg-white border-t-2 border-slate-200">
+      <section id="faq" className="py-14 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black">
@@ -1551,8 +1599,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#FFFFFF" bottom="#F4F7FC" flip />
+
       {/* ================= 8. FORM PENDAFTARAN ONLINE ================= */}
-      <section id="daftar" className="py-16 bg-white border-t-2 border-slate-200">
+      <section id="daftar" className="relative py-16 bg-[#F4F7FC] bg-ec-dots">
         <div className="max-w-xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -1682,8 +1732,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      <EcWaveDivider top="#F4F7FC" bottom="#1d4ed8" />
+
       {/* ================= 9. FOOTER RESMI (EC Royal Blue) ================= */}
-      <footer className="py-10 bg-blue-700 text-white border-t-2 border-blue-800">
+      <footer className="py-10 bg-blue-700 text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div className="flex items-center gap-3">
