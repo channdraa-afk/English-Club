@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   XCircle,
   RefreshCw,
-  Lock,
   Clock,
   Eye,
   X,
@@ -216,13 +215,6 @@ export const LeaveRequestsPanel: React.FC<LeaveRequestsPanelProps> = ({
             <span>Muat Ulang</span>
           </button>
         </div>
-
-        {!canReview && (
-          <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold flex items-center gap-2">
-            <Lock className="w-4 h-4 shrink-0" />
-            <span>Mode Lihat Saja: Download surat &amp; ACC khusus Sekretaris atau Super Admin.</span>
-          </div>
-        )}
 
         <div className="flex flex-wrap gap-1.5">
           {(['pending', 'approved', 'rejected', 'all'] as const).map((st) => {

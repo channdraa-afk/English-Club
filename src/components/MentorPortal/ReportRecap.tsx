@@ -14,7 +14,6 @@ import {
   Copy,
   Check,
   Layers,
-  Lock,
   Users,
   Clock
 } from 'lucide-react';
@@ -827,14 +826,6 @@ export const ReportRecap: React.FC<ReportRecapProps> = ({
             {recapNotice && (
               <div className="p-3.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-950 text-xs font-black text-center shadow-[0_2px_0_0_#34d399] animate-fade-in">
                 {recapNotice}
-              </div>
-            )}
-
-            {/* Read-Only Notice for Non-SuperAdmin */}
-            {!isSuperAdmin && (
-              <div className="p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500 shrink-0" />
-                <span>Mode Laporan Terkunci (Read-Only) — Hak ubah dan pembatalan status presensi khusus Ketua / Super Admin.</span>
               </div>
             )}
 
