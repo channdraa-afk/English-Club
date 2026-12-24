@@ -75,7 +75,7 @@ export const NewYearBanner: React.FC = () => {
 
   return (
     <div className="pt-6 max-w-2xl mx-auto">
-      <div className="relative overflow-hidden rounded-3xl bg-white bg-ec-dots border-2 border-blue-200 shadow-[0_6px_0_0_#bfdbfe] px-4 pt-9 pb-5 sm:px-6 sm:pt-11 sm:pb-6">
+      <div className="relative overflow-hidden rounded-3xl bg-white bg-ec-dots border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] px-4 pt-9 pb-5 sm:px-6 sm:pt-11 sm:pb-6">
         <EcBuntingGarland className="absolute top-0 left-0 right-0" />
 
         <div className="hidden sm:block absolute -left-3 -bottom-3 opacity-80 animate-twinkle-soft">

@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Sparkles, 
-  Calendar, 
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  ClipboardCheck,
   Users, 
   Mic, 
   PenTool, 
@@ -732,7 +734,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-green-600 hover:bg-green-700 text-white text-xs font-black border-2 border-green-800 shadow-[0_3px_0_0_#166534] active:translate-y-0.5 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer shrink-0"
               title="Buka Form Presensi Eskul"
             >
-              <Sparkles className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300 animate-pulse shrink-0" />
+              <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
               <span>
                 <span className="min-[440px]:hidden">Presensi</span>
                 <span className="hidden min-[440px]:inline">Presensi Eskul</span>
@@ -843,7 +845,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               }}
               className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-black border-2 border-green-800 shadow-[0_4px_0_0_#166534] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-yellow-300 fill-yellow-300 shrink-0" />
+              <ClipboardCheck className="w-4 h-4 shrink-0" />
               <span>PRESENSI ESKUL</span>
             </button>
 
@@ -901,20 +903,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* ================= 3B. DYNAMIC TWIN SPOTLIGHT: UPCOMING GATHERING & WORD OF THE DAY ================= */}
           <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-4xl mx-auto">
             {/* Card 1: Upcoming Gathering Card */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-blue-200 hover:border-blue-300 shadow-[0_4px_0_0_#bfdbfe] space-y-4 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]">
-              <div className="space-y-3">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-4 flex flex-col justify-between">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-black uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-blue-700 uppercase tracking-wide">
                     <Calendar className="w-3.5 h-3.5 text-blue-600" />
                     <span>Jadwal Pertemuan Eskul</span>
                   </span>
-                  <span className="text-[10px] font-black text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-lg">
+                  <span className="text-[11px] font-bold text-slate-500">
                     Rabu • 15:40 - 17:30 WIB
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
+                  <h3 className="text-base sm:text-lg font-black text-[#262626] leading-tight">
                     {activeMeeting?.title || 'Speaking & Communicative Practice'}
                   </h3>
                   <p className="text-xs font-bold text-slate-500 flex items-center gap-1.5 pt-0.5">
@@ -923,10 +925,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </p>
                 </div>
 
-                {/* Checklist Persiapan */}
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Yang Perlu Disiapkan Adik Kelas:</p>
-                  <ul className="text-xs font-bold text-slate-700 space-y-1">
+                {/* Checklist Persiapan (clean hairline, zero nested card) */}
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Yang perlu disiapkan:</p>
+                  <ul className="text-xs font-bold text-slate-700 space-y-1.5">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
                       <span>Bawa smartphone untuk presensi online &amp; kuis live</span>
@@ -949,71 +951,71 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sound.playPop();
                   onOpenAttendance();
                 }}
-                className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 transition-[transform,box-shadow,background-color,border-color,color] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 active:shadow-none transition-[transform,box-shadow,background-color] flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
                 <span>Buka Petunjuk &amp; Presensi Sesi</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            {/* Card 2: Word & Idiom of the Day */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-yellow-50 border-2 border-yellow-300 hover:border-yellow-400 shadow-[0_4px_0_0_#fde047] space-y-4 flex flex-col justify-between transition-[transform,box-shadow,background-color,border-color,color]">
-              <div className="space-y-3">
+            {/* Card 2: Word & Idiom of the Day (calm editorial white, zero neon border or nested box) */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-4 flex flex-col justify-between">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-200/80 border border-yellow-400 text-yellow-950 text-[10px] font-black uppercase">
-                    <Sparkles className="w-3.5 h-3.5 text-yellow-800" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-yellow-800 uppercase tracking-wide">
+                    <BookOpen className="w-3.5 h-3.5 text-yellow-600" />
                     <span>Word &amp; Idiom of the Day</span>
                   </span>
 
                   <button
                     type="button"
                     onClick={handleShuffleIdiom}
-                    className="p-1.5 rounded-xl bg-white hover:bg-yellow-100 text-yellow-900 border border-yellow-300 shadow-xs transition-[transform,box-shadow,background-color,border-color,color] active:translate-y-0.5 cursor-pointer flex items-center gap-1 text-[10px] font-black"
+                    className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-[background-color,transform] active:translate-y-0.5 cursor-pointer flex items-center gap-1 text-[11px] font-extrabold"
                     title="Acak kata lain"
                   >
-                    <Shuffle className="w-3 h-3 text-yellow-800" />
+                    <Shuffle className="w-3 h-3" />
                     <span>Acak</span>
                   </button>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xl sm:text-2xl font-black text-yellow-950 italic tracking-tight">
+                    <h3 className="text-xl sm:text-2xl font-black text-[#262626] tracking-tight">
                       "{currentIdiom.word}"
                     </h3>
                     <button
                       type="button"
                       onClick={handleSpeakIdiom}
-                      className={`p-1.5 rounded-xl border transition-[transform,box-shadow,background-color,border-color,color] active:translate-y-0.5 cursor-pointer flex items-center gap-1 ${
+                      className={`px-2.5 py-1 rounded-xl transition-[background-color,color,transform] active:translate-y-0.5 cursor-pointer flex items-center gap-1 text-[11px] font-extrabold ${
                         isPlayingAudio
-                          ? 'bg-green-500 text-white border-green-600 animate-pulse'
-                          : 'bg-white hover:bg-yellow-100 text-yellow-800 border-yellow-300 shadow-xs'
+                          ? 'bg-green-600 text-white animate-pulse'
+                          : 'bg-blue-50 hover:bg-blue-100 text-blue-700'
                       }`}
-                      title="Dengarkan pengucapan native speaker"
+                      title="Dengarkan pengucapan"
                     >
-                      <Volume2 className="w-4 h-4" />
-                      <span className="text-[10px] font-black">Pronounce</span>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Pronounce</span>
                     </button>
                   </div>
 
-                  <p className="text-xs font-bold text-yellow-900 leading-relaxed">
+                  <p className="text-xs sm:text-[13px] font-bold text-slate-600 leading-relaxed">
                     {currentIdiom.meaning}
                   </p>
                 </div>
 
-                {/* Example sentence */}
-                <div className="p-3 rounded-2xl bg-white/80 border border-yellow-200/80 space-y-1">
-                  <span className="text-[10px] font-black text-yellow-800 uppercase tracking-wider block">Contoh Kalimat:</span>
-                  <p className="text-xs font-bold italic text-slate-800 leading-relaxed">
+                {/* Example sentence (clean left accent quote, zero nested box) */}
+                <blockquote className="border-l-[3px] border-yellow-400 pl-3.5 py-0.5 space-y-0.5">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Contoh Kalimat</span>
+                  <p className="text-xs font-bold italic text-[#262626] leading-relaxed">
                     "{currentIdiom.example}"
                   </p>
-                </div>
+                </blockquote>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-bold text-yellow-800/80 pt-1">
-                <span>Kategori: <strong className="capitalize text-yellow-950">{currentIdiom.category}</strong></span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-yellow-800">
-                  <span>Otomatis Berganti Tiap Hari</span>
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pt-3 border-t border-slate-100">
+                <span>Kategori: <strong className="capitalize text-[#262626]">{currentIdiom.category}</strong></span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500">
+                  <span>Berganti tiap hari</span>
                   <Sun className="w-3.5 h-3.5 text-yellow-600" />
                 </span>
               </div>
@@ -1039,11 +1041,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className="grid md:grid-cols-3 gap-5">
             {/* Pillar 1 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-blue-200 shadow-[0_4px_0_0_#bfdbfe] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+            <div className="p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
                 <HeartHandshake className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-black text-slate-900">Safe Space to Speak</h3>
+              <h3 className="text-base font-black text-[#262626]">Safe Space to Speak</h3>
               <p className="text-xs font-bold text-slate-600 leading-relaxed">
                 Di sini tidak ada yang bakal menghakimi atau menertawakan kesalahan grammar-mu. 
                 Kami percaya keberanian bicara adalah langkah pertama menuju kefasihan!
@@ -1051,11 +1053,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Pillar 2 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-green-200 shadow-[0_4px_0_0_#bbf7d0] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-md">
+            <div className="p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-sm">
                 <Trophy className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-black text-slate-900">Championship Spirit</h3>
+              <h3 className="text-base font-black text-[#262626]">Championship Spirit</h3>
               <p className="text-xs font-bold text-slate-600 leading-relaxed">
                 Mempersiapkan dan melatih delegasi lomba bahasa Inggris SMK Negeri 1 Purbalingga, 
                 mulai dari Debate, Speech, hingga Storytelling di tingkat kabupaten dan provinsi.
@@ -1063,11 +1065,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Pillar 3 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border-2 border-yellow-200 shadow-[0_4px_0_0_#fde047] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-yellow-400 text-white flex items-center justify-center shadow-md">
+            <div className="p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-yellow-400 text-[#262626] flex items-center justify-center shadow-sm">
                 <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-black text-slate-900">Solid Generation</h3>
+              <h3 className="text-base font-black text-[#262626]">Solid Generation</h3>
               <p className="text-xs font-bold text-slate-600 leading-relaxed">
                 Koneksi hangat antar-angkatan, dari 59 pengurus Angkatan 20 yang membimbing hingga 
                 {' '}{membersCount.a21} adik-adik Angkatan 21 yang antusias berkarya bersama.
@@ -1094,7 +1096,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Speaking Division */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-blue-300 shadow-[0_6px_0_0_#2563eb] space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
@@ -1130,7 +1132,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Writing Division */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-green-300 shadow-[0_6px_0_0_#16a34a] space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center shadow-md shrink-0">
@@ -1206,56 +1208,40 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 title: 'Top Speaking Star',
                 role: 'Paling Aktif Berbicara',
                 desc: 'Selalu berani menyuarakan opini dan percaya diri dalam sesi conversation.',
-                badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
                 icon: 'mic' as EcFeatureKind,
-                accent: 'border-blue-300 shadow-[0_4px_0_0_#93c5fd]',
               },
               {
                 title: 'Word Quiz Master',
                 role: 'Ketangkasan Kuis Tertinggi',
                 desc: 'Peraih skor tertinggi dan ketelitian vocabulary terbaik di kuis EC Arena.',
-                badgeColor: 'bg-yellow-100 text-yellow-900 border-yellow-300',
                 icon: 'bolt' as EcFeatureKind,
-                accent: 'border-yellow-300 shadow-[0_4px_0_0_#fde047]',
               },
               {
                 title: 'Full Attendance Hero',
                 role: '100% Kehadiran Konsisten',
                 desc: 'Selalu hadir tepat waktu dan tidak pernah melewatkan satu sesi eskul pun.',
-                badgeColor: 'bg-green-100 text-green-800 border-green-300',
                 icon: 'shield' as EcFeatureKind,
-                accent: 'border-green-300 shadow-[0_4px_0_0_#bbf7d0]',
               },
               {
                 title: 'Best Team Player',
                 role: 'Kolaborasi & Icebreaker',
                 desc: 'Mencairkan suasana kelompok dan membantu teman sekelas lebih percaya diri.',
-                badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
                 icon: 'team' as EcFeatureKind,
-                accent: 'border-sky-300 shadow-[0_4px_0_0_#bae6fd]',
               },
             ].map((card, idx) => (
               <div
                 key={idx}
-                className={`p-5 rounded-3xl bg-white border-2 ${card.accent} card-lift space-y-3 flex flex-col justify-between`}
+                className="p-5 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] card-lift space-y-3 flex flex-col justify-between"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <EcFeatureIcon kind={card.icon} />
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg border ${card.badgeColor}`}>
-                      A21 Star
-                    </span>
-                  </div>
-                  <h4 className="font-black text-base text-slate-900 leading-snug">{card.title}</h4>
-                  <p className="text-[11px] font-black text-slate-600">{card.role}</p>
+                <div className="space-y-2.5">
+                  <EcFeatureIcon kind={card.icon} />
+                  <h4 className="font-black text-base text-[#262626] leading-snug">{card.title}</h4>
+                  <p className="text-[11px] font-black text-slate-500">{card.role}</p>
                   <p className="text-xs font-bold text-slate-500 leading-relaxed">{card.desc}</p>
                 </div>
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-black text-slate-400">
-                  <span>Dinilai Oleh: Kakak Mentor A20</span>
-                  <span className="inline-flex items-center gap-1 text-yellow-700 font-extrabold">
-                    <EcStarMark className="w-3.5 h-3.5" />
-                    <span>Active</span>
-                  </span>
+                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-slate-400">
+                  <span>Dinilai Kakak Mentor A20</span>
+                  <EcStarMark className="w-3.5 h-3.5" />
                 </div>
               </div>
             ))}
@@ -1564,7 +1550,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   key={idx}
                   className={`rounded-2xl border-2 transition-[transform,box-shadow,background-color,border-color,color] overflow-hidden ${
                     isOpen
-                      ? 'bg-slate-50 border-blue-400 shadow-[0_3px_0_0_#93c5fd]'
+                      ? 'bg-slate-50 border-slate-300 shadow-[0_3px_0_0_#e2e8f0]'
                       : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
                   }`}
                 >
@@ -1613,7 +1599,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </p>
           </div>
 
-          <div className="p-6 sm:p-8 rounded-3xl bg-slate-50 border-2 border-blue-300 shadow-[0_6px_0_0_#2563eb] space-y-4">
+          <div className="p-6 sm:p-8 rounded-3xl bg-white border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] space-y-4">
             {submitSuccess ? (
               <div className="text-center py-8 space-y-4 animate-scale-up">
                 <div className="w-16 h-16 mx-auto rounded-3xl bg-green-100 text-green-600 border-2 border-green-300 flex items-center justify-center shadow-md">
