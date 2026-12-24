@@ -361,3 +361,104 @@ export const EcEmptyArt: React.FC<{
     </svg>
   );
 };
+
+export const EcWaveDivider: React.FC<{
+  top?: string;
+  bottom?: string;
+  flip?: boolean;
+}> = ({ top = '#F4F7FC', bottom = '#FFFFFF', flip = false }) => (
+  <div
+    className="w-full overflow-hidden leading-none -my-px select-none pointer-events-none"
+    style={{ backgroundColor: top }}
+    aria-hidden="true"
+  >
+    <svg
+      viewBox="0 0 1440 56"
+      preserveAspectRatio="none"
+      className={`block w-full h-7 sm:h-11 ${flip ? 'scale-x-[-1]' : ''}`}
+    >
+      <path
+        d="M0,28 C240,56 480,0 720,26 C960,52 1200,4 1440,28 L1440,56 L0,56 Z"
+        fill={bottom}
+      />
+    </svg>
+  </div>
+);
+
+export type EcEventKind = 'stage' | 'camp' | 'award' | 'cake';
+
+export const EcEventBadge: React.FC<{ kind: EcEventKind; className?: string }> = ({
+  kind,
+  className = 'w-11 h-11',
+}) => {
+  if (kind === 'stage') {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+        <rect x="2" y="5" width="44" height="41" rx="14" fill="#93c5fd" />
+        <rect x="2" y="2" width="44" height="41" rx="14" fill="#dbeafe" stroke="#2563eb" strokeWidth="2.4" />
+        <path d="M12 12h24v16l-6-4-6 4-6-4-6 4V12z" fill="#2563eb" stroke="#1e40af" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="24" cy="20" r="3.2" fill="#facc15" />
+        <rect x="10" y="31" width="28" height="4.5" rx="2.2" fill="#1d4ed8" />
+      </svg>
+    );
+  }
+  if (kind === 'camp') {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+        <rect x="2" y="5" width="44" height="41" rx="14" fill="#86efac" />
+        <rect x="2" y="2" width="44" height="41" rx="14" fill="#dcfce7" stroke="#16a34a" strokeWidth="2.4" />
+        <path d="M24 11L9 34h30L24 11z" fill="#16a34a" stroke="#15803d" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M24 21l-5.5 13h11L24 21z" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="35" cy="14" r="3" fill="#facc15" />
+      </svg>
+    );
+  }
+  if (kind === 'award') {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+        <rect x="2" y="5" width="44" height="41" rx="14" fill="#7dd3fc" />
+        <rect x="2" y="2" width="44" height="41" rx="14" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2.4" />
+        <path d="M18 27l-3 10 9-4.2L33 37l-3-10" fill="#2563eb" stroke="#1e40af" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="24" cy="19" r="9.5" fill="#facc15" stroke="#ca8a04" strokeWidth="2.2" />
+        <path d="M24 13.5l1.6 3.3 3.7.5-2.7 2.5.7 3.6-3.3-1.8-3.3 1.8.7-3.6-2.7-2.5 3.7-.5L24 13.5z" fill="#ffffff" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <rect x="2" y="5" width="44" height="41" rx="14" fill="#fde047" />
+      <rect x="2" y="2" width="44" height="41" rx="14" fill="#fef9c3" stroke="#ca8a04" strokeWidth="2.4" />
+      <rect x="12" y="23" width="24" height="12" rx="4" fill="#dc2626" stroke="#991b1b" strokeWidth="1.8" />
+      <path d="M12 26.5c3 2.5 6 0 9 0s6 2.5 9 0 4.5-1.5 6 0" stroke="#fef9c3" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="22.3" y="14" width="3.4" height="9" rx="1.5" fill="#2563eb" />
+      <path d="M24 8.5c1.8 2 2.4 3.4 1.2 4.8a1.7 1.7 0 0 1-2.4 0c-1.2-1.4-.6-2.8 1.2-4.8z" fill="#facc15" stroke="#ca8a04" strokeWidth="1.2" />
+    </svg>
+  );
+};
+
+export const EcEmblemShowcase: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`relative mx-auto w-fit ${className}`}>
+    {/* Orbital dashed accent ring */}
+    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-blue-200 shadow-[0_6px_0_0_#bfdbfe] p-2.5 flex items-center justify-center">
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
+        className="absolute -inset-2.5 w-[calc(100%+20px)] h-[calc(100%+20px)] pointer-events-none"
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r="56"
+          stroke="#93c5fd"
+          strokeWidth="2"
+          strokeDasharray="6 7"
+          strokeLinecap="round"
+        />
+      </svg>
+      <img src="/logo.png" alt="Logo Resmi English Club SMEGA" className="w-full h-full object-contain" />
+      <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-yellow-100 border-2 border-yellow-400 shadow-[0_2px_0_0_#ca8a04] flex items-center justify-center">
+        <EcStarMark className="w-4 h-4" />
+      </div>
+    </div>
+  </div>
+);
