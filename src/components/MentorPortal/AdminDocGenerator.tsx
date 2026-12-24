@@ -635,7 +635,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  👤 1 Pembina
+1 Pembina
                 </button>
                 <button
                   type="button"
@@ -649,7 +649,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  👥 2 Pembina Sekaligus
+2 Pembina Sekaligus
                 </button>
               </div>
             </div>
@@ -719,7 +719,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     }}
                     className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
-                    👨‍🏫 Pak Nanang
+Pak Nanang
                   </button>
                   <button
                     type="button"
@@ -736,7 +736,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     }}
                     className="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
-                    👩‍🏫 Bu Rita
+Bu Rita
                   </button>
                   <button
                     type="button"
@@ -749,7 +749,7 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
                     }}
                     className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer flex items-center gap-1"
                   >
-                    🔄 Reset Default (Keduanya)
+Reset Default (Keduanya)
                   </button>
                 </div>
               </div>
@@ -865,8 +865,8 @@ export const AdminDocGenerator: React.FC<AdminDocGeneratorProps> = ({
 
               <p className="text-[11px] text-slate-500 font-medium">
                 {pembinaMode === 'single'
-                  ? '💡 Di lembar surat Word, tanda tangan pembina akan dicetak rapi di posisi tengah bawah.'
-                  : '💡 Di lembar surat Word, Pembina I dan Pembina II dicetak berdampingan 2 kolom sehingga tidak menggeser halaman lampiran.'}
+                  ? 'Di lembar surat Word, tanda tangan pembina akan dicetak rapi di posisi tengah bawah.'
+                  : 'Di lembar surat Word, Pembina I dan Pembina II dicetak berdampingan 2 kolom sehingga tidak menggeser halaman lampiran.'}
               </p>
             </div>
           </div>

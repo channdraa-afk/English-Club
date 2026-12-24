@@ -69,29 +69,29 @@ export const StructureView: React.FC<StructureViewProps> = ({
   // 6. Baru semua sie lainnya
   const sections = [
     {
-      title: '👑 Ketua Umum',
+      title: 'Ketua Umum',
       filter: (m: Member) => m.position === 'Ketua',
       isSolo: true,
       badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
     },
     {
-      title: '🛡️ Wakil Ketua',
+      title: 'Wakil Ketua',
       filter: (m: Member) => m.position === 'Wakil Ketua',
       isSolo: true,
       badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
     },
     {
-      title: '📋 Sekretaris',
+      title: 'Sekretaris',
       filter: (m: Member) => m.position === 'Sekretaris',
       badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
     },
     {
-      title: '💰 Bendahara',
+      title: 'Bendahara',
       filter: (m: Member) => m.position === 'Bendahara',
       badgeColor: 'bg-teal-100 text-teal-800 border-teal-300',
     },
     {
-      title: '✨ Ketua Divisi',
+      title: 'Ketua Divisi',
       filter: (m: Member) =>
         m.position.includes('Ketua Divisi') ||
         m.name.toLowerCase().includes('hanan aditya') ||
@@ -222,7 +222,7 @@ export const StructureView: React.FC<StructureViewProps> = ({
                       title={
                         isKetua
                           ? isSuperAdmin
-                            ? '👑 Super Admin Aktif'
+                            ? 'Super Admin Aktif'
                             : 'Tap 3x untuk Akses Rahasia Ketua'
                           : undefined
                       }
@@ -274,7 +274,7 @@ export const StructureView: React.FC<StructureViewProps> = ({
 
                       {isDouble && (
                         <span className="mt-2 inline-block text-[9px] font-black px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-300">
-                          🌟 Double Job
+Double Job
                         </span>
                       )}
                     </div>

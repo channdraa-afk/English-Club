@@ -111,7 +111,7 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
       sound.playError();
       // Rollback optimistic state
       setOptimisticAttendance((prev) => ({ ...prev, [key]: currentlyAttended }));
-      setAssistToast(`⚠️ Gagal menyimpan perubahan: ${err.message || 'Error database'}`);
+      setAssistToast(`Gagal menyimpan perubahan: ${err.message || 'Error database'}`);
     }
   };
 
@@ -382,7 +382,7 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
 
     if (absentCount === 0) {
       sound.playSuccess();
-      setWaNotice('Alhamdulillah, seluruh pengurus Angkatan 20 tercatat hadir pada agenda sesi ini! 🎉');
+      setWaNotice('Alhamdulillah, seluruh pengurus Angkatan 20 tercatat hadir pada agenda sesi ini!');
       setTimeout(() => setWaNotice(null), 4000);
       return;
     }
@@ -398,18 +398,18 @@ export const MentorDisciplineRadar: React.FC<MentorDisciplineRadarProps> = ({
 
     const meetingTitle = activeMeetingForWA.title || 'Agenda Pertemuan Eskul';
 
-    let text = `📢 *KONFIRMASI KEHADIRAN PENGURUS A20 — ENGLISH CLUB SMEGA*\n`;
-    text += `📅 *Sesi Pertemuan:* ${meetingTitle}\n`;
-    text += `🗓️ *Hari/Tanggal:* ${meetingDateFormatted}\n`;
-    text += `👥 *Belum Hadir / Belum Presensi:* ${absentCount} Pengurus (${presentCount} Hadir)\n\n`;
+    let text = `*KONFIRMASI KEHADIRAN PENGURUS A20 — ENGLISH CLUB SMEGA*\n`;
+    text += `*Sesi Pertemuan:* ${meetingTitle}\n`;
+    text += `*Hari/Tanggal:* ${meetingDateFormatted}\n`;
+    text += `*Belum Hadir / Belum Presensi:* ${absentCount} Pengurus (${presentCount} Hadir)\n\n`;
     text += `Berikut rekan pengurus Angkatan 20 yang tidak tercatat hadir pada agenda sesi ini:\n`;
 
     absentList.forEach((mentor, idx) => {
       text += `${idx + 1}. ${mentor.name} — *${mentor.position}* (${mentor.class_name})\n`;
     });
 
-    text += `\n⚠️ *Catatan Sie Kedisiplinan:*
-Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki kendala mendesak/tugas sekolah, mohon segera memberikan konfirmasi kejelasan langsung ke Sie Kedisiplinan yaa agar rekap kehadiran shift tetap tercatat rapi. Terima kasih atas kerjasamanya! 🙏✨`;
+    text += `\n*Catatan Sie Kedisiplinan:*
+Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki kendala mendesak/tugas sekolah, mohon segera memberikan konfirmasi kejelasan langsung ke Sie Kedisiplinan yaa agar rekap kehadiran shift tetap tercatat rapi. Terima kasih atas kerjasamanya!`;
 
     navigator.clipboard.writeText(text).then(() => {
       sound.playSuccess();
@@ -680,14 +680,13 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
           </span>
           {radarMode === 'monthly' && holidayMeetings.length > 0 && (
             <span className="flex items-center gap-1 bg-amber-500/20 text-amber-200 px-2.5 py-1 rounded-xl border border-amber-400/40" title="Sesi libur sekolah otomatis dihitung sebagai dispensasi kuota shift agar pengurus tidak dirugikan">
-              <span className="text-xs">🏖️</span>
               <span>{holidayMeetings.length} Sesi Libur (Dispen Kuota Shift)</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* 🍂 BILAH PEMILIH BULAN TAKTIL (UNTUK KEDIS) */}
+      {/*BILAH PEMILIH BULAN TAKTIL (UNTUK KEDIS) */}
       {radarMode === 'monthly' && (
         <div className="no-print bg-white p-4 sm:p-5 rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
@@ -706,7 +705,7 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
             </div>
 
             <span className="text-xs font-black text-indigo-900 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-xl">
-              📅 Periode Aktif: {formatMonthTitle(selectedMonth)}
+Periode Aktif: {formatMonthTitle(selectedMonth)}
             </span>
           </div>
 
@@ -725,7 +724,7 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-200 shadow-[0_2px_0_0_#cbd5e1]'
                 }`}
               >
-                <span>📅 {formatMonthTitle(m)}</span>
+                <span>{formatMonthTitle(m)}</span>
               </button>
             ))}
 
@@ -1011,9 +1010,9 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
               className="px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-2xl text-xs font-black text-slate-700 focus:bg-white focus:border-slate-800 focus:outline-none"
             >
               <option value="all">Semua Status</option>
-              <option value="critical">🔴 Kritis (0x)</option>
-              <option value="warning">{radarMode === 'monthly' ? '🟡 Kurang (1x)' : '🟡 Kurang (<50%)'}</option>
-              <option value="safe">{radarMode === 'monthly' ? '🟢 Aman (≥2x)' : '🟢 Aman (≥50%)'}</option>
+              <option value="critical">Kritis (0x)</option>
+              <option value="warning">{radarMode === 'monthly' ? 'Kurang (1x)' : 'Kurang (<50%)'}</option>
+              <option value="safe">{radarMode === 'monthly' ? 'Aman (≥2x)' : 'Aman (≥50%)'}</option>
             </select>
 
             {/* Sort Toggle */}
@@ -1142,7 +1141,7 @@ Bagi rekan-rekan pengurus di atas yang kemarin berhalangan hadir atau memiliki k
                                 title={`Sesi Libur Resmi: ${m.title} (${m.meeting_date})${m.holiday_reason ? ` — ${m.holiday_reason}` : ''} • Otomatis dispensasi kuota shift`}
                                 className="px-2 py-0.5 rounded-lg text-[10px] font-black flex items-center gap-1 bg-amber-100/90 text-amber-950 border border-amber-300 shadow-[0_1px_0_0_#fde68a]"
                               >
-                                🏖️ Tgl {m.meeting_date.slice(8)} (Libur{m.holiday_reason ? `: ${m.holiday_reason}` : ''})
+Tgl {m.meeting_date.slice(8)} (Libur{m.holiday_reason ? `: ${m.holiday_reason}` : ''})
                                 <span className="text-[9px] px-1 py-0.2 rounded bg-amber-200 text-amber-900 font-extrabold">Dispen</span>
                               </span>
                             );

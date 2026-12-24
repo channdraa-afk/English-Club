@@ -14,6 +14,7 @@ import {
 import { Member, Meeting, TalentStar, CompetitionCategory } from '../../types/database';
 import { sound } from '../../lib/audio';
 import { safeStorage } from '../../lib/storage';
+import { EcMedalIcon } from '../EcVectors';
 
 export const COMPETITION_CATEGORIES: { 
   id: CompetitionCategory; 
@@ -22,21 +23,21 @@ export const COMPETITION_CATEGORIES: {
   color: string;
   badgeBg: string;
 }[] = [
-  { id: 'speech', label: 'Speech Contest', icon: '🎙️', color: 'text-purple-700 bg-purple-100 border-purple-300', badgeBg: 'bg-purple-50 text-purple-700 border-purple-200' },
-  { id: 'storytelling', label: 'Storytelling', icon: '📖', color: 'text-blue-700 bg-blue-100 border-blue-300', badgeBg: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { id: 'debate', label: 'English Debate', icon: '⚔️', color: 'text-rose-700 bg-rose-100 border-rose-300', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200' },
-  { id: 'newscasting', label: 'Newscasting', icon: '📺', color: 'text-amber-800 bg-amber-100 border-amber-300', badgeBg: 'bg-amber-50 text-amber-800 border-amber-200' },
-  { id: 'scrabble', label: 'Scrabble', icon: '🔠', color: 'text-emerald-700 bg-emerald-100 border-emerald-300', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  { id: 'spelling_bee', label: 'Spelling Bee', icon: '🐝', color: 'text-yellow-800 bg-yellow-100 border-yellow-300', badgeBg: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
-  { id: 'read_aloud', label: 'Read Aloud', icon: '🗣️', color: 'text-cyan-700 bg-cyan-100 border-cyan-300', badgeBg: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
-  { id: 'general_active', label: 'Lain-lainnya', icon: '✨', color: 'text-indigo-700 bg-indigo-100 border-indigo-300', badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  { id: 'speech', label: 'Speech Contest', icon: 'SP', color: 'text-sky-700 bg-sky-100 border-sky-300', badgeBg: 'bg-sky-50 text-sky-700 border-sky-200' },
+  { id: 'storytelling', label: 'Storytelling', icon: 'ST', color: 'text-blue-700 bg-blue-100 border-blue-300', badgeBg: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { id: 'debate', label: 'English Debate', icon: 'DB', color: 'text-red-700 bg-red-100 border-red-300', badgeBg: 'bg-red-50 text-red-700 border-red-200' },
+  { id: 'newscasting', label: 'Newscasting', icon: 'NC', color: 'text-yellow-800 bg-yellow-100 border-yellow-300', badgeBg: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
+  { id: 'scrabble', label: 'Scrabble', icon: 'SC', color: 'text-green-700 bg-green-100 border-green-300', badgeBg: 'bg-green-50 text-green-700 border-green-200' },
+  { id: 'spelling_bee', label: 'Spelling Bee', icon: 'SB', color: 'text-yellow-800 bg-yellow-100 border-yellow-300', badgeBg: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
+  { id: 'read_aloud', label: 'Read Aloud', icon: 'RA', color: 'text-sky-700 bg-sky-100 border-sky-300', badgeBg: 'bg-sky-50 text-sky-700 border-sky-200' },
+  { id: 'general_active', label: 'Lain-lainnya', icon: 'LN', color: 'text-blue-700 bg-blue-100 border-blue-300', badgeBg: 'bg-blue-50 text-blue-700 border-blue-200' },
 ];
 
 export const getTierInfo = (starCount: number) => {
   if (starCount >= 6) {
     return {
       title: 'Champion Talent',
-      badge: '🥇 Prioritas Delegasi SMEGA',
+      badge: 'Prioritas Delegasi SMEGA',
       color: 'bg-amber-500 text-white border-amber-600 shadow-[0_2px_0_0_#b45309]',
       textGrad: 'text-amber-700'
     };
@@ -44,7 +45,7 @@ export const getTierInfo = (starCount: number) => {
   if (starCount >= 3) {
     return {
       title: 'Active Speaker',
-      badge: '🥈 Kandidat Delegasi',
+      badge: 'Kandidat Delegasi',
       color: 'bg-indigo-500 text-white border-indigo-600 shadow-[0_2px_0_0_#4338ca]',
       textGrad: 'text-indigo-700'
     };
@@ -52,7 +53,7 @@ export const getTierInfo = (starCount: number) => {
   if (starCount >= 1) {
     return {
       title: 'Rising Star',
-      badge: '🥉 Bibit Potensial',
+      badge: 'Bibit Potensial',
       color: 'bg-emerald-500 text-white border-emerald-600 shadow-[0_2px_0_0_#047857]',
       textGrad: 'text-emerald-700'
     };
@@ -288,7 +289,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
               <span>Talent Scout & Radar Delegasi Lomba</span>
             </div>
             <h2 className="text-xl md:text-2xl font-black tracking-tight">
-              ⭐ Radar Bibit Lomba Angkatan 21
+Radar Bibit Lomba Angkatan 21
             </h2>
             <p className="text-xs md:text-sm text-amber-100 font-bold mt-1 max-w-xl leading-relaxed">
               Tandai adik kelas yang aktif, vokal, dan potensial untuk dibina menjadi delegasi lomba bahasa Inggris SMEGA. 
@@ -318,13 +319,12 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
               <h3 className="text-base font-black text-slate-800">Podium Bibit Teraktif (Top 3)</h3>
             </div>
             <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-              🔥 Kandidat Delegasi Terkuat
+Kandidat Delegasi Terkuat
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
             {leaderboardTop3.map((item, idx) => {
-              const rankIcons = ['🥇', '🥈', '🥉'];
               const borderColors = [
                 'border-amber-400 bg-amber-50/60 shadow-[0_3px_0_0_#fcd34d]',
                 'border-slate-300 bg-slate-50 shadow-[0_3px_0_0_#cbd5e1]',
@@ -342,7 +342,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                   className={`p-4 rounded-2xl border-2 ${borderColors[idx] || 'border-slate-200'} flex items-center justify-between cursor-pointer hover:scale-[1.01] active:scale-[0.99] transition-transform`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{rankIcons[idx]}</span>
+                    <EcMedalIcon rank={(idx + 1) as 1 | 2 | 3} className="w-7 h-7" />
                     <div>
                       <h4 className="text-sm font-black text-slate-800 leading-tight">
                         {item.member.name}
@@ -386,7 +386,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
             >
               {meetings.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.is_active ? '🟢 [AKTIF] ' : ''}{m.title} ({new Date(m.meeting_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})
+                  {m.is_active ? '[AKTIF] ': ''}{m.title} ({new Date(m.meeting_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})
                 </option>
               ))}
             </select>
@@ -428,9 +428,9 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
               onChange={(e) => setSortBy(e.target.value as any)}
               className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-xs sm:text-sm font-black text-slate-700 focus:outline-none focus:border-amber-500 transition-colors min-h-[44px]"
             >
-              <option value="stars_desc">⭐ Bintang Terbanyak</option>
-              <option value="name_asc">🔤 Nama (A - Z)</option>
-              <option value="class_asc">🏫 Urut Kelas</option>
+              <option value="stars_desc">Bintang Terbanyak</option>
+              <option value="name_asc">Nama (A - Z)</option>
+              <option value="class_asc">Urut Kelas</option>
             </select>
           </div>
         </div>
@@ -500,7 +500,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                     {sessionStar && (
                       <div className="mt-1 flex items-center gap-2 flex-wrap text-xs">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black border ${categoryInfo?.badgeBg || 'bg-slate-100 text-slate-700'}`}>
-                          <span>{categoryInfo?.icon || '⭐'}</span>
+                          <span className="font-black text-[10px] tracking-wider">{categoryInfo?.icon || 'ST'}</span>
                           <span>{categoryInfo?.label || sessionStar.category}</span>
                         </span>
                         <span className="text-slate-600 italic line-clamp-1 max-w-xs md:max-w-md font-medium text-[11px]">
@@ -620,7 +620,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'
                         }`}
                       >
-                        <span className="text-base">{cat.icon}</span>
+                        <span className="text-xs font-black tracking-wider">{cat.icon}</span>
                         <span className="truncate">{cat.label}</span>
                       </button>
                     );
@@ -677,7 +677,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                   className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black border-2 border-amber-600 shadow-[0_3px_0_0_#b45309] active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5"
                 >
                   <Star className="w-4 h-4 fill-white" />
-                  <span>{isSubmitting ? 'Menyimpan...' : 'Sematkan Bintang ⭐'}</span>
+                  <span>{isSubmitting ? 'Menyimpan...' : 'Sematkan Bintang '}</span>
                 </button>
               </div>
             </form>
@@ -702,7 +702,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xs font-bold text-slate-500">Kelas {historyMember.class_name}</span>
                     <span className="text-xs font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                      ⭐ {(starsByMemberId.get(historyMember.id) || []).length} Bintang
+{(starsByMemberId.get(historyMember.id) || []).length} Bintang
                     </span>
                   </div>
                 </div>
@@ -739,7 +739,7 @@ export const TalentScoutA21: React.FC<TalentScoutA21Props> = ({
                       {/* Baris Atas: Tanggal Sesi & Cabang Lomba */}
                       <div className="flex items-center justify-between gap-2">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black border ${cat?.badgeBg || 'bg-white text-slate-700'}`}>
-                          <span>{cat?.icon || '⭐'}</span>
+                          <span className="text-[10px] font-black tracking-wider">{cat?.icon || 'ST'}</span>
                           <span>{cat?.label || star.category}</span>
                         </span>
 

@@ -16,6 +16,7 @@ import {
 import { Member, Meeting, Attendance } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
+import { EcEmptyArt, EcMoodIcon } from '../EcVectors';
 import { supabase } from '../../lib/supabase';
 import { getScheduleStatus } from '../../lib/schedule';
 import { safeStorage } from '../../lib/storage';
@@ -184,7 +185,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       console.error('Error in Super Admin A20 assist:', err);
       sound.playError();
       setOptimisticAssistMap((prev) => ({ ...prev, [key]: currentlyAttended }));
-      setAssistToast(`⚠️ Gagal menyimpan: ${err.message || 'Database error'}`);
+      setAssistToast(`Gagal menyimpan: ${err.message || 'Database error'}`);
     }
   };
 
@@ -363,8 +364,8 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
       {/* Main Attendance Card */}
       {scheduleStatus.isHoliday ? (
         <div className="bg-white rounded-3xl border-2 border-yellow-300 shadow-[0_6px_0_0_#fde047] p-8 text-center space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-yellow-100 text-yellow-700 border-2 border-yellow-300 flex items-center justify-center text-3xl">
-            🏖️
+          <div className="mx-auto flex items-center justify-center">
+            <EcEmptyArt kind="holiday" className="w-16 h-16" />
           </div>
           <div>
             <span className="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-black uppercase tracking-wider mb-2">
@@ -374,7 +375,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
               {activeMeeting?.holiday_reason || 'Kegiatan English Club Ditiadakan'}
             </h2>
             <p className="text-xs sm:text-sm font-bold text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-              Presensi dan evaluasi ditiadakan untuk seluruh 59 pengurus Angkatan 20 (0 Alpa). Selamat beristirahat dan sampai jumpa di hari Rabu minggu depan! ✨
+              Presensi dan evaluasi ditiadakan untuk seluruh 59 pengurus Angkatan 20 (0 Alpa). Selamat beristirahat dan sampai jumpa di hari Rabu minggu depan!
             </p>
           </div>
         </div>
@@ -531,7 +532,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                         : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
-                    <span className="text-xl">🤩</span>
+                    <EcMoodIcon mood="super_fun" className="w-7 h-7" />
                     <span>Lancar Banget</span>
                   </button>
 
@@ -547,7 +548,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                         : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
-                    <span className="text-xl">👍</span>
+                    <EcMoodIcon mood="okay" className="w-7 h-7" />
                     <span>Cukup Baik</span>
                   </button>
 
@@ -563,7 +564,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
                         : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
-                    <span className="text-xl">⚠️</span>
+                    <EcMoodIcon mood="boring" className="w-7 h-7" />
                     <span>Banyak Kendala</span>
                   </button>
                 </div>
@@ -646,7 +647,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
         <div className="bg-white rounded-3xl border-2 border-blue-300 shadow-[0_6px_0_0_#bfdbfe] p-5 space-y-4">
           {selectedAssistMeeting.is_holiday && (
             <div className="p-3.5 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-yellow-950 text-xs font-bold flex items-center gap-2">
-              <span className="text-base">🏖️</span>
+              
               <span>
                 <strong>Sesi {selectedAssistMeeting.title} Resmi Diliburkan ({selectedAssistMeeting.holiday_reason || 'PJJ / Libur Sekolah'}).</strong> Seluruh pengurus tidak dihitung alpa di radar kedisiplinan.
               </span>
@@ -694,7 +695,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
               >
                 {availableAssistMeetings.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.meeting_date} — {m.title} {m.is_active ? '(🟢 Sesi Aktif)' : '(📁 Arsip)'}
+                    {m.meeting_date} — {m.title} {m.is_active ? '(Sesi Aktif)' : '(Arsip)'}
                   </option>
                 ))}
               </select>
@@ -816,7 +817,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
 
             <div className="text-center space-y-3 pt-2">
               <div className="w-16 h-16 mx-auto rounded-3xl bg-blue-100 text-blue-700 border-2 border-blue-300 flex items-center justify-center shadow-md">
-                <span className="text-3xl">🕵️‍♂️</span>
+                <Clock className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-black text-slate-900 leading-tight">
                 Oops! Terlalu Cepat...
@@ -839,7 +840,7 @@ export const MentorAttendance: React.FC<MentorAttendanceProps> = ({
               }}
               className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black border-2 border-blue-800 shadow-[0_4px_0_0_#1e3a8a] active:translate-y-1 active:shadow-none transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer"
             >
-              Oke, Aku Paham 🙏
+              Oke, Aku Paham
             </button>
           </div>
         </div>

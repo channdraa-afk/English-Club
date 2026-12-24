@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Sparkles, MessageSquareHeart, User, HeartHandshake, ShieldAlert, AlertTriangle, Calendar, Filter } from 'lucide-react';
+import { Sparkles, MessageSquareHeart, User, HeartHandshake, ShieldAlert, AlertTriangle, Calendar, Filter, ClipboardList } from 'lucide-react';
 import { Attendance, Member, Meeting } from '../../types/database';
 import { sound } from '../../lib/audio';
 import { resolveAttendanceType } from '../../lib/attendance';
+import { EcMoodIcon } from '../EcVectors';
 
 interface AgendaVaultProps {
   attendances: Attendance[];
@@ -196,7 +197,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
         </div>
       </div>
 
-      {/* 📅 BILAH SELEKTOR SESI TAKTIL (PER-SESI EVALUATION COCKPIT) */}
+      {/*BILAH SELEKTOR SESI TAKTIL (PER-SESI EVALUATION COCKPIT) */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
           <div className="flex items-center gap-2">
@@ -215,8 +216,8 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
 
           <span className="text-[11px] font-black px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700">
             {selectedMeetingId === 'all'
-              ? '🌐 Mode Kumulatif'
-              : `📅 Sesi: ${activeMeetingObj?.title || 'Terpilih'}`}
+              ? 'Mode Kumulatif'
+              : `Sesi: ${activeMeetingObj?.title || 'Terpilih'}`}
           </span>
         </div>
 
@@ -236,7 +237,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
               }`}
             >
               <span>
-                {primaryMeeting.is_active ? '🟢 Sesi Aktif' : '📁 Sesi Terbaru'} (
+                {primaryMeeting.is_active ? 'Sesi Aktif' : 'Sesi Terbaru'} (
                 {new Date(primaryMeeting.meeting_date).toLocaleDateString('id-ID', {
                   day: 'numeric',
                   month: 'short',
@@ -261,7 +262,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
               }`}
             >
               <span>
-                📄 Pekan Lalu (
+Pekan Lalu (
                 {new Date(previousMeeting.meeting_date).toLocaleDateString('id-ID', {
                   day: 'numeric',
                   month: 'short',
@@ -284,7 +285,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-2 border-slate-200'
             }`}
           >
-            <span>🌐 Semua Sesi (Gabungan)</span>
+            <span>Semua Sesi (Gabungan)</span>
           </button>
 
           {/* 4. Dropdown Arsip Sesi Lainnya */}
@@ -310,7 +311,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
                 }`}
               >
                 <option value="" disabled className="text-slate-900 bg-white">
-                  📁 Arsip Sesi Lainnya ({olderMeetings.length})...
+Arsip Sesi Lainnya ({olderMeetings.length})...
                 </option>
                 {olderMeetings.map((m) => (
                   <option key={m.id} value={m.id} className="text-slate-900 bg-white">
@@ -323,7 +324,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
         </div>
       </div>
 
-      {/* 🎯 SUMMARY KPI CARDS: SEKALIGUS TOMBOL FILTER 1-KLIK ("BORING DOANG / OKAY DOANG") */}
+      {/*SUMMARY KPI CARDS: SEKALIGUS TOMBOL FILTER 1-KLIK ("BORING DOANG / OKAY DOANG") */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
@@ -358,7 +359,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xl">📋</span>
+              <ClipboardList className="w-5 h-5" />
               <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${
                 selectedRating === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
               }`}>
@@ -387,7 +388,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-2xl">🤩</span>
+              <EcMoodIcon mood="super_fun" className="w-7 h-7" />
               {selectedRating === 'super_fun' && (
                 <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-amber-500 text-white">
                   ✓ Aktif
@@ -414,7 +415,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-2xl">👍</span>
+              <EcMoodIcon mood="okay" className="w-7 h-7" />
               {selectedRating === 'okay' && (
                 <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-blue-600 text-white">
                   ✓ Aktif
@@ -441,7 +442,7 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-2xl">⚠️</span>
+              <EcMoodIcon mood="boring" className="w-7 h-7" />
               {selectedRating === 'boring' && (
                 <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-rose-600 text-white">
                   ✓ Aktif
@@ -478,10 +479,10 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
                 ? 'Menampilkan semua respon ulasan'
                 : `Menyaring khusus respon: ${
                     selectedRating === 'boring'
-                      ? '⚠️ Boring / Kurang'
+                      ? 'Boring / Kurang'
                       : selectedRating === 'okay'
-                      ? '👍 Okay'
-                      : '🤩 Super Fun!'
+                      ? 'Okay'
+                      : 'Super Fun!'
                   }`}
             </p>
           </div>
@@ -536,9 +537,9 @@ export const AgendaVault: React.FC<AgendaVaultProps> = ({
                   </div>
 
                   <span className="text-sm shrink-0">
-                    {item.feedback_rating === 'super_fun' && '🤩 Super Fun'}
-                    {item.feedback_rating === 'okay' && '👍 Okay'}
-                    {item.feedback_rating === 'boring' && '⚠️ Boring'}
+                    {item.feedback_rating === 'super_fun' && 'Super Fun'}
+                    {item.feedback_rating === 'okay' && 'Okay'}
+                    {item.feedback_rating === 'boring' && 'Boring'}
                   </span>
                 </div>
 

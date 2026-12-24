@@ -7,6 +7,7 @@ import {
   Clock, 
   Zap,
   AlertCircle,
+  AlertTriangle,
   X,
   Trash2,
   Calendar,
@@ -595,7 +596,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>{isManualBypass ? '⚡ Override Manual: AKTIF' : '⚡ Buka Manual (Override Jadwal)'}</span>
+            <span>{isManualBypass ? 'Override Manual: AKTIF' : 'Buka Manual (Override Jadwal)'}</span>
           </button>
           <span className="text-[10px] font-bold text-slate-400">
             {isManualBypass ? 'Pintu resmi terbuka bebas jam' : 'Saklar darurat jika jam eskul maju/mundur'}
@@ -612,7 +613,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
                 Sesi Terjadwal English Club
               </span>
               <span className="text-xs font-bold text-indigo-300 bg-indigo-950/80 px-2.5 py-0.5 rounded-md border border-indigo-800">
-                📅 {displaySessionDate}
+{displaySessionDate}
               </span>
             </div>
             <h3 className="text-lg font-black text-white mt-1">
@@ -621,11 +622,11 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
             <p className="text-xs text-slate-400">
               {isHoliday ? (
                 <span className="text-amber-400 font-bold">
-                  🏖️ Status: Sesi Ini Diliburkan ({holidayReason || 'Libur Kegiatan / Ujian'})
+Status: Sesi Ini Diliburkan ({holidayReason || 'Libur Kegiatan / Ujian'})
                 </span>
               ) : (
                 <span className="text-emerald-400 font-bold">
-                  🟢 Status: Sesi Berjalan Terjadwal
+Status: Sesi Berjalan Terjadwal
                 </span>
               )}
             </p>
@@ -643,8 +644,8 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
             >
               <span>
                 {isHoliday
-                  ? '🏖️ Sesi Diliburkan (Klik untuk Buka Kembali)'
-                  : `🌴 Liburkan Sesi: ${displaySessionDate}`}
+                  ? 'Sesi Diliburkan (Klik untuk Buka Kembali)'
+                  : `Liburkan Sesi: ${displaySessionDate}`}
               </span>
             </button>
 
@@ -757,12 +758,12 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
               )}
               {isArchiveSession && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-100 text-slate-700 border border-slate-300">
-                  📁 Arsip Pertemuan Lalu (Tutup)
+Arsip Pertemuan Lalu (Tutup)
                 </span>
               )}
               {isNewSession && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-800 border border-indigo-300">
-                  ✨ Mode Sesi Baru
+Mode Sesi Baru
                 </span>
               )}
             </div>
@@ -790,12 +791,12 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
                     const dateFormatted = m.meeting_date ? formatMeetingDateIndo(m.meeting_date) : m.title;
                     return (
                       <option key={m.id} value={m.id}>
-                        {isMActive ? '🟢 [AKTIF] ' : '📁 [ARSIP] '}
+                        {isMActive ? '[AKTIF] ': '[ARSIP] '}
                         {dateFormatted}
                       </option>
                     );
                   })}
-                  <option value="new">➕ Buat Sesi Baru (Pekan Depan)</option>
+                  <option value="new">Buat Sesi Baru (Pekan Depan)</option>
                 </select>
               </div>
             )}
@@ -807,7 +808,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
               title="Buka sesi baru untuk pertemuan hari Rabu berikutnya"
             >
               <Plus className="w-4 h-4" />
-              <span>➕ Buka Sesi Baru Pekan Depan</span>
+              <span>Buka Sesi Baru Pekan Depan</span>
             </button>
           </div>
         </div>
@@ -1051,7 +1052,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
                 className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-[0_2px_0_0_#f59e0b] active:translate-y-0.5 transition-all cursor-pointer"
               >
                 <Zap className="w-4 h-4 text-amber-600" />
-                <span>⚡ Jadikan Sesi Aktif di Portal Siswa</span>
+                <span>Jadikan Sesi Aktif di Portal Siswa</span>
               </button>
             )}
 
@@ -1143,7 +1144,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
           <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-2xl max-w-md w-full p-6 text-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">🌴</span>
+                <Calendar className="w-6 h-6 text-yellow-700 shrink-0" />
                 <h3 className="font-black text-slate-900 text-base">Konfirmasi Liburkan Sesi</h3>
               </div>
               <button
@@ -1203,7 +1204,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
           <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-2xl max-w-md w-full p-6 text-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">🗑️</span>
+                <Trash2 className="w-6 h-6 text-red-600 shrink-0" />
                 <h3 className="font-black text-slate-900 text-base">
                   Kosongkan Presensi Sesi Ini?
                 </h3>
@@ -1264,7 +1265,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
           <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-2xl max-w-md w-full p-6 text-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">⚠️</span>
+                <AlertTriangle className="w-6 h-6 text-yellow-700 shrink-0" />
                 <h3 className="font-black text-slate-900 text-base">
                   Hapus Sesi Pertemuan?
                 </h3>
@@ -1325,7 +1326,7 @@ export const MeetingControl: React.FC<MeetingControlProps> = ({
           <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-2xl max-w-md w-full p-6 text-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">⚡</span>
+                <Zap className="w-6 h-6 text-blue-600 shrink-0" />
                 <h3 className="font-black text-slate-900 text-base">
                   Jadikan Sesi Ini Aktif?
                 </h3>

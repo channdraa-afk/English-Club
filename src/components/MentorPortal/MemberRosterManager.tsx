@@ -710,7 +710,7 @@ export const MemberRosterManager: React.FC<MemberRosterManagerProps> = ({
                 }}
                 className="text-[11px] font-black text-rose-600 hover:text-rose-800 underline cursor-pointer"
               >
-                {isDangerZoneOpen ? 'Tutup Opsi Hapus' : 'Opsi Hapus Permanen ⚠️'}
+                {isDangerZoneOpen ? 'Tutup Opsi Hapus' : 'Opsi Hapus Permanen '}
               </button>
 
               <div className="flex items-center gap-2">
@@ -748,7 +748,7 @@ export const MemberRosterManager: React.FC<MemberRosterManagerProps> = ({
                   <div className="text-xs text-rose-950 font-bold space-y-1">
                     <p className="font-black text-rose-700">Hapus Permanen dari Database (Hard Delete)</p>
                     <p className="text-[11px] text-rose-900 font-medium leading-relaxed">
-                      ⚠️ <span className="font-black">PERINGATAN SAKRAL:</span> Tindakan ini akan menghapus siswa ini secara total dari database beserta seluruh riwayat absensinya. Hanya gunakan ini jika salah ketik nama dobel!
+<span className="font-black">PERINGATAN SAKRAL:</span> Tindakan ini akan menghapus siswa ini secara total dari database beserta seluruh riwayat absensinya. Hanya gunakan ini jika salah ketik nama dobel!
                     </p>
                   </div>
                 </div>
@@ -778,7 +778,7 @@ export const MemberRosterManager: React.FC<MemberRosterManagerProps> = ({
                     {isSubmitting
                       ? 'MENGHAPUS DARI DATABASE...'
                       : deleteConfirmationInput.trim() === 'HAPUS SISWA'
-                      ? 'HAPUS PERMANEN SEKARANG 🗑️'
+                      ? 'HAPUS PERMANEN SEKARANG '
                       : 'TERKUNCI (KETIK HAPUS SISWA)'}
                   </span>
                 </TactileButton>

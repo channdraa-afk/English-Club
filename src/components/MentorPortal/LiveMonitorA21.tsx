@@ -12,8 +12,10 @@ import {
   Check,
   Zap,
   Calendar,
-  X
+  X,
+  Star
 } from 'lucide-react';
+import { EcMoodIcon } from '../EcVectors';
 import { Member, Meeting, Attendance, TalentStar } from '../../types/database';
 import { TactileButton } from '../TactileButton';
 import { sound } from '../../lib/audio';
@@ -174,7 +176,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
       console.error('Error assisting attendance:', err);
       sound.playError();
       setOptimisticAttendances(prev);
-      setWaNotice(`⚠️ Gagal menyimpan ke database: ${err?.message || 'Error'}`);
+      setWaNotice(`Gagal menyimpan ke database: ${err?.message || 'Error'}`);
     } finally {
       setActionLoadingId(null);
     }
@@ -204,7 +206,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
       console.error('Error canceling attendance:', err);
       sound.playError();
       setOptimisticAttendances(prev);
-      setWaNotice(`⚠️ Gagal membatalkan: ${err?.message || 'Error'}`);
+      setWaNotice(`Gagal membatalkan: ${err?.message || 'Error'}`);
     } finally {
       setActionLoadingId(null);
     }
@@ -317,7 +319,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
 
     if (absentStudents.length === 0) {
       sound.playSuccess();
-      setWaNotice('Alhamdulillah, semua adik kelas pada sesi ini tercatat Hadir atau Izin resmi! 🎉');
+      setWaNotice('Alhamdulillah, semua adik kelas pada sesi ini tercatat Hadir atau Izin resmi! ');
       setTimeout(() => setWaNotice(null), 4000);
       return;
     }
@@ -403,7 +405,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 bg-amber-950/80 px-2.5 py-0.5 rounded-md border border-amber-400/50">
-                  🏖️ Status Pertemuan: Libur Resmi
+Status Pertemuan: Libur Resmi
                 </span>
                 <span className="text-[10px] font-black text-rose-200 bg-rose-950/80 px-2 py-0.5 rounded-md border border-rose-400/50">
                   Alasan: {targetMeeting.holiday_reason || 'PJJ / Libur Sekolah'}
@@ -415,7 +417,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
 
               <div className="pt-0.5 flex items-center gap-2">
                 <span className="text-xs font-extrabold text-amber-100">
-                  📅 Tanggal Sesi: <strong className="text-amber-300">{targetMeeting.meeting_date ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
+Tanggal Sesi: <strong className="text-amber-300">{targetMeeting.meeting_date ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
                 </span>
               </div>
               <p className="text-xs font-bold text-amber-200/90 pt-1">
@@ -429,7 +431,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 {totalStudents} <span className="text-sm font-bold text-amber-100">/ {totalStudents}</span>
               </div>
               <p className="text-xs font-black text-amber-200 mt-0.5">
-                🏖️ Tercatat Libur Resmi
+Tercatat Libur Resmi
               </p>
             </div>
           </div>
@@ -443,10 +445,10 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-amber-100">
-              <span>🏖️ Status: Seluruh Siswa Libur</span>
-              <span>🟢 Hadir: 0</span>
-              <span>🟡 Izin: 0</span>
-              <span>🔴 Alpa: 0 Siswa</span>
+              <span>Status: Seluruh Siswa Libur</span>
+              <span>Hadir: 0</span>
+              <span>Izin: 0</span>
+              <span>Alpa: 0 Siswa</span>
             </div>
           </div>
         </div>
@@ -468,7 +470,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
 
               <div className="pt-0.5 flex items-center gap-2">
                 <span className="text-xs font-extrabold text-blue-200">
-                  📅 Sesi Dipantau: <strong className="text-amber-300">{targetMeeting?.title}</strong> ({targetMeeting?.meeting_date ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) : '-'})
+Sesi Dipantau: <strong className="text-amber-300">{targetMeeting?.title}</strong> ({targetMeeting?.meeting_date ? new Date(targetMeeting.meeting_date).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) : '-'})
                 </span>
               </div>
             </div>
@@ -494,19 +496,19 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-blue-100">
               <span>
-                🟢 Hadir: {presentCount}
+Hadir: {presentCount}
                 {halfPermitCount > 0 && (
                   <span className="text-sky-300 font-black ml-1">({halfPermitCount} setengah)</span>
                 )}
               </span>
-              <span>🟡 Izin (Surat): {permitCount}</span>
-              <span>🔴 Belum Hadir: {absentCount}</span>
+              <span>Izin (Surat): {permitCount}</span>
+              <span>Belum Hadir: {absentCount}</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* 📅 BILAH KONTROL SESI TAKTIL (1-TAP SESI AKTIF VS SESI KEMARIN) */}
+      {/*BILAH KONTROL SESI TAKTIL (1-TAP SESI AKTIF VS SESI KEMARIN) */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div className="flex items-center gap-2">
@@ -520,11 +522,11 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 </h4>
                 {targetMeeting?.id === activeMeeting?.id ? (
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    🟢 Sesi Berjalan (Live)
+Sesi Berjalan (Live)
                   </span>
                 ) : (
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-                    📁 Sesi Lampau (Bisa Catat Izin Fisik)
+Sesi Lampau (Bisa Catat Izin Fisik)
                   </span>
                 )}
               </div>
@@ -561,7 +563,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
               }`}
             >
               <span>
-                {primaryMeeting.is_holiday ? '🏖️ [LIBUR] ' : primaryMeeting.is_active ? '🟢 ' : '📁 '}
+                {primaryMeeting.is_holiday ? '[LIBUR] ': primaryMeeting.is_active ? '' : ''}
                 {primaryMeeting.is_active ? 'Sesi Aktif' : 'Sesi Terbaru'} (
                 {new Date(primaryMeeting.meeting_date).toLocaleDateString('id-ID', {
                   day: 'numeric',
@@ -590,7 +592,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
               }`}
             >
               <span>
-                {previousMeeting.is_holiday ? '🏖️ [LIBUR] ' : '📄 '}
+                {previousMeeting.is_holiday ? '[LIBUR] ': ''}
                 Pekan Lalu (
                 {new Date(previousMeeting.meeting_date).toLocaleDateString('id-ID', {
                   day: 'numeric',
@@ -624,11 +626,11 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 }`}
               >
                 <option value="" disabled className="text-slate-900 bg-white">
-                  📁 Arsip Sesi Lainnya ({olderMeetings.length})...
+Arsip Sesi Lainnya ({olderMeetings.length})...
                 </option>
                 {olderMeetings.map((m) => (
                   <option key={m.id} value={m.id} className="text-slate-900 bg-white">
-                    {m.is_holiday ? '🏖️ [LIBUR] ' : ''}{m.title} ({new Date(m.meeting_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})
+                    {m.is_holiday ? '[LIBUR] ': ''}{m.title} ({new Date(m.meeting_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})
                   </option>
                 ))}
               </select>
@@ -639,10 +641,10 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
         {/* Warning Toast if viewing a past meeting */}
         {targetMeeting?.id !== activeMeeting?.id && (
           <div className="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-2">
-            <span className="text-base shrink-0">📂</span>
+            
             <span>
               <strong>Mode Input Izin Sesi Lampau:</strong> Kamu sedang membuka pertemuan <u>{targetMeeting?.title}</u>. 
-              Gunakan tombol <strong>[ 📄 Izin Surat ]</strong> pada adik kelas di bawah untuk menginput surat izin fisik yang terlambat dikumpulkan!
+              Gunakan tombol <strong>[Izin Surat ]</strong> pada adik kelas di bawah untuk menginput surat izin fisik yang terlambat dikumpulkan!
             </span>
           </div>
         )}
@@ -672,7 +674,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
             className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 py-2 px-4"
           >
             {copiedWA ? <Check className="w-4 h-4 text-amber-900" /> : <Copy className="w-4 h-4" />}
-            <span>{copiedWA ? '✓ Berhasil Disalin!' : '📋 Salin Info Libur (WA)'}</span>
+            <span>{copiedWA ? '✓ Berhasil Disalin!' : 'Salin Info Libur (WA)'}</span>
           </TactileButton>
         </div>
       ) : (
@@ -772,7 +774,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
               }}
               className="col-span-2 sm:col-span-4 py-2.5 px-4 rounded-2xl font-black text-xs bg-amber-500 text-white border-2 border-amber-600 shadow-[0_3px_0_0_#b45309] flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>🏖️</span>
+              
               <span>Seluruh Siswa Berstatus Libur ({totalStudents} Siswa)</span>
             </button>
           ) : (
@@ -914,14 +916,14 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         className="px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black inline-flex items-center gap-0.5"
                         title="Bintang Keaktifan Lomba"
                       >
-                        <span>⭐</span>
+                        <Star className="w-3 h-3 text-yellow-600 fill-yellow-500" />
                         <span>{starsByMemberId.get(student.id)}</span>
                       </span>
                     )}
 
                     {isHalfPermit && (
                       <span className="px-2 py-0.2 rounded-md bg-sky-100 text-sky-800 border border-sky-300 text-[10px] font-black">
-                        🕒 Hadir (Setengah)
+Hadir (Setengah)
                       </span>
                     )}
 
@@ -933,7 +935,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
 
                     {isPermit && (
                       <span className="px-2 py-0.2 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-black">
-                        📄 Izin (Surat Fisik)
+Izin (Surat Fisik)
                       </span>
                     )}
                   </div>
@@ -943,9 +945,16 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                       <Clock className="w-3 h-3" />
                       <span>Tercatat: {new Date(attendance.submitted_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB</span>
                       {attendance.feedback_rating && !isPermit && (
-                        <span className="ml-1">
-                          {attendance.feedback_rating === 'super_fun' ? '🤩' : attendance.feedback_rating === 'okay' ? '👍' : '😴'}
-                        </span>
+                        <EcMoodIcon
+                          mood={
+                            attendance.feedback_rating === 'super_fun'
+                              ? 'super_fun'
+                              : attendance.feedback_rating === 'okay'
+                              ? 'okay'
+                              : 'boring'
+                          }
+                          className="w-4 h-4 ml-1"
+                        />
                       )}
                     </p>
                   )}
@@ -955,7 +964,6 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                 <div className="shrink-0 flex items-center gap-1.5 self-end sm:self-center flex-wrap">
                   {targetMeeting?.is_holiday ? (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black shadow-sm">
-                      <span>🏖️</span>
                       <span>Libur Resmi</span>
                     </span>
                   ) : isHalfPermit ? (
@@ -971,7 +979,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         title="Ubah status jadi Hadir Penuh"
                         className="px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
                       >
-                        ⚡ Jadi Penuh
+Jadi Penuh
                       </button>
                       <button
                         type="button"
@@ -980,7 +988,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         title="Ubah status jadi Izin (Surat Fisik)"
                         className="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
                       >
-                        📄 Jadi Izin
+Jadi Izin
                       </button>
                       <button
                         type="button"
@@ -1005,7 +1013,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         title="Ubah status jadi Hadir (Setengah Sesi)"
                         className="px-2 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
                       >
-                        🕒 Setengah
+Setengah
                       </button>
                       <button
                         type="button"
@@ -1014,7 +1022,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         title="Ubah status jadi Izin (Surat Fisik)"
                         className="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
                       >
-                        📄 Jadi Izin
+Jadi Izin
                       </button>
                       <button
                         type="button"
@@ -1039,7 +1047,7 @@ export const LiveMonitorA21: React.FC<LiveMonitorA21Props> = ({
                         title="Ubah status jadi Hadir"
                         className="px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black transition-all cursor-pointer shadow-sm active:translate-y-[1px]"
                       >
-                        ⚡ Jadi Hadir
+Jadi Hadir
                       </button>
                       <button
                         type="button"

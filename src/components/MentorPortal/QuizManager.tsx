@@ -1279,7 +1279,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
               {/* Rank 1 (Gold) */}
               <div className="flex-1 flex flex-col items-center">
-                <span className="text-lg mb-1">👑</span>
+                <Trophy className="w-5 h-5 text-yellow-600 mb-1" />
                 <div className="w-12 h-12 rounded-full bg-amber-400 border-2 border-amber-500 flex items-center justify-center text-sm font-black text-slate-950 mb-1 shadow-md">
                   1
                 </div>
@@ -1367,7 +1367,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                   {quizToDelete.title}
                 </p>
                 <p className="text-[11px] font-bold text-rose-700 mt-1">
-                  📦 {quizToDelete.questions?.length || 0} butir soal
+{quizToDelete.questions?.length || 0} butir soal
                 </p>
               </div>
               <p className="text-xs font-medium text-slate-600 leading-relaxed">

@@ -380,7 +380,7 @@ export const DataVault: React.FC<DataVaultProps> = ({
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">
             <span className="text-[10px] font-black uppercase text-slate-400 block mb-0.5">Status Lingkungan</span>
             <span className={`font-black ${isSandboxActive ? 'text-amber-600' : 'text-emerald-600'}`}>
-              {isSandboxActive ? '🧪 Simulasi Terisolasi' : '🛡️ Produksi (Data Riil)'}
+              {isSandboxActive ? 'Simulasi Terisolasi' : 'Produksi (Data Riil)'}
             </span>
           </div>
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">

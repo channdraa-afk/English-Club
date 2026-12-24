@@ -242,7 +242,7 @@ export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
       <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-[0_4px_0_0_#e2e8f0] p-5 space-y-4">
         {errorMessage && (
           <div className="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs font-black shadow-[0_2px_0_0_#f43f5e] animate-fade-in flex items-center justify-between gap-2">
-            <span>⚠️ {errorMessage}</span>
+            <span>{errorMessage}</span>
             <button onClick={() => setErrorMessage(null)} className="text-rose-600 hover:text-rose-800 p-1">
               <X className="w-4 h-4" />
             </button>
@@ -473,7 +473,7 @@ export const RegistrationApprovals: React.FC<RegistrationApprovalsProps> = ({
                 ) : (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>ACC &amp; Terbitkan 🚀</span>
+                    <span>ACC &amp; Terbitkan</span>
                   </>
                 )}
               </TactileButton>
