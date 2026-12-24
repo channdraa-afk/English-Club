@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, CheckCircle2, KeyRound, Sparkles, UserCheck, AlertCircle, RefreshCw } from 'lucide-react';
+import { Search, CheckCircle2, KeyRound, Sparkles, UserCheck, AlertCircle, RefreshCw, MessageSquare, Zap, Lightbulb } from 'lucide-react';
 import { Member, Meeting } from '../types/database';
 import { TactileButton } from './TactileButton';
+import { EcEmptyArt, EcMoodIcon, EcStarMark } from './EcVectors';
 import { sound } from '../lib/audio';
 import { supabase } from '../lib/supabase';
 import { getScheduleStatus } from '../lib/schedule';
@@ -140,7 +141,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: recordedType === 'half_permit' ? ['#0284c7', '#38bdf8', '#f59e0b'] : ['#10b981', '#3b82f6', '#f59e0b'],
+        colors: recordedType === 'half_permit' ? ['#0284c7', '#38bdf8', '#eab308'] : ['#22c55e', '#3b82f6', '#eab308'],
       });
       const submittedMember = selectedMember;
       setTokenInput('');
@@ -207,26 +208,26 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
       {mode === 'leave' && activeMeeting && !scheduleStatus.isHoliday ? (
         <LeaveRequestForm members={members} activeMeeting={activeMeeting} />
       ) : scheduleStatus.isHoliday ? (
-        <div className="bg-white rounded-3xl border-2 border-amber-300 shadow-[0_6px_0_0_#fcd34d] p-8 text-center space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-100 text-amber-600 border-2 border-amber-300 flex items-center justify-center text-3xl">
-            🏖️
+        <div className="bg-white rounded-3xl border-2 border-yellow-300 shadow-[0_6px_0_0_#fde047] p-8 text-center space-y-4">
+          <div className="mx-auto flex items-center justify-center">
+            <EcEmptyArt kind="holiday" className="w-16 h-16" />
           </div>
           <div>
-            <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-black uppercase tracking-wider mb-2">
               Pertemuan Hari Ini Libur
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900">
               {activeMeeting?.holiday_reason || 'Kegiatan English Club Ditiadakan'}
             </h2>
             <p className="text-xs sm:text-sm font-bold text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-              Presensi ditiadakan dan tidak mempengaruhi persentase nilai kehadiranmu. Selamat beristirahat dan sampai jumpa di hari Rabu minggu depan! ✨
+              Presensi ditiadakan dan tidak mempengaruhi persentase nilai kehadiranmu. Selamat beristirahat dan sampai jumpa di hari Rabu minggu depan!
             </p>
           </div>
         </div>
       ) : !scheduleStatus.isActive ? (
         <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-[0_6px_0_0_#cbd5e1] p-6 sm:p-8 text-center space-y-5">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-slate-100 text-slate-600 border-2 border-slate-300 flex items-center justify-center text-3xl">
-            ⏰
+          <div className="mx-auto flex items-center justify-center">
+            <EcEmptyArt kind="clock" className="w-16 h-16" />
           </div>
           <div className="space-y-2">
             <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] sm:text-xs font-bold sm:font-black tracking-normal sm:tracking-wider border border-slate-200 max-w-xs sm:max-w-md mx-auto leading-snug">
@@ -236,28 +237,32 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
               Presensi Angkatan 21 Sedang Ditutup
             </h2>
             <p className="text-xs sm:text-sm font-bold text-slate-500 max-w-md mx-auto leading-relaxed">
-              Sistem presensi resmi English Club SMEGA aktif secara otomatis setiap hari <span className="text-emerald-700 font-extrabold">Rabu pukul 15:40 – 17:30 WIB</span>. Di luar waktu tersebut, token otomatis kedaluwarsa demi menjaga validitas data.
+              Sistem presensi resmi English Club SMEGA aktif secara otomatis setiap hari <span className="text-green-700 font-extrabold">Rabu pukul 15:40 – 17:30 WIB</span>. Di luar waktu tersebut, token otomatis kedaluwarsa demi menjaga validitas data.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 text-left max-w-md mx-auto space-y-2 shadow-sm">
-            <div className="flex items-center gap-2 text-amber-900 font-black text-xs">
-              <span className="text-base">💬</span>
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-yellow-50 to-yellow-50 border-2 border-yellow-200 text-left max-w-md mx-auto space-y-2 shadow-sm">
+            <div className="flex items-center gap-2 text-yellow-900 font-black text-xs">
+              <MessageSquare className="w-4 h-4 text-yellow-700 shrink-0" />
               <span className="uppercase tracking-wider">English Club SMEGA Quote</span>
             </div>
-            <p className="text-xs sm:text-sm font-extrabold text-amber-950 leading-relaxed italic">
-              "Jangan takut untuk mencoba ataupun salah bicara. Di English Club, setiap kesalahan adalah bukti kalau kamu berani melangkah maju. See you on Wednesday, let's learn, laugh, and grow together! 🌟"
+            <p className="text-xs sm:text-sm font-extrabold text-yellow-950 leading-relaxed italic">
+              "Jangan takut untuk mencoba ataupun salah bicara. Di English Club, setiap kesalahan adalah bukti kalau kamu berani melangkah maju. See you on Wednesday, let's learn, laugh, and grow together!"
             </p>
+            <div className="flex items-center gap-1 pt-0.5">
+              <EcStarMark className="w-3.5 h-3.5" />
+              <EcStarMark className="w-3 h-3" color="#38bdf8" />
+            </div>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
           {/* Manual Schedule Override Tactile Banner */}
           {isManualBypass && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 flex items-center gap-3 shadow-[0_3px_0_0_#fcd34d] animate-fade-in">
-              <span className="text-xl shrink-0">⚡</span>
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-yellow-900 flex items-center gap-3 shadow-[0_3px_0_0_#fde047] animate-fade-in">
+              <Zap className="w-5 h-5 text-yellow-700 shrink-0" />
               <div className="text-xs font-bold leading-tight">
-                <span className="font-black text-amber-950 block sm:inline">Pintu Presensi Dibuka Manual oleh Pengurus: </span>
+                <span className="font-black text-yellow-950 block sm:inline">Pintu Presensi Dibuka Manual oleh Pengurus: </span>
                 Sesi pertemuan resmi dapat diisi saat ini. Pastikan menyalin token yang ada di papan tulis dengan benar.
               </div>
             </div>
@@ -317,20 +322,20 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
               </div>
             ) : (
               /* Selected Member Card */
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 shadow-[0_3px_0_0_#86efac]">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-green-50 border-2 border-green-400 shadow-[0_3px_0_0_#86efac]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-xl bg-green-500 text-white flex items-center justify-center font-black">
                     <UserCheck className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="font-black text-slate-900 text-sm">{selectedMember.name}</h4>
-                    <p className="text-xs font-bold text-emerald-800">{selectedMember.class_name} • Angkatan 21</p>
+                    <p className="text-xs font-bold text-green-800">{selectedMember.class_name} • Angkatan 21</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleResetMember}
-                  className="text-xs font-black text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-rose-300 shadow-sm transition-colors"
+                  className="text-xs font-black text-slate-500 hover:text-red-600 px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-red-300 shadow-sm transition-colors"
                 >
                   Ganti
                 </button>
@@ -357,7 +362,7 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-base font-black text-slate-900 tracking-wider placeholder:tracking-normal placeholder:text-slate-400 placeholder:font-bold focus:bg-white focus:border-emerald-500 focus:outline-none uppercase transition-colors"
+                className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-base font-black text-slate-900 tracking-wider placeholder:tracking-normal placeholder:text-slate-400 placeholder:font-bold focus:bg-white focus:border-green-500 focus:outline-none uppercase transition-colors"
               />
             </div>
           </div>
@@ -369,9 +374,9 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
             </label>
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {[
-                { id: 'boring', label: 'Boring', icon: '😴', desc: 'Kurang seru' },
-                { id: 'okay', label: 'Okay', icon: '👍', desc: 'Lumayan' },
-                { id: 'super_fun', label: 'Super Fun!', icon: '🔥', desc: 'Seru banget!' },
+                { id: 'boring', label: 'Boring', desc: 'Kurang seru' },
+                { id: 'okay', label: 'Okay', desc: 'Lumayan' },
+                { id: 'super_fun', label: 'Super Fun!', desc: 'Seru banget!' },
               ].map((opt) => {
                 const active = rating === opt.id;
                 return (
@@ -382,13 +387,13 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
                       sound.playPop();
                       setRating(opt.id as any);
                     }}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 select-none transition-all duration-75 cursor-pointer ${
+                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 select-none transition-[transform,box-shadow,background-color,border-color] duration-100 cursor-pointer ${
                       active
-                        ? 'bg-emerald-100 border-emerald-600 shadow-[0_4px_0_0_#15803d] translate-y-0'
+                        ? 'bg-green-100 border-green-600 shadow-[0_4px_0_0_#15803d] translate-y-0'
                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100 shadow-[0_3px_0_0_#cbd5e1] active:translate-y-1'
                     }`}
                   >
-                    <span className="text-2xl mb-1">{opt.icon}</span>
+                    <EcMoodIcon mood={opt.id as 'boring' | 'okay' | 'super_fun'} className="w-9 h-9 mb-1.5" />
                     <span className="text-xs font-black text-slate-900">{opt.label}</span>
                     <span className="text-[10px] font-bold text-slate-500">{opt.desc}</span>
                   </button>
@@ -399,8 +404,9 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
 
           {/* STEP 4: Next Agenda Mau Ngapain? */}
           <div>
-            <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">
-              4. Next Agenda Mau Ngapain? 💡
+            <label className="flex items-center gap-1.5 text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">
+              <span>4. Next Agenda Mau Ngapain?</span>
+              <Lightbulb className="w-3.5 h-3.5 text-yellow-600 shrink-0" />
             </label>
             <input
               type="text"
@@ -443,8 +449,8 @@ export const MemberAttendance: React.FC<MemberAttendanceProps> = ({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs font-bold flex items-start gap-2.5 animate-bounce-short">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-800 text-xs font-bold flex items-start gap-2.5 animate-bounce-short">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
