@@ -28,7 +28,8 @@ import {
   CheckCircle2,
   MapPin,
   Star,
-  HelpCircle
+  HelpCircle,
+  Sun
 } from 'lucide-react';
 import { Meeting, BigEvent, GalleryItem } from '../../types/database';
 import { sound } from '../../lib/audio';
@@ -36,6 +37,8 @@ import { getScheduleStatus } from '../../lib/schedule';
 import { supabase } from '../../lib/supabase';
 import { submitMemberRegistration } from '../../lib/registration';
 import { IDIOMS_BANK } from '../../data/idioms';
+import { EcDivider, EcFeatureIcon, EcFeatureKind, EcHeroBackdrop, EcStarMark } from '../EcVectors';
+import { NewYearBanner } from '../NewYearBanner';
 import confetti from 'canvas-confetti';
 
 export const DEFAULT_BIG_EVENTS: BigEvent[] = [
@@ -741,8 +744,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-yellow-300 animate-ping shrink-0" />
+              <Mic className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
               <p className="text-xs font-black">
-                🎙️ Sesi Pertemuan Sedang Dibuka! ({scheduleStatus.currentTimeWIB}) — Token tersedia di papan tulis.
+                Sesi Pertemuan Sedang Dibuka! ({scheduleStatus.currentTimeWIB}) — Token tersedia di papan tulis.
               </p>
             </div>
             <button
@@ -759,7 +763,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       ) : (
         <div className="bg-blue-50 text-[#262626] border-b border-blue-200 py-2 px-4 text-center text-xs font-bold">
-          <span>📅 Agenda Rutin: </span>
+          <span className="inline-flex items-center gap-1 align-middle">
+            <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <span>Agenda Rutin:</span>
+          </span>{' '}
           <strong className="text-blue-700">Setiap Rabu, 15:40 – 17:30 WIB</strong>
           <span className="text-slate-600"> di SMKN 1 Purbalingga.</span>
         </div>
@@ -769,6 +776,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section id="beranda" className="relative pt-6 pb-12 md:pt-16 md:pb-24 overflow-hidden">
         {/* Subtle Decorative Background Blobs */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-100/60 via-sky-50/40 to-transparent -z-10 pointer-events-none rounded-b-[4rem]" />
+        <EcHeroBackdrop />
         
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6">
           {/* Badge Kebanggaan Sejak 2006 */}
@@ -836,6 +844,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>GABUNG EC</span>
             </button>
           </div>
+
+          {/* Seasonal New Year 2027 Countdown (auto-hides after 7 Jan 2027 WIB) */}
+          <NewYearBanner />
 
           {/* Live Stats Tactile Bar (3 Kolom Mantap & Proporsional) */}
           <div className="pt-8 grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl mx-auto">
@@ -973,7 +984,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <div className="flex items-center justify-between text-[11px] font-bold text-yellow-800/80 pt-1">
                 <span>Kategori: <strong className="capitalize text-yellow-950">{currentIdiom.category}</strong></span>
-                <span className="text-[10px] font-extrabold text-yellow-800">Otomatis Berganti Tiap Hari ☀️</span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-yellow-800">
+                  <span>Otomatis Berganti Tiap Hari</span>
+                  <Sun className="w-3.5 h-3.5 text-yellow-600" />
+                </span>
               </div>
             </div>
           </div>
@@ -987,6 +1001,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
               Tentang English Club SMEGA
             </h2>
+            <EcDivider className="pt-1" />
             <p className="text-xs sm:text-sm font-bold text-slate-500 max-w-xl mx-auto">
               Tempat belajar bahasa Inggris santai di SMKN 1 Purbalingga. Nggak ada senioritas, nggak usah takut salah grammar.
             </p>
@@ -1159,7 +1174,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 role: 'Paling Aktif Berbicara',
                 desc: 'Selalu berani menyuarakan opini dan percaya diri dalam sesi conversation.',
                 badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
-                icon: '🎙️',
+                icon: 'mic' as EcFeatureKind,
                 accent: 'border-blue-300 shadow-[0_4px_0_0_#93c5fd]',
               },
               {
@@ -1167,7 +1182,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 role: 'Ketangkasan Kuis Tertinggi',
                 desc: 'Peraih skor tertinggi dan ketelitian vocabulary terbaik di kuis EC Arena.',
                 badgeColor: 'bg-yellow-100 text-yellow-900 border-yellow-300',
-                icon: '⚡',
+                icon: 'bolt' as EcFeatureKind,
                 accent: 'border-yellow-300 shadow-[0_4px_0_0_#fde047]',
               },
               {
@@ -1175,7 +1190,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 role: '100% Kehadiran Konsisten',
                 desc: 'Selalu hadir tepat waktu dan tidak pernah melewatkan satu sesi eskul pun.',
                 badgeColor: 'bg-green-100 text-green-800 border-green-300',
-                icon: '🛡️',
+                icon: 'shield' as EcFeatureKind,
                 accent: 'border-green-300 shadow-[0_4px_0_0_#bbf7d0]',
               },
               {
@@ -1183,7 +1198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 role: 'Kolaborasi & Icebreaker',
                 desc: 'Mencairkan suasana kelompok dan membantu teman sekelas lebih percaya diri.',
                 badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
-                icon: '🤝',
+                icon: 'team' as EcFeatureKind,
                 accent: 'border-sky-300 shadow-[0_4px_0_0_#bae6fd]',
               },
             ].map((card, idx) => (
@@ -1193,7 +1208,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl">{card.icon}</span>
+                    <EcFeatureIcon kind={card.icon} />
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg border ${card.badgeColor}`}>
                       A21 Star
                     </span>
@@ -1204,7 +1219,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-black text-slate-400">
                   <span>Dinilai Oleh: Kakak Mentor A20</span>
-                  <span className="text-yellow-500 font-extrabold">⭐ Active</span>
+                  <span className="inline-flex items-center gap-1 text-yellow-700 font-extrabold">
+                    <EcStarMark className="w-3.5 h-3.5" />
+                    <span>Active</span>
+                  </span>
                 </div>
               </div>
             ))}
@@ -1434,7 +1452,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <div className="absolute inset-0 bg-slate-900/10 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
                       <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-[10px] font-black backdrop-blur-sm flex items-center gap-1">
                         <Instagram className="w-3 h-3 text-red-400" />
-                        <span>Lihat di IG ↗</span>
+                        <span>Lihat di IG</span>
+                        <ExternalLink className="w-3 h-3" />
                       </span>
                     </div>
                   </a>
@@ -1551,7 +1570,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <PartyPopper className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-lg font-black text-slate-900">Pendaftaran Berhasil Terkirim! 🎉</h3>
+                  <h3 className="text-lg font-black text-slate-900">Pendaftaran Berhasil Terkirim!</h3>
                   <p className="text-xs font-bold text-slate-500 max-w-sm mx-auto leading-relaxed">
                     Terima kasih sudah mendaftar! Data kamu sudah masuk ke sistem dan akan segera diverifikasi &amp; disetujui oleh Kak Chandra &amp; Pengurus EC SMEGA.
                   </p>
@@ -1705,14 +1724,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="pt-6 border-t border-blue-600 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-semibold text-blue-100">
-            <p>© 2006 – 2026 English Club SMEGA. All Rights Reserved.</p>
+            <p>© 2006 – {new Date().getFullYear()} English Club SMEGA. All Rights Reserved.</p>
             <p>
               Dikembangkan oleh{' '}
               <a 
                 href="https://github.com/channdraa-afk" 
                 target="_blank" 
                 rel="noreferrer" 
-                className="text-blue-400 hover:underline font-extrabold"
+                className="text-yellow-300 hover:underline font-extrabold"
               >
                 Chandra (@channdraa-afk)
               </a>{' '}
@@ -1930,7 +1949,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="bg-white rounded-3xl border-2 border-slate-300 shadow-2xl max-w-sm w-full p-6 text-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">🗑️</span>
+                <span className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </span>
                 <h3 className="font-black text-slate-900 text-base">
                   {deleteTarget.type === 'event' ? 'Hapus Agenda' : 'Hapus Momen Foto'}
                 </h3>
