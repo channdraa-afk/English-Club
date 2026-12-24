@@ -65,6 +65,34 @@
   animation: fadeRise 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes floatSoft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-soft {
+  animation: floatSoft 4.2s ease-in-out infinite;
+}
+
+@keyframes twinkleSoft {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-twinkle-soft {
+  animation: twinkleSoft 3s ease-in-out infinite;
+}
+
 @layer utilities {
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
