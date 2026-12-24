@@ -8,8 +8,18 @@ export default {
     extend: {
       fontFamily: {
         nunito: ['Nunito', 'sans-serif'],
+        display: ['Outfit', 'Nunito', 'sans-serif'],
       },
       colors: {
+        ec: {
+          blue: '#1d4ed8',   // Octagon royal blue
+          ribbon: '#5485c9', // Center ribbon sky blue
+          green: '#16a34a',  // Globe continents green
+          yellow: '#eab308', // 3-star & orbit yellow
+          red: '#dc2626',    // Flag semicircle red
+          ink: '#262626',    // Logo ring lettering charcoal
+          paper: '#f7f9fc',  // Soft crisp studio paper
+        },
         brand: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -26,15 +36,15 @@ export default {
           50: '#fef2f2',
           100: '#fee2e2',
           500: '#ef4444',
-          600: '#dc2626', // Crimson Merah Putih EC
+          600: '#dc2626', // Flag Red EC SMEGA
           700: '#b91c1c',
           800: '#991b1b',
         },
         tactile: {
           card: '#ffffff',
-          bg: '#f6f9ff',
+          bg: '#f7f9fc',
           border: '#e2e8f0',
-          dark: '#334155',
+          dark: '#262626',
         },
       },
       boxShadow: {
