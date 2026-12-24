@@ -36,8 +36,16 @@ export const NewYearBanner: React.FC = () => {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
+    const now = Date.now();
+    if (now < SHOW_FROM_MS || now > SHOW_UNTIL_MS) {
+      return;
+    }
     const timer = window.setInterval(() => {
-      setNowMs(Date.now());
+      const next = Date.now();
+      setNowMs(next);
+      if (next > SHOW_UNTIL_MS) {
+        window.clearInterval(timer);
+      }
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -67,7 +75,7 @@ export const NewYearBanner: React.FC = () => {
 
   return (
     <div className="pt-6 max-w-2xl mx-auto">
-      <div className="relative overflow-hidden rounded-3xl bg-white border-2 border-blue-200 shadow-[0_4px_0_0_#bfdbfe] px-4 pt-9 pb-4 sm:px-6 sm:pt-10 sm:pb-5">
+      <div className="relative overflow-hidden rounded-3xl bg-white bg-ec-dots border-2 border-blue-200 shadow-[0_6px_0_0_#bfdbfe] px-4 pt-9 pb-5 sm:px-6 sm:pt-11 sm:pb-6">
         <EcBuntingGarland className="absolute top-0 left-0 right-0" />
 
         <div className="hidden sm:block absolute -left-3 -bottom-3 opacity-80 animate-twinkle-soft">
