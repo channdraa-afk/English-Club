@@ -17,7 +17,7 @@ import {
   ChevronUp,
   Copy,
   KeyRound,
-  LayoutGrid,
+  Menu,
   X,
   Radio, 
   Layers,
@@ -341,67 +341,64 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 pb-24 md:pb-8 space-y-3 sm:space-y-4">
-      {/* Compact Top Bar */}
-      <div className="surface-card flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3">
+    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 pb-10 space-y-3 sm:space-y-4">
+      {/* Compact Editorial Top Bar (crop-frame corner accents) */}
+      <div className="surface-card crop-frame flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => {
               sound.playPop();
               onBackToStudent();
             }}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-blue-50/70 hover:bg-blue-100/70 text-blue-700 transition-colors shrink-0 cursor-pointer"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-[#F7F9FC] hover:bg-blue-50 text-[#262626] border border-slate-200 transition-colors shrink-0 cursor-pointer"
             title="Kembali ke Presensi Siswa"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div 
+          <div
             onClick={handleSecretHeaderTap}
-            className="min-w-0 cursor-pointer select-none"
+            className="min-w-0 cursor-pointer select-none leading-tight"
             title={isSuperAdmin ? undefined : 'Portal Pengurus EC SMEGA'}
           >
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h2 className="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">
-                <span className="sm:hidden">{isSuperAdmin ? 'Super Admin' : 'Portal Pengurus'}</span>
-                <span className="hidden sm:inline">{isSuperAdmin ? 'Pusat Komando Super Admin' : 'Portal Pengurus EC SMEGA'}</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-display font-bold text-[#262626] text-sm sm:text-base tracking-wide truncate">
+                {isSuperAdmin ? 'COMMAND' : 'PORTAL'}
               </h2>
               {isSuperAdmin && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0">
-                  <Crown className="w-3 h-3 text-amber-500" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-yellow-50 text-[#262626] border border-yellow-300 text-[10px] font-bold shrink-0">
+                  <Crown className="w-3 h-3 text-yellow-500" />
                   <span>Chandra</span>
                 </span>
               )}
               {!isSuperAdmin && isTreasurer && (
-                <span className="px-2 py-0.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200/80 text-[10px] font-bold shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-green-50 text-green-700 border border-green-200 text-[10px] font-bold shrink-0">
                   Bendahara
                 </span>
               )}
               {!isSuperAdmin && isSecretary && (
-                <span className="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold shrink-0">
                   Sekretaris
                 </span>
               )}
             </div>
-            <p className="hidden sm:block text-[11px] font-medium text-slate-500 truncate">
-              {isSuperAdmin
-                ? 'Kendali penuh seluruh angkatan & sistem'
-                : 'Menu khusus Angkatan 20 (presensi & struktur)'}
+            <p className="text-[11px] font-medium text-slate-500 truncate mt-0.5">
+              {isSuperAdmin ? 'Super Admin EC SMEGA' : 'Pengurus Angkatan 20'}
             </p>
           </div>
         </div>
 
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-1.5 shrink-0">
+        {/* Desktop Actions with Tilted Slash Dividers */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {isSuperAdmin && (
             <button
               onClick={() => {
                 sound.playPop();
                 onSuperAdminLock();
               }}
-              className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-lg bg-yellow-50 hover:bg-yellow-100 text-[#262626] border border-yellow-300 text-xs font-bold transition-colors cursor-pointer"
               title="Kunci Akses Super Admin"
             >
-              <Lock className="w-3.5 h-3.5 text-amber-500" />
+              <Lock className="w-3.5 h-3.5 text-yellow-600" />
               <span>Kunci Admin</span>
             </button>
           )}
@@ -413,7 +410,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   setRoleModal({ role: 'treasurer', mode: 'change_password' });
                 }}
-                className="flex items-center px-2.5 min-h-[34px] rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center px-2.5 min-h-[34px] rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 Sandi Kas
               </button>
@@ -422,7 +419,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   onRoleLock?.('treasurer');
                 }}
-                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Kunci Kas</span>
@@ -437,7 +434,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   setRoleModal({ role: 'secretary', mode: 'change_password' });
                 }}
-                className="flex items-center px-2.5 min-h-[34px] rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center px-2.5 min-h-[34px] rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 Sandi Sekre
               </button>
@@ -446,7 +443,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                   sound.playPop();
                   onRoleLock?.('secretary');
                 }}
-                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2.5 min-h-[34px] rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Kunci Sekre</span>
@@ -454,54 +451,59 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             </>
           )}
 
+          <span className="nav-slash" aria-hidden="true" />
           <button
             onClick={() => {
               sound.playPop();
               onLogout();
             }}
-            className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs font-bold transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 min-h-[34px] rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
           </button>
         </div>
 
-        {/* Mobile Compact Logout */}
+        {/* Mobile Slide-Over Menu Trigger (Madhouse Editorial Style) */}
         <button
+          type="button"
           onClick={() => {
             sound.playPop();
-            onLogout();
+            setIsMoreSheetOpen(true);
           }}
-          className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 shrink-0 cursor-pointer"
-          aria-label="Logout"
-          title="Logout"
+          className="md:hidden relative inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg bg-white hover:bg-blue-50 text-[#262626] border border-slate-200 text-xs font-display font-bold tracking-wider shrink-0 cursor-pointer"
+          aria-label="Buka Menu Portal"
         >
-          <LogOut className="w-4 h-4" />
+          <Menu className="w-4 h-4 text-blue-700" />
+          <span>MENU</span>
+          {isSuperAdmin && pendingRegsCount > 0 && (
+            <span className="w-2 h-2 rounded-full bg-red-500" />
+          )}
         </button>
       </div>
 
-      {/* Soft Bright Collapsible Token Strip (no harsh dark block, no duplicate Copy) */}
+      {/* Crisp Paper Token Strip (3px Blue Left Accent, zero duplicate Copy) */}
       {activeMeeting && (
-        <div className="rounded-2xl bg-sky-50/90 border border-sky-200/80 text-slate-700 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+        <div className="surface-card border-l-[3px] border-l-blue-600 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4">
             <button
               type="button"
               onClick={() => {
                 sound.playPop();
                 setIsTokenExpanded((v) => !v);
               }}
-              className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
             >
-              <span className="w-7 h-7 rounded-xl bg-white border border-sky-200 flex items-center justify-center shrink-0">
-                <KeyRound className="w-3.5 h-3.5 text-sky-600" />
+              <KeyRound className="w-4 h-4 text-blue-700 shrink-0" />
+              <span className="text-[11px] font-display font-semibold tracking-wider text-slate-500 shrink-0">
+                TOKEN A21
               </span>
-              <span className="text-xs font-semibold text-slate-500 shrink-0">Token A21</span>
               {!isTokenExpanded && (
-                <span className="font-bold text-sm tracking-wider text-blue-700 truncate">
-                  {activeMeeting.is_holiday ? 'Libur' : activeMeeting.token || 'Belum diatur'}
+                <span className="font-display font-bold text-sm tracking-widest text-blue-700 truncate">
+                  {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'BELUM'}
                 </span>
               )}
-              <span className="ml-auto sm:ml-0 text-sky-600 shrink-0">
+              <span className="ml-auto sm:ml-0 text-slate-400 shrink-0">
                 {isTokenExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </span>
             </button>
@@ -512,10 +514,10 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                 onClick={() => {
                   sound.playSuccess();
                   navigator.clipboard.writeText(activeMeeting.token || '');
-                  setCopiedTokenNotice('Token Hadir Penuh disalin!');
+                  setCopiedTokenNotice('Token Hadir Penuh disalin.');
                   setTimeout(() => setCopiedTokenNotice(null), 2200);
                 }}
-                className="inline-flex items-center gap-1 px-3 min-h-[32px] rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-sky-200 text-xs font-bold active:translate-y-0.5 transition-[transform,background-color] duration-100 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-3 min-h-[32px] rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold active:translate-y-0.5 transition-[transform,background-color] duration-100 cursor-pointer shrink-0"
               >
                 <Copy className="w-3 h-3" />
                 <span>Salin</span>
@@ -524,16 +526,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           </div>
 
           {copiedTokenNotice && (
-            <p className="px-3.5 pb-2 text-[11px] font-semibold text-blue-700">
+            <p className="px-4 pb-2 text-[11px] font-semibold text-green-700">
               {copiedTokenNotice}
             </p>
           )}
 
           {isTokenExpanded && (
-            <div className="px-3.5 pb-3.5 pt-2 border-t border-sky-200/70 space-y-2.5">
+            <div className="px-3.5 sm:px-4 pb-3.5 pt-2.5 bg-[#F7F9FC] border-t border-dotted border-slate-300 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-medium text-slate-500">
-                  {isSuperAdmin ? 'Semua token aktif hari ini' : 'Hanya lihat & salin'}
+                  {isSuperAdmin ? 'Seluruh token aktif hari ini' : 'Akses lihat & salin (Read-Only)'}
                 </p>
                 {isSuperAdmin && (
                   <button
@@ -544,7 +546,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                       setActiveTab('session');
                       setIsTokenExpanded(false);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-sky-200 text-[11px] font-bold cursor-pointer"
+                    className="link-sweep inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 cursor-pointer"
                   >
                     <Sliders className="w-3 h-3" />
                     <span>Ubah Token</span>
@@ -553,14 +555,13 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
               </div>
 
               <div className={`grid grid-cols-1 ${isSuperAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2`}>
-                {/* 1. Token Hadir Penuh A21 */}
-                <div className="p-3 rounded-xl bg-white border border-sky-200/70 flex items-center justify-between gap-2">
+                <div className="p-3 rounded-lg bg-white border border-slate-200 border-l-[3px] border-l-blue-600 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <span className="text-[11px] font-semibold text-slate-500 block">
                       Hadir Penuh A21
                     </span>
-                    <span className="text-base font-bold tracking-wider text-blue-700 truncate block">
-                      {activeMeeting.is_holiday ? 'Libur' : activeMeeting.token || 'Belum diatur'}
+                    <span className="font-display text-base font-bold tracking-widest text-[#262626] truncate block">
+                      {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.token || 'Belum'}
                     </span>
                   </div>
                   {!activeMeeting.is_holiday && activeMeeting.token && (
@@ -569,24 +570,23 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                       onClick={() => {
                         sound.playSuccess();
                         navigator.clipboard.writeText(activeMeeting.token || '');
-                        setCopiedTokenNotice('Token Hadir Penuh disalin!');
+                        setCopiedTokenNotice('Token Hadir Penuh disalin.');
                         setTimeout(() => setCopiedTokenNotice(null), 2200);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-[11px] font-bold cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold cursor-pointer shrink-0"
                     >
                       Salin
                     </button>
                   )}
                 </div>
 
-                {/* 2. Token Izin Setengah A21/A20 */}
-                <div className="p-3 rounded-xl bg-white border border-sky-200/70 flex items-center justify-between gap-2">
+                <div className="p-3 rounded-lg bg-white border border-slate-200 border-l-[3px] border-l-sky-500 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <span className="text-[11px] font-semibold text-slate-500 block">
                       Izin Setengah (15:40+)
                     </span>
-                    <span className="text-base font-bold tracking-wider text-sky-700 truncate block">
-                      {activeMeeting.is_holiday ? 'Libur' : activeMeeting.half_token || 'Belum diatur'}
+                    <span className="font-display text-base font-bold tracking-widest text-[#262626] truncate block">
+                      {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.half_token || 'Belum'}
                     </span>
                   </div>
                   {!activeMeeting.is_holiday && activeMeeting.half_token && (
@@ -595,25 +595,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                       onClick={() => {
                         sound.playSuccess();
                         navigator.clipboard.writeText(activeMeeting.half_token || '');
-                        setCopiedTokenNotice('Token Izin Setengah disalin!');
+                        setCopiedTokenNotice('Token Izin Setengah disalin.');
                         setTimeout(() => setCopiedTokenNotice(null), 2200);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer shrink-0"
                     >
                       Salin
                     </button>
                   )}
                 </div>
 
-                {/* 3. Token Pengurus A20 (Khusus SuperAdmin) */}
                 {isSuperAdmin && (
-                  <div className="p-3 rounded-xl bg-white border border-amber-200/80 flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-lg bg-white border border-slate-200 border-l-[3px] border-l-yellow-400 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <span className="text-[11px] font-semibold text-slate-500 block">
                         Pengurus A20
                       </span>
-                      <span className="text-base font-bold tracking-wider text-amber-700 truncate block">
-                        {activeMeeting.is_holiday ? 'Libur' : activeMeeting.mentor_token || mentorToken || 'Belum diatur'}
+                      <span className="font-display text-base font-bold tracking-widest text-[#262626] truncate block">
+                        {activeMeeting.is_holiday ? 'LIBUR' : activeMeeting.mentor_token || mentorToken || 'Belum'}
                       </span>
                     </div>
                     {!activeMeeting.is_holiday && (activeMeeting.mentor_token || mentorToken) && (
@@ -622,10 +621,10 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                         onClick={() => {
                           sound.playSuccess();
                           navigator.clipboard.writeText(activeMeeting.mentor_token || mentorToken || '');
-                          setCopiedTokenNotice('Token Pengurus A20 disalin!');
+                          setCopiedTokenNotice('Token Pengurus A20 disalin.');
                           setTimeout(() => setCopiedTokenNotice(null), 2200);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer shrink-0"
+                        className="px-2.5 py-1.5 rounded-lg bg-yellow-50 hover:bg-yellow-100 text-[#262626] border border-yellow-300 text-[11px] font-bold cursor-pointer shrink-0"
                       >
                         Salin
                       </button>
@@ -638,23 +637,29 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
         </div>
       )}
 
-      {/* Desktop Soft Segmented Category Switcher */}
-      <div className="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
+      {/* Desktop Bilingual Editorial Category Bar (Tilted Slashes + Underline Sweep) */}
+      <nav
+        aria-label="Kategori Dashboard"
+        className="hidden md:flex items-center justify-start gap-5 px-2 pt-1 pb-2 border-b border-dotted border-slate-300"
+      >
         {isSuperAdmin && (
-          <button
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('general');
-              if (getTabCategory(activeTab) !== 'general') setActiveTab('session');
-            }}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-              currentCategory === 'general'
-                ? 'bg-white text-blue-700 border border-blue-100 shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Umum
-          </button>
+          <>
+            <button
+              onClick={() => {
+                sound.playPop();
+                setCurrentCategory('general');
+                if (getTabCategory(activeTab) !== 'general') setActiveTab('session');
+              }}
+              data-active={currentCategory === 'general'}
+              className="link-sweep text-left pb-1 cursor-pointer"
+            >
+              <span className={`font-display text-sm font-bold tracking-wide block leading-none ${currentCategory === 'general' ? 'text-blue-700' : 'text-[#262626]'}`}>
+                GENERAL
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500">Sistem &amp; Sesi</span>
+            </button>
+            <span className="nav-slash" aria-hidden="true" />
+          </>
         )}
 
         <button
@@ -663,14 +668,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             setCurrentCategory('a21');
             if (getTabCategory(activeTab) !== 'a21') setActiveTab('live_monitor');
           }}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-            currentCategory === 'a21'
-              ? 'bg-white text-blue-700 border border-blue-100 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
+          data-active={currentCategory === 'a21'}
+          className="link-sweep text-left pb-1 cursor-pointer"
         >
-          Adik Kelas (A21)
+          <span className={`font-display text-sm font-bold tracking-wide block leading-none ${currentCategory === 'a21' ? 'text-blue-700' : 'text-[#262626]'}`}>
+            MEMBERS
+          </span>
+          <span className="text-[10px] font-semibold text-slate-500">Adik Kelas A21</span>
         </button>
+
+        <span className="nav-slash" aria-hidden="true" />
 
         <button
           onClick={() => {
@@ -678,56 +685,63 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
             setCurrentCategory('a20');
             if (getTabCategory(activeTab) !== 'a20') setActiveTab('mentor_attendance');
           }}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-            currentCategory === 'a20'
-              ? 'bg-white text-blue-700 border border-blue-100 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
+          data-active={currentCategory === 'a20'}
+          className="link-sweep text-left pb-1 cursor-pointer"
         >
-          Pengurus (A20)
+          <span className={`font-display text-sm font-bold tracking-wide block leading-none ${currentCategory === 'a20' ? 'text-blue-700' : 'text-[#262626]'}`}>
+            TEAM
+          </span>
+          <span className="text-[10px] font-semibold text-slate-500">Pengurus A20</span>
         </button>
 
         {canAccessTreasury && (
-          <button
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('treasury');
-              setActiveTab('treasury');
-            }}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-              currentCategory === 'treasury'
-                ? 'bg-white text-blue-700 border border-blue-100 shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Kas
-          </button>
+          <>
+            <span className="nav-slash" aria-hidden="true" />
+            <button
+              onClick={() => {
+                sound.playPop();
+                setCurrentCategory('treasury');
+                setActiveTab('treasury');
+              }}
+              data-active={currentCategory === 'treasury'}
+              className="link-sweep text-left pb-1 cursor-pointer"
+            >
+              <span className={`font-display text-sm font-bold tracking-wide block leading-none ${currentCategory === 'treasury' ? 'text-green-700' : 'text-[#262626]'}`}>
+                TREASURY
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500">Kas Bendahara</span>
+            </button>
+          </>
         )}
+
+        <span className="nav-slash" aria-hidden="true" />
 
         <button
           onClick={() => {
             sound.playPop();
             setCurrentCategory('all');
           }}
-          className={`py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1 ${
-            currentCategory === 'all'
-              ? 'bg-white text-blue-700 border border-blue-100 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
+          data-active={currentCategory === 'all'}
+          className="link-sweep ml-auto text-left pb-1 cursor-pointer inline-flex items-center gap-1.5"
           title="Tampilkan Semua Tab"
         >
-          <Layers className="w-3.5 h-3.5" />
-          <span>Semua</span>
+          <Layers className="w-3.5 h-3.5 text-slate-400" />
+          <div>
+            <span className={`font-display text-xs font-bold tracking-wide block leading-none ${currentCategory === 'all' ? 'text-blue-700' : 'text-slate-600'}`}>
+              ALL
+            </span>
+            <span className="text-[10px] font-semibold text-slate-400">Semua Menu</span>
+          </div>
         </button>
-      </div>
+      </nav>
 
-      {/* Sub-Tab Strip (Soft harmonious blue tint, zero heavy clash) */}
+      {/* Sub-Tab Strip (Hairline Crisp Pills) */}
       {visibleTabs.length > 1 && (
         <div className="relative flex items-center gap-1.5">
           {hasOverflow && (
             <button
               onClick={() => handleScrollTabs('left')}
-              className="hidden md:flex p-2 rounded-xl bg-white hover:bg-blue-50/60 text-slate-600 border border-slate-200/80 shrink-0 cursor-pointer"
+              className="hidden md:flex p-2 rounded-lg bg-white hover:bg-blue-50 text-slate-600 border border-slate-200 shrink-0 cursor-pointer"
               title="Geser Tab ke Kiri"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -749,16 +763,16 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
                     sound.playPop();
                     setActiveTab(tab.id);
                   }}
-                  className={`flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[36px] rounded-xl text-xs whitespace-nowrap transition-colors select-none cursor-pointer border ${
+                  className={`flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[36px] rounded-lg text-xs whitespace-nowrap transition-colors select-none cursor-pointer border ${
                     isActive
-                      ? 'bg-blue-100/90 text-blue-800 border-blue-200 font-bold'
-                      : 'bg-white text-slate-600 border-slate-200/70 hover:bg-blue-50/50 hover:text-blue-700 font-semibold'
+                      ? 'bg-blue-50 text-blue-700 border-blue-300 font-bold'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-blue-200 hover:text-[#262626] font-semibold'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{tab.label}</span>
                   {Boolean(tab.badge && tab.badge > 0) && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-bold">
                       {tab.badge}
                     </span>
                   )}
@@ -770,7 +784,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
           {hasOverflow && (
             <button
               onClick={() => handleScrollTabs('right')}
-              className="hidden md:flex p-2 rounded-xl bg-white hover:bg-blue-50/60 text-slate-600 border border-slate-200/80 shrink-0 cursor-pointer"
+              className="hidden md:flex p-2 rounded-lg bg-white hover:bg-blue-50 text-slate-600 border border-slate-200 shrink-0 cursor-pointer"
               title="Geser Tab ke Kanan"
             >
               <ChevronRight className="w-4 h-4" />
@@ -947,9 +961,9 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
       {activeTab === 'treasury' && canAccessTreasury && (
         <React.Suspense
           fallback={
-            <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border-2 border-slate-200 text-slate-500 font-bold space-y-3">
-              <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm">Memuat brankas kas...</p>
+            <div className="surface-card flex flex-col items-center justify-center p-12 text-slate-500 font-semibold space-y-3">
+              <div className="w-7 h-7 border-[3px] border-green-600 border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm">Memuat buku kas...</p>
             </div>
           }
         >
@@ -965,9 +979,9 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
       {activeTab === 'admin_docs' && (
         <React.Suspense
           fallback={
-            <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border-2 border-slate-200 shadow-tactile text-slate-500 font-bold space-y-3">
-              <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm">Memuat modul generator dokumen...</p>
+            <div className="surface-card flex flex-col items-center justify-center p-12 text-slate-500 font-semibold space-y-3">
+              <div className="w-7 h-7 border-[3px] border-blue-600 border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm">Memuat generator dokumen...</p>
             </div>
           }
         >
@@ -979,273 +993,211 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({
         </React.Suspense>
       )}
 
-      {/* Mobile Fixed Bottom Navigation Bar (Soft, Bright & Unified) */}
-      <nav
-        aria-label="Navigasi Portal Pengurus"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 pb-safe"
-      >
-        <div className="flex items-stretch justify-around px-1.5 py-1.5 gap-1">
-          {isSuperAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playPop();
-                setCurrentCategory('general');
-                if (getTabCategory(activeTab) !== 'general') setActiveTab('session');
-              }}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-2xl transition-colors cursor-pointer ${
-                currentCategory === 'general' ? 'bg-blue-50 text-blue-700' : 'text-slate-500'
-              }`}
-            >
-              <Sliders className="w-5 h-5" />
-              <span className="text-[10px] font-bold">Umum</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('a21');
-              if (getTabCategory(activeTab) !== 'a21') setActiveTab('live_monitor');
-            }}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-2xl transition-colors cursor-pointer ${
-              currentCategory === 'a21' ? 'bg-blue-50 text-blue-700' : 'text-slate-500'
-            }`}
-          >
-            <Radio className="w-5 h-5" />
-            <span className="text-[10px] font-bold">A21</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              sound.playPop();
-              setCurrentCategory('a20');
-              if (getTabCategory(activeTab) !== 'a20') setActiveTab('mentor_attendance');
-            }}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-2xl transition-colors cursor-pointer ${
-              currentCategory === 'a20' ? 'bg-blue-50 text-blue-700' : 'text-slate-500'
-            }`}
-          >
-            <Users className="w-5 h-5" />
-            <span className="text-[10px] font-bold">A20</span>
-          </button>
-
-          {canAccessTreasury && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playPop();
-                setCurrentCategory('treasury');
-                setActiveTab('treasury');
-              }}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-2xl transition-colors cursor-pointer ${
-                currentCategory === 'treasury' ? 'bg-blue-50 text-blue-700' : 'text-slate-500'
-              }`}
-            >
-              <Wallet className="w-5 h-5" />
-              <span className="text-[10px] font-bold">Kas</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              sound.playPop();
-              setIsMoreSheetOpen(true);
-            }}
-            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-2xl transition-colors cursor-pointer ${
-              isMoreSheetOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-500'
-            }`}
-          >
-            <LayoutGrid className="w-5 h-5" />
-            <span className="text-[10px] font-bold">Menu</span>
-            {isSuperAdmin && pendingRegsCount > 0 && (
-              <span className="absolute top-2 right-[calc(50%-16px)] w-2 h-2 rounded-full bg-rose-400" />
-            )}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Bottom Sheet: Full Navigation + Role/Account Actions */}
+      {/* Madhouse-Inspired Bright Slide-Over Mobile Drawer (2-col bilingual + EC SMEGA watermark) */}
       {isMoreSheetOpen && (
         <div
-          className="md:hidden fixed inset-0 z-50 flex items-end bg-slate-900/35 backdrop-blur-[2px]"
+          className="md:hidden fixed inset-0 z-50 flex justify-end bg-[#262626]/30 backdrop-blur-[2px]"
           onClick={() => setIsMoreSheetOpen(false)}
         >
-          <div
-            className="w-full max-h-[82vh] overflow-y-auto bg-[#F6F9FF] rounded-t-3xl border-t border-blue-100 p-4 pb-safe space-y-4 animate-sheet-up"
+          <aside
+            aria-label="Menu Navigasi Portal"
+            className="relative w-full max-w-[360px] h-[100dvh] bg-white border-l border-slate-200 flex flex-col overflow-hidden animate-drawer-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-slate-800">Semua Menu Portal</h3>
-                <p className="text-[11px] font-medium text-slate-500">Pilih fitur atau atur akses akun</p>
+            {/* Subtle EC Blue Left Strip Accent */}
+            <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-600" aria-hidden="true" />
+
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-dotted border-slate-300 shrink-0">
+              <div className="leading-none">
+                <span className="font-display font-bold text-base tracking-wider text-[#262626] block">
+                  MENU
+                </span>
+                <span className="text-[11px] font-semibold text-blue-700">
+                  Portal Pengurus EC SMEGA
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMoreSheetOpen(false)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-[#262626] hover:bg-slate-50 cursor-pointer"
                 aria-label="Tutup Menu"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {([
-              { key: 'general', title: 'Umum' },
-              { key: 'a21', title: 'Adik Kelas (A21)' },
-              { key: 'a20', title: 'Pengurus (A20)' },
-              { key: 'treasury', title: 'Kas Bendahara' },
-            ] as const).map((grp) => {
-              const items = allTabs.filter((t) => {
-                if (t.category !== grp.key) return false;
-                if (!isSuperAdmin && t.superOnly) return false;
-                if (t.treasurerOnly && !canAccessTreasury) return false;
-                return true;
-              });
-              if (items.length === 0) return null;
+            {/* Scrollable 2-Column Bilingual Menu Grid */}
+            <div className="relative z-10 flex-1 overflow-y-auto px-5 py-5 space-y-5">
+              {([
+                { key: 'general', title: 'GENERAL', sub: 'Sistem & Sesi', bar: 'border-l-blue-600' },
+                { key: 'a21', title: 'MEMBERS', sub: 'Adik Kelas A21', bar: 'border-l-blue-600' },
+                { key: 'a20', title: 'TEAM', sub: 'Pengurus A20', bar: 'border-l-sky-500' },
+                { key: 'treasury', title: 'TREASURY', sub: 'Kas Bendahara', bar: 'border-l-green-600' },
+              ] as const).map((grp) => {
+                const items = allTabs.filter((t) => {
+                  if (t.category !== grp.key) return false;
+                  if (!isSuperAdmin && t.superOnly) return false;
+                  if (t.treasurerOnly && !canAccessTreasury) return false;
+                  return true;
+                });
+                if (items.length === 0) return null;
 
-              return (
-                <div key={grp.key} className="space-y-2">
-                  <span className="text-[11px] font-semibold text-slate-500 px-1">
-                    {grp.title}
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {items.map((tab) => {
-                      const Icon = tab.icon;
-                      const isActive = activeTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            sound.playPop();
-                            setCurrentCategory(tab.category);
-                            setActiveTab(tab.id);
-                            setIsMoreSheetOpen(false);
-                          }}
-                          className={`flex items-center gap-2 px-3 min-h-[44px] rounded-xl text-xs border text-left cursor-pointer ${
-                            isActive
-                              ? 'bg-blue-100/90 text-blue-800 border-blue-200 font-bold'
-                              : 'bg-white text-slate-700 border-slate-200/80 font-semibold'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 shrink-0" />
-                          <span className="truncate">{tab.label}</span>
-                          {Boolean(tab.badge && tab.badge > 0) && (
-                            <span className="ml-auto px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">
-                              {tab.badge}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                return (
+                  <div key={grp.key} className="space-y-2.5">
+                    <div className="flex items-baseline gap-2 border-b border-dotted border-slate-200 pb-1">
+                      <span className="font-display font-bold text-xs tracking-widest text-[#262626]">
+                        {grp.title}
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-400">
+                        {grp.sub}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                      {items.map((tab) => {
+                        const isActive = activeTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              sound.playPop();
+                              setCurrentCategory(tab.category);
+                              setActiveTab(tab.id);
+                              setIsMoreSheetOpen(false);
+                            }}
+                            className={`pl-3 py-1.5 border-l-2 text-left transition-transform duration-150 active:translate-x-0.5 cursor-pointer ${
+                              isActive
+                                ? 'border-l-blue-600 bg-blue-50/70 rounded-r-lg'
+                                : `${grp.bar} hover:bg-[#F7F9FC] rounded-r-lg`
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span className={`font-display text-sm font-bold leading-snug truncate ${isActive ? 'text-blue-700' : 'text-[#262626]'}`}>
+                                {tab.label}
+                              </span>
+                              {Boolean(tab.badge && tab.badge > 0) && (
+                                <span className="px-1.5 rounded-full bg-red-600 text-white text-[10px] font-bold shrink-0">
+                                  {tab.badge}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
 
-            <div className="pt-2 border-t border-slate-200/80 grid grid-cols-2 gap-2">
-              {isSuperAdmin && (
+              {/* Account & Security Actions */}
+              <div className="pt-3 border-t border-dotted border-slate-300 grid grid-cols-2 gap-2">
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setIsMoreSheetOpen(false);
+                      onSuperAdminLock();
+                    }}
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-lg bg-yellow-50 text-[#262626] border border-yellow-300 text-xs font-bold cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-yellow-600" />
+                    <span>Kunci Admin</span>
+                  </button>
+                )}
+
+                {!isSuperAdmin && isTreasurer && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setIsMoreSheetOpen(false);
+                        setRoleModal({ role: 'treasurer', mode: 'change_password' });
+                      }}
+                      className="flex items-center justify-center min-h-[42px] rounded-lg bg-green-50 text-green-700 border border-green-200 text-xs font-bold cursor-pointer"
+                    >
+                      Sandi Kas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setIsMoreSheetOpen(false);
+                        onRoleLock?.('treasurer');
+                      }}
+                      className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-lg bg-white text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Kunci Kas</span>
+                    </button>
+                  </>
+                )}
+
+                {!isSuperAdmin && isSecretary && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setIsMoreSheetOpen(false);
+                        setRoleModal({ role: 'secretary', mode: 'change_password' });
+                      }}
+                      className="flex items-center justify-center min-h-[42px] rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold cursor-pointer"
+                    >
+                      Sandi Sekre
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setIsMoreSheetOpen(false);
+                        onRoleLock?.('secretary');
+                      }}
+                      className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-lg bg-white text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Kunci Sekre</span>
+                    </button>
+                  </>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
                     sound.playPop();
                     setIsMoreSheetOpen(false);
-                    onSuperAdminLock();
+                    onBackToStudent();
                   }}
-                  className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-lg bg-white text-[#262626] border border-slate-200 text-xs font-bold cursor-pointer"
                 >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Kunci Admin</span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Ke Presensi</span>
                 </button>
-              )}
 
-              {!isSuperAdmin && isTreasurer && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPop();
-                      setIsMoreSheetOpen(false);
-                      setRoleModal({ role: 'treasurer', mode: 'change_password' });
-                    }}
-                    className="flex items-center justify-center min-h-[42px] rounded-xl bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold cursor-pointer"
-                  >
-                    Sandi Kas
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPop();
-                      setIsMoreSheetOpen(false);
-                      onRoleLock?.('treasurer');
-                    }}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Kunci Kas</span>
-                  </button>
-                </>
-              )}
-
-              {!isSuperAdmin && isSecretary && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPop();
-                      setIsMoreSheetOpen(false);
-                      setRoleModal({ role: 'secretary', mode: 'change_password' });
-                    }}
-                    className="flex items-center justify-center min-h-[42px] rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer"
-                  >
-                    Sandi Sekre
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPop();
-                      setIsMoreSheetOpen(false);
-                      onRoleLock?.('secretary');
-                    }}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Kunci Sekre</span>
-                  </button>
-                </>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPop();
-                  setIsMoreSheetOpen(false);
-                  onBackToStudent();
-                }}
-                className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Ke Presensi</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPop();
-                  setIsMoreSheetOpen(false);
-                  onLogout();
-                }}
-                className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-rose-50 text-rose-600 border border-rose-200/80 text-xs font-bold cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playPop();
+                    setIsMoreSheetOpen(false);
+                    onLogout();
+                  }}
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-bold cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
-          </div>
+
+            {/* Subtle Giant Brand Watermark (Madhouse Drawer Signature) */}
+            <div className="relative z-0 px-5 pb-4 pt-2 border-t border-slate-100 select-none pointer-events-none overflow-hidden shrink-0">
+              <div className="font-display font-extrabold text-[44px] leading-none tracking-wider text-blue-600/[0.06] whitespace-nowrap">
+                EC SMEGA
+              </div>
+            </div>
+          </aside>
         </div>
       )}
 
