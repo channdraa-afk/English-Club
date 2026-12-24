@@ -93,6 +93,32 @@
   animation: twinkleSoft 3s ease-in-out infinite;
 }
 
+/* Pure CSS subtle dot-grid backdrop (0 KB image cost) */
+.bg-ec-dots {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.14) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+/* Compositor-only tactile hover lift for cards */
+.card-lift {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-soft,
+  .animate-twinkle-soft {
+    animation: none;
+  }
+
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
 @layer utilities {
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
